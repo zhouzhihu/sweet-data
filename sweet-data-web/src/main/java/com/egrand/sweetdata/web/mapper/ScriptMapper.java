@@ -1,0 +1,16 @@
+package com.egrand.sweetdata.web.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.egrand.sweetdata.web.model.entity.Script;
+
+import java.util.List;
+
+public interface ScriptMapper extends BaseMapper<Script> {
+
+      List<Script> selectAll(Script kScript);
+
+      //KScript selectBySid(String id);
+
+      List<Script> taskCount();
+
+}

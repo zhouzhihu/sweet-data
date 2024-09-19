@@ -1,0 +1,54 @@
+server:
+  servlet:
+    context-path: /
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true
+  port: 19016
+  max-http-header-size: 102400
+  undertow:
+    # 设置IO线程数, 它主要执行非阻塞的任务,它们会负责多个连接, 默认设置每个CPU核心一个线程
+    # 不要设置过大，如果过大，启动项目会报错：打开文件数过多
+    io-threads: 16
+    # 阻塞任务线程池, 当执行类似servlet请求阻塞IO操作, undertow会从这个线程池中取得线程
+    # 它的值设置取决于系统线程执行任务的阻塞系数，默认值是IO线程数*8
+    worker-threads: 256
+    # 以下的配置会影响buffer,这些buffer会用于服务器连接的IO操作,有点类似netty的池化内存管理
+    # 每块buffer的空间大小,越小的空间被利用越充分，不要设置太大，以免影响其他应用，合适即可
+    buffer-size: 1024
+    # 每个区分配的buffer数量 , 所以pool的大小是buffer-size * buffers-per-region
+    buffers-per-region: 1024
+    # 是否分配的直接内存(NIO直接分配的堆外内存)
+    direct-buffers: true
+spring:
+  application:
+    name: sweet-data-web
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/egd-sweet-data?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8
+    username: root
+    password: 123456
+    driver-class-name: org.gjt.mm.mysql.Driver
+mybatis-plus:
+  global-config:
+    db-config:
+      #定义id生成策略
+      id-type: NONE
+  configuration:
+    mapUnderscoreToCamelCase: true
+  typeAliasesPackage: com.egrand.sweetdata.web.mapper
+  mapper-locations: classpath:mapper/*.xml
+sweet:
+  #配置是否需要登录，true：需要登录，false：不需要登录
+  shouldLogin: false
+  salt: kettle-salt
+  hash-iterations: 10
+  spoonUrl: 127.0.0.1:8080/spoon/spoon
+  kettle:
+    log-file-path: /apps/logs/${spring.application.name}/run-logs
+    encoding: utf-8
+    upload-path: /apps/var/kettle-script-file
+    kettle-home: /apps/var/file-rep
+    kettlePluginPackages: /apps/var/file-rep/plugin
+
+
