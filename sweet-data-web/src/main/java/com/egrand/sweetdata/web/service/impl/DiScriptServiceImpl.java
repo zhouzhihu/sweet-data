@@ -8,6 +8,8 @@ import com.egrand.sweetdata.core.utils.DiCanstant;
 import com.egrand.sweetdata.web.service.DiScriptService;
 import org.pentaho.di.job.JobMeta;
 import org.pentaho.di.repository.*;
+import org.pentaho.di.repository.filerep.KettleFileRepository;
+import org.pentaho.di.repository.kdr.KettleDatabaseRepository;
 import org.pentaho.di.trans.TransMeta;
 import org.springframework.stereotype.Service;
 
@@ -56,9 +58,15 @@ public class DiScriptServiceImpl implements DiScriptService {
         AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(repId);
         //RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree().findDirectory(new LongObjectId(json.getLong("dirId")));
         if (DiCanstant.TRANS.equals(type)) {
-            abstractRepository.deleteTransformation(new LongObjectId(Long.valueOf(id)));
+            if(abstractRepository instanceof KettleFileRepository)
+                abstractRepository.deleteTransformation(new StringObjectId(id));
+            if (abstractRepository instanceof KettleDatabaseRepository)
+                abstractRepository.deleteTransformation(new LongObjectId(Long.valueOf(id)));
         } else {
-            abstractRepository.deleteJob(new LongObjectId(Long.valueOf(id)));
+            if(abstractRepository instanceof KettleFileRepository)
+                abstractRepository.deleteJob(new StringObjectId(id));
+            if (abstractRepository instanceof KettleDatabaseRepository)
+                abstractRepository.deleteJob(new LongObjectId(Long.valueOf(id)));
         }
     }
 
