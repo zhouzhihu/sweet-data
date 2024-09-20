@@ -263,7 +263,7 @@ public class RepositoryUtil {
         if (abstractRepository instanceof KettleFileRepository) {
             KettleFileRepository fileRepository = (KettleFileRepository) abstractRepository;
             if (!fileRepository.isConnected()) {
-                SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean("repositoryServiceImpl");
+                SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
                 SweetRepository sweetRepository = sweetRepositoryService.loadById(repId);
                 fileRepository.disconnect();
                 fileRepository.connect(sweetRepository.getRepUsername(), sweetRepository.getRepPassword());
@@ -276,7 +276,7 @@ public class RepositoryUtil {
             if (repository.getDatabase().getConnection().isClosed()) {
                 log.info("资源库已断开，正在重连。");
                 repository.init(repository.getRepositoryMeta());
-                SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean("repositoryServiceImpl");
+                SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
                 SweetRepository sweetRepository = sweetRepositoryService.loadById(repId);
                 repository.disconnect();
                 repository.connect(sweetRepository.getRepUsername(), sweetRepository.getRepPassword());
