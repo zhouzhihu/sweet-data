@@ -75,6 +75,7 @@ public class RepositoryController {
     public Result add(@RequestBody Repository repository) {
         repository.setId(StringUtil.generateUniqueId());
         repository.setAddTime(new Date());
+        repository.setDelFlag("0");
         // 添加资源库
         repository.setRepBasePath(FileUtil.replaceSeparator(repository.getRepBasePath()));
         repositoryService.add(repository);
@@ -277,6 +278,7 @@ public class RepositoryController {
             kRepository.setRepPassword("admin");
             kRepository.setRepType("dbRep");
             kRepository.setDbAccess("Native");
+            kRepository.setDelFlag("0");
             repositoryService.add(kRepository);
         }
         return Result.ok();
