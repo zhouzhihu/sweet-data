@@ -1,6 +1,6 @@
 package com.egrand;
 
-import com.egrand.sweetdata.web.config.SweetInitializerImpl;
+import com.egrand.sweetdata.core.SweetInitializerImpl;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
