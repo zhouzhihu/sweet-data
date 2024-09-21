@@ -1,11 +1,11 @@
-package com.egrand.sweetdata.web.config;
+package com.egrand.sweetdata.core;
 
 import com.egrand.sweetdata.core.repository.pool.RepositoryObjectPool;
+import com.egrand.sweetdata.core.repository.service.SweetRepositoryService;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.config.SweetKettleProperties;
 import com.egrand.sweetdata.core.config.SweetRepositoryPoolProperties;
-import com.egrand.sweetdata.web.service.RepositoryService;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.KettleEnvironment;
@@ -32,7 +32,7 @@ public class SweetInitializerImpl implements ApplicationListener<ApplicationEven
     private SweetKettleProperties sweetKettleProperties;
 
     @Autowired
-    private RepositoryService repositoryService;
+    private SweetRepositoryService sweetRepositoryService;
 
     @SneakyThrows
     @Override
@@ -70,7 +70,7 @@ public class SweetInitializerImpl implements ApplicationListener<ApplicationEven
         int size = Math.min(sweetRepositoryPoolProperties.getInitialSize(), sweetRepositoryPoolProperties.getMaxIdle());
         for (int i = 0; i < size; i++) {
             try {
-                List<String> ids = repositoryService.selectAllRep();
+                List<String> ids = sweetRepositoryService.selectAllRep();
                 for (String id : ids) {
                     repositoryObjectPool.addObject(id);
                 }

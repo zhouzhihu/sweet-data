@@ -2,6 +2,8 @@ package com.egrand.sweetdata.core.repository.service;
 
 import com.egrand.sweetdata.core.repository.entity.SweetRepository;
 
+import java.util.List;
+
 public interface SweetRepositoryService {
 
     /**
@@ -10,4 +12,10 @@ public interface SweetRepositoryService {
      * @return
      */
     SweetRepository loadById(String id);
+
+    /**
+     * 查询所有资源信息
+     * @return
+     */
+    List<String> selectAllRep();
 }

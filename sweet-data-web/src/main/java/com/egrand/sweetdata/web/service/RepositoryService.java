@@ -58,7 +58,5 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
 
     JSONArray getDatabasesByRepId(String id) throws Exception;
 
-    List<String> selectAllRep();
-
     String createRepository(JSONObject jsonObject) throws Exception;
 }
