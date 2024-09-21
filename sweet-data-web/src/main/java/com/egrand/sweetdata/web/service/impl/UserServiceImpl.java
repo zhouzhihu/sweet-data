@@ -2,7 +2,7 @@ package com.egrand.sweetdata.web.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.egrand.sweetdata.core.utils.StringUtil;
-import com.egrand.sweetdata.spring.boot.starter.SweetDataProperties;
+import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.web.mapper.UserMapper;
 import com.egrand.sweetdata.web.model.entity.User;
 import com.egrand.sweetdata.web.service.UserService;

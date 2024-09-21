@@ -16,9 +16,9 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.egrand.sweetdata</groupId>
-            <artifactId>sweet-data-websocket</artifactId>
-            <version>${project.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <optional>true</optional>
         </dependency>
         <!--AOP-->
         <dependency>

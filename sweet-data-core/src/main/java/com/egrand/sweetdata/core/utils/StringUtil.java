@@ -13,16 +13,16 @@ import java.util.UUID;
 public class StringUtil extends StringUtils {
 
     /**
- * 生成一个全局唯一的标识符（UUID）并移除其中的连字符。
- *
- * @return 无连字符的UUID字符串。
- */
-public static String generateUniqueId() {
-    UUID uuid = UUID.randomUUID();
-    return new StringBuilder()
-            .append(uuid.toString().replace("-", ""))
-            .toString();
-}
+     * 生成一个全局唯一的标识符（UUID）并移除其中的连字符。
+     *
+     * @return 无连字符的UUID字符串。
+     */
+    public static String generateUniqueId() {
+        UUID uuid = UUID.randomUUID();
+        return new StringBuilder()
+                .append(uuid.toString().replace("-", ""))
+                .toString();
+    }
 
 }
 

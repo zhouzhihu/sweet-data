@@ -15,7 +15,7 @@ import com.egrand.sweetdata.core.task.QuartzManage;
 import com.egrand.sweetdata.core.utils.DateUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
-import com.egrand.sweetdata.spring.boot.starter.SweetKettleProperties;
+import com.egrand.sweetdata.core.config.SweetKettleProperties;
 import com.egrand.sweetdata.web.mapper.QuartzMapper;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
 import com.egrand.sweetdata.web.mapper.ScriptMapper;

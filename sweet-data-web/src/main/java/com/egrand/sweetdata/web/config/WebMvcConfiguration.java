@@ -1,14 +1,12 @@
 package com.egrand.sweetdata.web.config;
 
 import com.egrand.sweetdata.spring.boot.starter.SweetDataAutoConfiguration;
-import com.egrand.sweetdata.spring.boot.starter.SweetDataProperties;
+import com.egrand.sweetdata.core.config.SweetDataProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.Ordered;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 

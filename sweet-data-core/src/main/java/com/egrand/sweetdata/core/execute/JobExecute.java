@@ -22,43 +22,6 @@ import java.util.Map;
 public class JobExecute {
 
     /**
-     * kjb执行单元，所有的kjb执行都调用该方法
-     *
-     * @param rep    kjb所在资源库, 单个文件执行时传入null
-     * @param jm     kjb元对象
-     * @param params kjb需要的命名参数
-     */
-    private static String executeJob(Repository rep, JobMeta jm, Map<String, String> params) throws KettleException {
-
-        // JobParam 需要加入到  JobMeta 中进行初始化
-        if (CollectionUtil.isNotEmpty(params)) {
-            for (Map.Entry<String, String> entry : params.entrySet()) {
-                jm.setParameterValue(entry.getKey(), entry.getValue());
-            }
-        }
-
-
-        // 通过元数据获取kjb的实例
-        Job job = new Job(rep, jm);
-        // 开启进程守护
-        job.setDaemon(true);
-        // 设置日志级别
-        job.setLogLevel(jm.getLogLevel());
-        // 开始执行kjb
-        job.start();
-        // 线程等待，直到kjb执行完成
-        job.waitUntilFinished();
-        // 执行完成后获取日志
-        String logText = KettleLogUtil.getLogText(job.getLogChannelId(), true, job.getLogDate().getTime());
-        // 判断执行过程中是否有错误
-        if (job.getErrors() > 0) {
-            throw new KettleException(logText);
-        }
-        return logText;
-    }
-
-
-    /**
      * 运行单个kjb
      *
      * @param fullPathName kjb全路径名
@@ -97,5 +60,40 @@ public class JobExecute {
         }
         // 开始执行kjb
         return executeJob(rep, jm, params);
+    }
+
+    /**
+     * kjb执行单元，所有的kjb执行都调用该方法
+     *
+     * @param rep    kjb所在资源库, 单个文件执行时传入null
+     * @param jm     kjb元对象
+     * @param params kjb需要的命名参数
+     */
+    private static String executeJob(Repository rep, JobMeta jm, Map<String, String> params) throws KettleException {
+
+        // JobParam 需要加入到  JobMeta 中进行初始化
+        if (CollectionUtil.isNotEmpty(params)) {
+            for (Map.Entry<String, String> entry : params.entrySet()) {
+                jm.setParameterValue(entry.getKey(), entry.getValue());
+            }
+        }
+
+        // 通过元数据获取kjb的实例
+        Job job = new Job(rep, jm);
+        // 开启进程守护
+        job.setDaemon(true);
+        // 设置日志级别
+        job.setLogLevel(jm.getLogLevel());
+        // 开始执行kjb
+        job.start();
+        // 线程等待，直到kjb执行完成
+        job.waitUntilFinished();
+        // 执行完成后获取日志
+        String logText = KettleLogUtil.getLogText(job.getLogChannelId(), true, job.getLogDate().getTime());
+        // 判断执行过程中是否有错误
+        if (job.getErrors() > 0) {
+            throw new KettleException(logText);
+        }
+        return logText;
     }
 }

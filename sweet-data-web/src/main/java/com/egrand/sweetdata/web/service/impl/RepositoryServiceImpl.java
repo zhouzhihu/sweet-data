@@ -12,7 +12,7 @@ import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.repository.RepositoryUtil;
 import com.egrand.sweetdata.core.utils.BeanUtil;
-import com.egrand.sweetdata.spring.boot.starter.SweetDataProperties;
+import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;

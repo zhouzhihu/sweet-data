@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web.config;
 
 import com.egrand.sweetdata.spring.boot.starter.SweetDataAutoConfiguration;
-import com.egrand.sweetdata.spring.boot.starter.SweetDataProperties;
+import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.web.shiro.ShiroRealm;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.spring.LifecycleBeanPostProcessor;

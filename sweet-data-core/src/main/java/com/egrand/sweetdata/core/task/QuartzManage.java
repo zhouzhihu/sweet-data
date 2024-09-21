@@ -210,7 +210,7 @@ public class QuartzManage {
      * ERROR : 错误
      * BLOCKED : 阻塞
      */
-    public static String getTriggerState(String triggerName, String triggerGroupName) {
+    private static String getTriggerState(String triggerName, String triggerGroupName) {
         TriggerKey triggerKey = TriggerKey.triggerKey(triggerName, triggerGroupName);
         try {
             Scheduler scheduler = SCHEDULER_FACTORY.getScheduler();

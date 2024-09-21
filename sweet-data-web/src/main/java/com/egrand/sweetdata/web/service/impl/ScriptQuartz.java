@@ -1,13 +1,7 @@
 package com.egrand.sweetdata.web.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.extra.mail.MailAccount;
-import cn.hutool.extra.mail.MailUtil;
-import cn.hutool.http.HttpRequest;
-import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.egrand.sweetdata.core.enums.RunResultEnum;
 import com.egrand.sweetdata.core.enums.RunTypeEnum;
 import com.egrand.sweetdata.core.execute.JobExecute;
@@ -17,7 +11,7 @@ import com.egrand.sweetdata.core.utils.DateUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.SpringContextHolder;
 import com.egrand.sweetdata.core.utils.StringUtil;
-import com.egrand.sweetdata.spring.boot.starter.SweetKettleProperties;
+import com.egrand.sweetdata.core.config.SweetKettleProperties;
 import com.egrand.sweetdata.web.model.entity.Quartz;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
@@ -32,7 +26,6 @@ import org.apache.commons.lang.StringUtils;
 import org.pentaho.di.core.exception.KettleException;
 import org.pentaho.di.core.logging.LogLevel;
 import org.quartz.*;
-import org.springframework.http.MediaType;
 
 import java.io.File;
 import java.io.IOException;
@@ -182,7 +175,7 @@ public class ScriptQuartz implements InterruptableJob {
      * TODO 发送邮件
      * @param script
      */
-    public void sendMail(Script script, String logText) {
+    private void sendMail(Script script, String logText) {
 //        MailUtils mailUtils = SpringContextUtil.getBean(MailUtils.class);
 //        if (mailUtils.isStart()) {
 //            MailAccount account = mailUtils.createSendConfig();
@@ -198,7 +191,7 @@ public class ScriptQuartz implements InterruptableJob {
      *
      * @param script
      */
-    public void sendWebHook(Script script, String logText) {
+    private void sendWebHook(Script script, String logText) {
 //        WebHooks webHooks = SpringContextUtil.getBean(WebHooks.class);
 //        if (webHooks.isStart()) {
 //            JSONObject text = new JSONObject();
@@ -231,7 +224,7 @@ public class ScriptQuartz implements InterruptableJob {
      * @param recordId
      * @throws Exception
      */
-    public void failRetry(Script script, String recordId) throws Exception {
+    private void failRetry(Script script, String recordId) throws Exception {
 //        FailRetryLogService kFailRetryLogService = SpringContextUtil.getBean(KFailRetryLogService.class);
 //        String failLogText = "";
 //        //判断是否有失败重试
