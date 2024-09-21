@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.spring.boot.starter;
+package com.egrand.sweetdata.core.config;
 
 
 import lombok.Data;

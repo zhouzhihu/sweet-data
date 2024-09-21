@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.spring.boot.starter;
 
+import com.egrand.sweetdata.core.config.SweetRepositoryPoolProperties;
 import com.egrand.sweetdata.core.repository.pool.RepositoryObjectFactory;
 import com.egrand.sweetdata.core.repository.pool.RepositoryObjectPool;
 import org.apache.commons.pool2.impl.GenericKeyedObjectPoolConfig;
