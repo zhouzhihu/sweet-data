@@ -27,4 +27,9 @@ public class SweetDataProperties {
      * Spoon界面URL
      */
     private String spoonUrl;
+
+    /**
+     * WebSocket地址
+     */
+    private String websocketUrl;
 }

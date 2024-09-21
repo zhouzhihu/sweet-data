@@ -1,10 +1,12 @@
 package com.egrand.sweetdata.core.execute;
 
+import com.egrand.sweetdata.core.config.SweetDataProperties;
+import com.egrand.sweetdata.core.http.HttpModule;
 import com.egrand.sweetdata.core.log.KettleLogUtil;
 import com.egrand.sweetdata.core.utils.CollectionUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.JsonUtil;
-import com.egrand.sweetdata.core.utils.WebSocketUtil;
+import com.egrand.sweetdata.core.utils.SpringContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.ProgressNullMonitorListener;
 import org.pentaho.di.core.exception.KettleException;
@@ -15,7 +17,7 @@ import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.Trans;
 import org.pentaho.di.trans.TransMeta;
 
-import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
@@ -102,10 +104,15 @@ public class TransExecute {
         trans.execute(args);
         // 创建监听
         KettleLoggingEventListener kettleLoggingEventListener = logs -> {
+            SweetDataProperties sweetDataProperties = SpringContextHolder.getBean(SweetDataProperties.class);
             //日志实时输出到页面
-            log.warn("kettle实时执行日志：" + logs.getMessage().toString());
+            log.info("kettle实时执行日志：" + logs.getMessage().toString());
             //log.error(logs.getMessage().toString());
-            WebSocketUtil.send(logs.getMessage().toString(), scriptId);
+            Map<String, Object> values = new HashMap<>();
+            Map<String, String> body = new HashMap<>();
+            body.put("message", logs.getMessage().toString());
+            values.put("body", body);
+            new HttpModule().post(sweetDataProperties.getWebsocketUrl() + "/websocket/send?key=" + scriptId, values);
         };
 
         // 监听kettle日志
