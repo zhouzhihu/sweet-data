@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.log;
+package com.egrand.sweetdata.core.utils;
 
 import org.pentaho.di.core.Const;
 import org.pentaho.di.core.logging.KettleLogStore;

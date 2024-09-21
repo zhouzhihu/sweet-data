@@ -2,7 +2,7 @@ package com.egrand.sweetdata.core.execute;
 
 import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.core.http.HttpModule;
-import com.egrand.sweetdata.core.log.KettleLogUtil;
+import com.egrand.sweetdata.core.utils.KettleLogUtil;
 import com.egrand.sweetdata.core.utils.CollectionUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.JsonUtil;
@@ -19,7 +19,6 @@ import org.pentaho.di.trans.TransMeta;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Random;
 
 /**
  * kettle的ktr脚本执行器
@@ -73,19 +72,20 @@ public class TransExecute {
      * @param logLevel 日志级别
      * @param scriptId 任务id
      */
-    private static String executeTrans(TransMeta tm, Map<String, String> params, String[] args, LogLevel logLevel, String scriptId) throws KettleException {
+    private static String executeTrans(TransMeta tm, Map<String, String> params, String[] args,
+                                       LogLevel logLevel, String scriptId) throws KettleException {
         /**
-         * 同一脚本，同时运行时，日志会串。
+         * TODO 同一脚本，同时运行时，日志会串。
          * 原因：
          * LogChannelID是根据transName和stepName来获取的，便于处理
          * 在脚本和步骤名称中加入随机数，保证名称不冲突问题，计算出来的logChannelId不会出现重复的情况
          */
-        Random random = new Random();
-        int i = random.nextInt(1000);
+//        Random random = new Random();
+//        int i = random.nextInt(1000);
         // 通过元数据获取ktr的实例
         Trans trans = new Trans(tm);
-        LogChannel logChannel = new LogChannel(trans.getName() + i + System.currentTimeMillis());
-        trans.setLog(logChannel);
+//        LogChannel logChannel = new LogChannel(trans.getName() + i + System.currentTimeMillis());
+//        trans.setLog(logChannel);
         if (logLevel != null) {
             trans.setLogLevel(logLevel);
         }

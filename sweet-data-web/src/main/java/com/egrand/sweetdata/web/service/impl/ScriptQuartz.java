@@ -89,7 +89,7 @@ public class ScriptQuartz implements InterruptableJob {
                         logText = JobExecute.run(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId())
                                 , script.getScriptPath(), script.getScriptName()
                                 , null, params
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()));
+                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
                     } else {
                         logText = TransExecute.run(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId())
                                 , script.getScriptPath(), script.getScriptName()
@@ -100,7 +100,7 @@ public class ScriptQuartz implements InterruptableJob {
                 case FILE:
                     if (script.getScriptType() == "0" || script.getScriptType().equals("0")) {
                         logText = JobExecute.run(script.getScriptPath(), null
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()));
+                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
                     } else {
                         logText = TransExecute.run(script.getScriptPath(), null
                                 , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);

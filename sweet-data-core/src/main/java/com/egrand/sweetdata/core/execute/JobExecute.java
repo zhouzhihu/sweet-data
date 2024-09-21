@@ -1,11 +1,16 @@
 package com.egrand.sweetdata.core.execute;
 
-import com.egrand.sweetdata.core.log.KettleLogUtil;
+import com.egrand.sweetdata.core.config.SweetDataProperties;
+import com.egrand.sweetdata.core.http.HttpModule;
+import com.egrand.sweetdata.core.utils.KettleLogUtil;
 import com.egrand.sweetdata.core.utils.CollectionUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
+import com.egrand.sweetdata.core.utils.SpringContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.ProgressNullMonitorListener;
 import org.pentaho.di.core.exception.KettleException;
+import org.pentaho.di.core.logging.KettleLogStore;
+import org.pentaho.di.core.logging.KettleLoggingEventListener;
 import org.pentaho.di.core.logging.LogLevel;
 import org.pentaho.di.job.Job;
 import org.pentaho.di.job.JobMeta;
@@ -13,6 +18,7 @@ import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.repository.Repository;
 import org.pentaho.di.repository.RepositoryDirectoryInterface;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -28,7 +34,7 @@ public class JobExecute {
      * @param params       kjb需要的命名参数
      * @param logLevel     日志级别
      */
-    public static String run(String fullPathName, Map<String, String> params, LogLevel logLevel) throws KettleException {
+    public static String run(String fullPathName, Map<String, String> params, LogLevel logLevel, String scriptId) throws KettleException {
         // 通过ktr全路径名获取ktr元数据
         JobMeta jm = new JobMeta(FileUtil.replaceSeparator(fullPathName), null);
         // 设置日志级别
@@ -36,7 +42,7 @@ public class JobExecute {
             jm.setLogLevel(logLevel);
         }
         // 开始执行kjb
-        return executeJob(null, jm, params);
+        return executeJob(null, jm, params, scriptId);
     }
 
     /**
@@ -49,7 +55,8 @@ public class JobExecute {
      * @param params       kjb需要的命名参数
      * @param logLevel     日志级别
      */
-    public static String run(AbstractRepository rep, String jobPath, String jobName, String versionLabel, Map<String, String> params, LogLevel logLevel) throws KettleException {
+    public static String run(AbstractRepository rep, String jobPath, String jobName,
+                             String versionLabel, Map<String, String> params, LogLevel logLevel, String scriptId) throws KettleException {
         // 根据相对目录地址获取ktr所在目录信息
         RepositoryDirectoryInterface rdi = rep.loadRepositoryDirectoryTree().findDirectory(FileUtil.getParentPath(jobPath));
         // 在指定资源库的目录下找到要执行的转换
@@ -59,7 +66,7 @@ public class JobExecute {
             jm.setLogLevel(logLevel);
         }
         // 开始执行kjb
-        return executeJob(rep, jm, params);
+        return executeJob(rep, jm, params, scriptId);
     }
 
     /**
@@ -69,7 +76,7 @@ public class JobExecute {
      * @param jm     kjb元对象
      * @param params kjb需要的命名参数
      */
-    private static String executeJob(Repository rep, JobMeta jm, Map<String, String> params) throws KettleException {
+    private static String executeJob(Repository rep, JobMeta jm, Map<String, String> params, String scriptId) throws KettleException {
 
         // JobParam 需要加入到  JobMeta 中进行初始化
         if (CollectionUtil.isNotEmpty(params)) {
@@ -86,6 +93,21 @@ public class JobExecute {
         job.setLogLevel(jm.getLogLevel());
         // 开始执行kjb
         job.start();
+        // 创建监听
+        KettleLoggingEventListener kettleLoggingEventListener = logs -> {
+            SweetDataProperties sweetDataProperties = SpringContextHolder.getBean(SweetDataProperties.class);
+            //日志实时输出到页面
+            log.info("kettle实时执行日志：" + logs.getMessage().toString());
+            //log.error(logs.getMessage().toString());
+            Map<String, Object> values = new HashMap<>();
+            Map<String, String> body = new HashMap<>();
+            body.put("message", logs.getMessage().toString());
+            values.put("body", body);
+            new HttpModule().post(sweetDataProperties.getWebsocketUrl() + "/websocket/send?key=" + scriptId, values);
+        };
+        // 监听kettle日志
+        KettleLogStore.getAppender().addLoggingEventListener(kettleLoggingEventListener);
+
         // 线程等待，直到kjb执行完成
         job.waitUntilFinished();
         // 执行完成后获取日志
@@ -94,6 +116,8 @@ public class JobExecute {
         if (job.getErrors() > 0) {
             throw new KettleException(logText);
         }
+        //运行结束后，关闭监听
+        KettleLogStore.getAppender().removeLoggingEventListener(kettleLoggingEventListener);
         return logText;
     }
 }

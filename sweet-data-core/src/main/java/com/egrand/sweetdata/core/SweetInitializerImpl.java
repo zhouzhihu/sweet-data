@@ -50,6 +50,9 @@ public class SweetInitializerImpl implements ApplicationListener<ApplicationEven
         KettleEnvironment.init();
     }
 
+    /**
+     * Kettle本地环境初始化
+     */
     private void localEnvironmentInit() {
         log.info("KETTLE HOME:" + sweetKettleProperties.kettleHome);
         System.getProperties().put("KETTLE_HOME", sweetKettleProperties.kettleHome);
@@ -62,6 +65,9 @@ public class SweetInitializerImpl implements ApplicationListener<ApplicationEven
         }
     }
 
+    /**
+     * Kettle资源库初始化
+     */
     private void initRepository() {
         if (sweetRepositoryPoolProperties.getInitialSize() <= 0) {
             return;
