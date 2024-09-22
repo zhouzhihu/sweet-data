@@ -82,7 +82,7 @@ function submitListener() {
             $.ajax({
                 type: 'PUT',
                 async: false,
-                url: '/dataCollection/job/update.do',
+                url: '/sweetData/job/update.do',
                 data: JSON.stringify(data),
                 processData: true,
                 contentType: "application/json;charset=UTF-8",
@@ -117,7 +117,7 @@ function getTransLogLevel() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/logLevel.do',
+        url: '/sweetData/enum/logLevel.do',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -136,7 +136,7 @@ function getCategory() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList.do',
+        url: '/sweetData/category/findCategoryList.do',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -155,7 +155,7 @@ function getQuartz() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/quartz/findQuartzList.do',
+        url: '/sweetData/quartz/findQuartzList.do',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -176,7 +176,7 @@ function initData() {
         $.ajax({
             type: 'GET',
             async: false,
-            url: '/dataCollection/job/getJobDetail.do?id=' + jobId,
+            url: '/sweetData/job/getJobDetail.do?id=' + jobId,
             data: {},
             success: function (data) {
                 if (data.success) {

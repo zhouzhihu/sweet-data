@@ -20,7 +20,7 @@ import java.util.List;
  * 分类管理API
  */
 @Api(tags = "分类管理")
-@RequestMapping("/dataCollection/category")
+@RequestMapping("/sweetData/category")
 @RestController
 public class CategoryController {
 

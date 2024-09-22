@@ -100,7 +100,7 @@
             var str = '<option value="">请选择资源库</option>';
             $.ajax({
                 type: "get",
-                url: '/dataCollection/repository/findRepList',
+                url: '/sweetData/repository/findRepList',
                 //cache: false,
                 success: function (redata) {
                     var repId = 0;
@@ -144,7 +144,7 @@
                 elem: '#menuIndexTable',
                 // skin: 'row',
                 method: 'get',
-                url: '/dataCollection/repository/getDatabasesByRepId?repId=' + repId,
+                url: '/sweetData/repository/getDatabasesByRepId?repId=' + repId,
                 parseData: function (res) {
                     return {
                         code: '0',
@@ -198,7 +198,7 @@
                 ;
                 $.ajax({
                     type: "get",
-                    url: "/dataCollection/repository/category/delete?id=" + dataId,
+                    url: "/sweetData/repository/category/delete?id=" + dataId,
                     dataType: 'json',
                     cache: false,
                     contentType: "application/json",
@@ -297,7 +297,7 @@
                 }, function (index) {
                     $.ajax({
                         type: "delete",
-                        url: "/dataCollection/discript/delete?id=" + data.id + '&type=' + data.type,
+                        url: "/sweetData/discript/delete?id=" + data.id + '&type=' + data.type,
                         dataType: 'json',
                         cache: false,
                         contentType: "application/json",

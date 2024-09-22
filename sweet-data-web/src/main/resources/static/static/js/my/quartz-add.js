@@ -62,7 +62,7 @@ function submitListener() {
             $.ajax({
                 type: 'POST',
                 async: false,
-                url: '/dataCollection/quartz/add',
+                url: '/sweetData/quartz/add',
                 data: JSON.stringify(data),
                 contentType: "application/json;charset=UTF-8",
                 success: function (res) {

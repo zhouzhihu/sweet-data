@@ -149,7 +149,7 @@ function getRunType() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/runType',
+        url: '/sweetData/enum/runType',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -168,7 +168,7 @@ function getRepository() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/repository/findRepList',
+        url: '/sweetData/repository/findRepList',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -187,7 +187,7 @@ function getTransLogLevel() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/logLevel',
+        url: '/sweetData/enum/logLevel',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -206,7 +206,7 @@ function getCategory() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList',
+        url: '/sweetData/category/findCategoryList',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -225,7 +225,7 @@ function getQuartz() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/quartz/findQuartzList',
+        url: '/sweetData/quartz/findQuartzList',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -242,7 +242,7 @@ function getQuartz() {
 
 function findTransRepTreeById(id, type) {
     var treeData = "";
-    var url = '/dataCollection/repository/findJobRepTreeById?id=' + id;
+    var url = '/sweetData/repository/findJobRepTreeById?id=' + id;
     if (type != null) {
         url += "&type=" + type;
     }
@@ -309,7 +309,7 @@ function submitListener() {
                 // remote: {
                 //   type: 'POST',
                 //   cache: false,
-                //   url: '/dataCollection/trans/transNameExist.do',
+                //   url: '/sweetData/trans/transNameExist.do',
                 //    data: {
                 //       transName: function () {
                 //            return $("#transName").val();
@@ -374,7 +374,7 @@ function submitListener() {
                 $.ajax({
                     type: 'POST',
                     async: false,
-                    url: '/dataCollection/script/add',
+                    url: '/sweetData/script/add',
                     data: data,
                     processData: false,
                     contentType: false,

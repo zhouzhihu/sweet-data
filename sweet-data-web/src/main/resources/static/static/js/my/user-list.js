@@ -19,7 +19,7 @@ $(document).ready(function () {
                 $.ajax({
                     type: 'DELETE',
                     async: true,
-                    url: '/dataCollection/user/delete.do',
+                    url: '/sweetData/user/delete',
                     data: {
                         "id": userId
                     },
@@ -45,7 +45,7 @@ $(document).ready(function () {
 
 function getUserList() {
     $('#userList').bootstrapTable({
-        url: '/dataCollection/user/findUserListByPage.do',            //请求后台的URL（*）
+        url: '/sweetData/user/findUserListByPage',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色

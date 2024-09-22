@@ -24,7 +24,7 @@ function submitListener() {
                 remote:{
                     type: 'POST',
                     cache: false,
-                    url: '/dataCollection/user/accountExist.do',
+                    url: '/sweetData/user/accountExist',
                     data: {username: function () { return $("#account").val(); }}
                 }
             },
@@ -73,7 +73,7 @@ function submitListener() {
             $.ajax({
                 type: 'POST',
                 async: false,
-                url: '/dataCollection/user/add.do',
+                url: '/sweetData/user/add',
                 data: JSON.stringify(data),
                 contentType: "application/json;charset=UTF-8",
                 success: function (res) {

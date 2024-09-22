@@ -69,7 +69,7 @@ function getDatabaseType() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/databaseType',
+        url: '/sweetData/enum/databaseType',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -89,7 +89,7 @@ function getRepType() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/repositoryType',
+        url: '/sweetData/enum/repositoryType',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -109,7 +109,7 @@ function getDatabaseAccessType() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/databaseAccessType',
+        url: '/sweetData/enum/databaseAccessType',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -195,7 +195,7 @@ function testConnection() {
         $.ajax({
             type: 'POST',
             async: false,
-            url: '/dataCollection/repository/testConnection',
+            url: '/sweetData/repository/testConnection',
             data: JSON.stringify(data),
             contentType: "application/json;charset=UTF-8",
             success: function (data) {
@@ -229,7 +229,7 @@ function submitListener() {
                 // remote: {
                 //     type: 'POST',
                 //     cache: false,
-                //     url: '/dataCollection/repository/repNameExist',
+                //     url: '/sweetData/repository/repNameExist',
                 //     data: {
                 //         repName: function () {
                 //             return $("#repName").val();
@@ -342,7 +342,7 @@ function submitListener() {
                     $.ajax({
                         type: 'POST',
                         async: false,
-                        url: '/dataCollection/repository/add',
+                        url: '/sweetData/repository/add',
                         data: JSON.stringify(data),
                         contentType: "application/json;charset=UTF-8",
                         success: function (res) {
@@ -389,7 +389,7 @@ function submitListener() {
                 $.ajax({
                     type: 'POST',
                     async: false,
-                    url: '/dataCollection/repository/createRepository',
+                    url: '/sweetData/repository/createRepository',
                     data: JSON.stringify(repository),
                     contentType: "application/json;charset=UTF-8",
                     success: function (res) {

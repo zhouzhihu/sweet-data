@@ -14,7 +14,7 @@ $(document).ready(function () {
 //     $.ajax({
 //         type: 'GET',
 //         async: false,
-//         url: '/dataCollection/trans/monitor/countTrans.do',
+//         url: '/sweetData/trans/monitor/countTrans.do',
 //         data: {},
 //         success: function (data) {
 //             if (data.success) {
@@ -36,7 +36,7 @@ function getCategoryj() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList.do',
+        url: '/sweetData/category/findCategoryList.do',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -72,7 +72,7 @@ function getCategoryj() {
 
 function getJobErrorList() {
     $('#joberrorList').bootstrapTable({
-        url: '/dataCollection/job/monitor/findjobByError.do',            //请求后台的URL（*）
+        url: '/sweetData/job/monitor/findjobByError.do',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色
@@ -179,7 +179,7 @@ function search2() {
             $.ajax({
                 type: 'GET',
                 async: false,
-                url: '/dataCollection/job/monitor/viewJobRecordDetail.do?jobRecordId=' + jobRecordId,
+                url: '/sweetData/job/monitor/viewJobRecordDetail.do?jobRecordId=' + jobRecordId,
                 data: {},
                 success: function (data) {
                     if (data.success) {
@@ -212,7 +212,7 @@ function search2() {
                     var form = $('<form>');
                     form.attr('style', 'display:none');
                     form.attr('method', 'get');
-                    form.attr('action', '/dataCollection/job/monitor/downloadJobRecord.do');
+                    form.attr('action', '/sweetData/job/monitor/downloadJobRecord.do');
                     var $recordId = $('<input>');
                     $recordId.attr('type', 'hidden');
                     $recordId.attr('name', 'jobRecordId');

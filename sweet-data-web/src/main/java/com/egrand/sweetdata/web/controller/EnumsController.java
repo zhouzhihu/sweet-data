@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * 统一枚举api
  */
 @Api(tags = "统一枚举")
-@RequestMapping("/dataCollection/enum")
+@RequestMapping("/sweetData/enum")
 @RestController
 public class EnumsController {
 

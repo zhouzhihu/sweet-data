@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 @Api(tags = "监控管理")
-@RequestMapping("/dataCollection/script/monitor")
+@RequestMapping("/sweetData/script/monitor")
 @RestController
 public class ScriptMonitorController {
 

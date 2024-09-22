@@ -8,7 +8,7 @@ $(document).ready(function () {
 
 function getJobRecordList() {
     $('#jobRecordList').bootstrapTable({
-        url: '/dataCollection/job/monitor/findJobRecordList.do',            //请求后台的URL（*）
+        url: '/sweetData/job/monitor/findJobRecordList.do',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色
@@ -115,7 +115,7 @@ function bindButton() {
         $.ajax({
             type: 'GET',
             async: false,
-            url: '/dataCollection/job/monitor/viewJobRecordDetail.do?jobRecordId=' + jobRecordId,
+            url: '/sweetData/job/monitor/viewJobRecordDetail.do?jobRecordId=' + jobRecordId,
             data: {},
             success: function (data) {
                 if (data.success) {
@@ -148,7 +148,7 @@ function bindButton() {
                 var form = $('<form>');
                 form.attr('style', 'display:none');
                 form.attr('method', 'get');
-                form.attr('action', '/dataCollection/job/monitor/downloadJobRecord.do');
+                form.attr('action', '/sweetData/job/monitor/downloadJobRecord.do');
                 var $recordId = $('<input>');
                 $recordId.attr('type', 'hidden');
                 $recordId.attr('name', 'jobRecordId');

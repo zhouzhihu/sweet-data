@@ -65,7 +65,7 @@ function submitListener() {
             $.ajax({
                 type: 'PUT',
                 async: false,
-                url: '/dataCollection/quartz/update',
+                url: '/sweetData/quartz/update',
                 data: JSON.stringify(data),
                 contentType: "application/json;charset=UTF-8",
                 success: function (res) {
@@ -101,7 +101,7 @@ function initData(){
         $.ajax({
             type: 'GET',
             async: false,
-            url: '/dataCollection/quartz/getQuartzDetail?id=' + quartzId,
+            url: '/sweetData/quartz/getQuartzDetail?id=' + quartzId,
             data: {},
             success: function (data) {
                 if (data.success) {

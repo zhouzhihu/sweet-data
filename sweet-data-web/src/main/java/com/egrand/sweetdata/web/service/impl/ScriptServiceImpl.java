@@ -51,8 +51,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-//import static cn.youth.datacollection.init.RepInit.repMap;
-
 @Service
 @Slf4j
 public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> implements ScriptService {

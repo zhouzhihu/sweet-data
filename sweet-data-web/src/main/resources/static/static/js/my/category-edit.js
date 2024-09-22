@@ -12,7 +12,7 @@ function initData(){
         $.ajax({
             type: 'GET',
             async: false,
-            url: '/dataCollection/category/getCategoryDetail?id=' + categoryId,
+            url: '/sweetData/category/getCategoryDetail?id=' + categoryId,
             data: {},
             success: function (data) {
                 if (data.success) {
@@ -40,7 +40,7 @@ function submitListener() {
                 remote:{
                     type: 'POST',
                     cache: false,
-                    url: '/dataCollection/category/categoryExist',
+                    url: '/sweetData/category/categoryExist',
                     data: {
                         categoryName: function () { return $("#categoryName").val(); },
                         categoryId: function () { return $("#id").val(); }
@@ -66,7 +66,7 @@ function submitListener() {
             $.ajax({
                 type: 'PUT',
                 async: false,
-                url: '/dataCollection/category/update',
+                url: '/sweetData/category/update',
                 data: JSON.stringify(data),
                 contentType: "application/json;charset=UTF-8",
                 success: function (res) {

@@ -76,7 +76,7 @@
             if (id !== null && id !== undefined) {
                 $.ajax({
                     type: "get",
-                    url: QUALITY_URL + '/dataCollection/dicategory/findDiCateryById.do?id='+id,
+                    url: QUALITY_URL + '/sweetData/dicategory/findDiCateryById.do?id='+id,
                     dataType: 'json',
                     cache: false,
                     contentType: "application/json",
@@ -122,7 +122,7 @@
                  */
                 $.ajax({
                     type: "post",
-                    url: "/dataCollection/repository/category/update",
+                    url: "/sweetData/repository/category/update",
                     dataType: 'json',
                     cache: false,
                     contentType: "application/json",
@@ -142,7 +142,7 @@
                 var entity = data.field
                 $.ajax({
                     type: "post",
-                    url: "/dataCollection/repository/category/add",
+                    url: "/sweetData/repository/category/add",
                     dataType: 'json',
                     cache: false,
                     contentType: "application/json",
@@ -170,7 +170,7 @@
         function getListModelById(id) {
             $.ajax({
                 type: "get",
-                url: QUALITY_URL + '/dataCollection/dicategory/findDiCateryById.do?id='+id,
+                url: QUALITY_URL + '/sweetData/dicategory/findDiCateryById.do?id='+id,
                 dataType: 'json',
                 cache: false,
                 contentType: "application/json",

@@ -21,7 +21,7 @@ import java.util.Map;
  */
 @Api(tags = "首页统计API")
 @RestController
-@RequestMapping("/dataCollection/monitor")
+@RequestMapping("/sweetData/monitor")
 public class HomeController {
 
     @Autowired

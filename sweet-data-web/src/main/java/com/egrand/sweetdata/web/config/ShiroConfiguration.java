@@ -93,7 +93,7 @@ public class ShiroConfiguration {
         chainDefinition.addPathDefinition("/static/js/**", "anon");
         chainDefinition.addPathDefinition("/static/lib/**", "anon");
         // 设置登录功能可以访问
-        chainDefinition.addPathDefinition("/dataCollection/login/in", "anon");
+        chainDefinition.addPathDefinition("/sweetData/login/in", "anon");
         // 设置swagger可以访问
         chainDefinition.addPathDefinition("/swagger-ui.html", "anon");
         chainDefinition.addPathDefinition("/doc.html", "anon");

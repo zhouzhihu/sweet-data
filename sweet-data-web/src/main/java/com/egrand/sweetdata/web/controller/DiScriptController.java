@@ -15,7 +15,7 @@ import java.util.List;
  * 系统脚本管理API
  */
 @Api(tags = "资源库脚本管理API")
-@RequestMapping("/dataCollection/discript")
+@RequestMapping("/sweetData/discript")
 @RestController
 public class DiScriptController {
 

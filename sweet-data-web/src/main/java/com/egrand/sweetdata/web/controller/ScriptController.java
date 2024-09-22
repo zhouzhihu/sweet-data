@@ -36,7 +36,7 @@ import java.util.List;
  * 脚本管理
  */
 @Api(tags = "脚本管理")
-@RequestMapping("/dataCollection/script")
+@RequestMapping("/sweetData/script")
 @RestController
 public class ScriptController {
 

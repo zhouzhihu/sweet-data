@@ -16,7 +16,7 @@ function getTransLogLevel() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/logLevel',
+        url: '/sweetData/enum/logLevel',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -35,7 +35,7 @@ function getCategory() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList',
+        url: '/sweetData/category/findCategoryList',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -54,7 +54,7 @@ function getQuartz() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/quartz/findQuartzList',
+        url: '/sweetData/quartz/findQuartzList',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -186,7 +186,7 @@ function submitListener() {
             $.ajax({
                 type: 'PUT',
                 async: false,
-                url: '/dataCollection/script/update',
+                url: '/sweetData/script/update',
                 data: JSON.stringify(data),
                 processData: true,
                 contentType: "application/json;charset=UTF-8",
@@ -224,7 +224,7 @@ function initData() {
         $.ajax({
             type: 'GET',
             async: false,
-            url: '/dataCollection/script/getScriptDetail?id=' + transId,
+            url: '/sweetData/script/getScriptDetail?id=' + transId,
             data: {},
             success: function (data) {
                 if (data.success) {

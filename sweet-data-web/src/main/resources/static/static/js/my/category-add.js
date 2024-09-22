@@ -13,7 +13,7 @@ function submitListener() {
                 remote:{
                     type: 'POST',
                     cache: false,
-                    url: '/dataCollection/category/categoryExist',
+                    url: '/sweetData/category/categoryExist',
                     data: {categoryName: function () { return $("#categoryName").val(); }}
                 }
             }
@@ -36,7 +36,7 @@ function submitListener() {
             $.ajax({
                 type: 'POST',
                 async: false,
-                url: '/dataCollection/category/add',
+                url: '/sweetData/category/add',
                 data: JSON.stringify(data),
                 contentType: "application/json;charset=UTF-8",
                 success: function (res) {

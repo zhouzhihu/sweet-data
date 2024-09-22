@@ -202,7 +202,7 @@ var ws = {
             return request.get(url);
         },
         getKettleScript: function (id, order) {
-            var url = BASE_URL + "/dataCollection/repository/findRepTreegridById.do?id=" + id + "&order=" + order;
+            var url = BASE_URL + "/sweetData/repository/findRepTreegridById.do?id=" + id + "&order=" + order;
             return request.get(url);
         }
     }

@@ -15,7 +15,7 @@ function getJobCountInfo() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/job/monitor/countJob.do',
+        url: '/sweetData/job/monitor/countJob.do',
         data: {},
         success: function (data) {
             if (data.success) {
@@ -38,7 +38,7 @@ function getCategory() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList.do',
+        url: '/sweetData/category/findCategoryList.do',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -57,7 +57,7 @@ function getMonitorStatus() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/runStatus.do',
+        url: '/sweetData/enum/runStatus.do',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -74,7 +74,7 @@ function getMonitorStatus() {
 
 function getTransMonitorList() {
     $('#jobMonitorList').bootstrapTable({
-        url: '/dataCollection/job/monitor/findJobMonitorListByPage.do',            //请求后台的URL（*）
+        url: '/sweetData/job/monitor/findJobMonitorListByPage.do',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色

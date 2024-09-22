@@ -66,7 +66,7 @@ function submitFrom() {
         type: 'POST',
         async: false,
         contentType: "application/json;charset=UTF-8",
-        url: '/dataCollection/login/in',
+        url: '/sweetData/login/in',
         data: JSON.stringify(data),
         success: function (res) {
             if (!res.success) {

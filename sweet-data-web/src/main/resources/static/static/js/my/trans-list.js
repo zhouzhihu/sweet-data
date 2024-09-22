@@ -13,7 +13,7 @@ function getCategory() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList',
+        url: '/sweetData/category/findCategoryList',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -30,7 +30,7 @@ function getCategory() {
 
 function getTransList() {
     $('#transList').bootstrapTable({
-        url: '/dataCollection/script/findScriptListByPage',            //请求后台的URL（*）
+        url: '/sweetData/script/findScriptListByPage',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色
@@ -209,7 +209,7 @@ function bindButton() {
                 $.ajax({
                     type: 'DELETE',
                     async: true,
-                    url: '/dataCollection/script/delete?id=' + transId,
+                    url: '/sweetData/script/delete?id=' + transId,
                     success: function (data) {
                         if (data.success) {
                             location.replace(location.href);
@@ -241,7 +241,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/script/startScript?id=' + transId,
+                    url: '/sweetData/script/startScript?id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -274,7 +274,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/script/stopScript?id=' + transId,
+                    url: '/sweetData/script/stopScript?id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -305,7 +305,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/script/startAllScript',
+                    url: '/sweetData/script/startAllScript',
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -336,7 +336,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/script/stopAllScript',
+                    url: '/sweetData/script/stopAllScript',
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -373,7 +373,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/script/startScript?executeOnce=true&id=' + transId,
+                    url: '/sweetData/script/startScript?executeOnce=true&id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {

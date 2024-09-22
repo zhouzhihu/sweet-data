@@ -18,7 +18,7 @@ import java.util.List;
  * 定时任务管理API
  */
 @Api(tags = "定时任务管理")
-@RequestMapping("/dataCollection/quartz")
+@RequestMapping("/sweetData/quartz")
 @RestController
 public class QuartzController {
 

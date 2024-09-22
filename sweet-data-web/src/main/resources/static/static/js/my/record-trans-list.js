@@ -8,7 +8,7 @@ $(document).ready(function () {
 
 function getTransRecordList() {
     $('#transRecordList').bootstrapTable({
-        url: '/dataCollection/script/monitor/findScriptRecordList',            //请求后台的URL（*）
+        url: '/sweetData/script/monitor/findScriptRecordList',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色
@@ -125,7 +125,7 @@ function failRetryLog(recordId) {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/kFailRetryLog/getLogByRecord?recordId=' + recordId,
+        url: '/sweetData/kFailRetryLog/getLogByRecord?recordId=' + recordId,
         data: {},
         success: function (data) {
             if (data.success) {
@@ -154,7 +154,7 @@ function bindButton() {
         $.ajax({
             type: 'GET',
             async: false,
-            url: '/dataCollection/script/monitor/viewSriptRecordDetail?transRecordId=' + transRecordId,
+            url: '/sweetData/script/monitor/viewSriptRecordDetail?transRecordId=' + transRecordId,
             data: {},
             success: function (data) {
                 if (data.success) {
@@ -187,7 +187,7 @@ function bindButton() {
                 var form = $('<form>');
                 form.attr('style', 'display:none');
                 form.attr('method', 'get');
-                form.attr('action', '/dataCollection/script/monitor/downloadTransRecord');
+                form.attr('action', '/sweetData/script/monitor/downloadTransRecord');
                 var $recordId = $('<input>');
                 $recordId.attr('type', 'hidden');
                 $recordId.attr('name', 'transRecordId');

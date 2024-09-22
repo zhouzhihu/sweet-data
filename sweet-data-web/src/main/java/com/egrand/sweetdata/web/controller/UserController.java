@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.web.controller;
 
-import com.egrand.sweetdata.core.interceptor.ResultBody;
+import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.page.QueryHelper;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.model.entity.User;
@@ -19,12 +20,10 @@ import java.util.List;
  */
 @Api(tags = "用户管理")
 @RestController
-@RequestMapping("user")
+@RequestMapping("/sweetData/user")
 public class UserController {
-    
     @Autowired
-    private UserService userService;
-    
+    UserService userService;
     /**
      * 添加用户
      * @param user
@@ -32,75 +31,76 @@ public class UserController {
      */
     @ApiOperation(value = "添加用户")
     @PostMapping("/add")
-    public ResultBody<Boolean> add(@RequestBody User user) {
+    Result add(@RequestBody User user){
         userService.add(user);
-        return ResultBody.ok();
+        return Result.ok();
     }
 
     /**
      * 通过id删除用户
      *
      * @param id 要删除的数据的id
-     * @return
+     * @return {@link Result}
      */
     @ApiOperation(value = "通过id删除用户")
     @DeleteMapping("/delete")
-    public ResultBody<Boolean> delete(@RequestParam("id") String id) {
+    Result delete(@RequestParam("id") String id){
         try {
             userService.delete(id);
         } catch (Exception e) {
-            return ResultBody.failed();
+            return Result.error(e.getMessage());
         }
-        return ResultBody.ok();
+        return Result.ok();
     }
 
     /**
      * 批量删除用户
      *
-     * @param ids 要删除数据的{@link List}集合
-     * @return
+     * @param ids 要删除数据的{@link List}集
+     * @return {@link Result}
      */
     @ApiOperation(value = "批量删除用户")
     @DeleteMapping("/deleteBatch")
-    public ResultBody<Boolean> deleteBatch(@RequestBody List<String> ids){
+    Result deleteBatch(@RequestBody List<String> ids){
         userService.deleteBatch(ids);
-        return ResultBody.ok();
+        return Result.ok();
     }
 
     /**
      * 更新用户
-     * @param user
+     * @param User
      * @return
      */
     @ApiOperation(value = "更新用户")
     @PutMapping("/update")
-    public ResultBody<Boolean> update(@RequestBody User user){
-        userService.update(user);
-        return ResultBody.ok();
+    Result update(@RequestBody User User){
+        userService.update(User);
+        return Result.ok();
     }
 
     /**
      * 根据条件查询用户列表
      *
      * @param req {@link QueryHelper}
-     * @return
+     * @return {@link Result}
      */
     @ApiOperation(value = "根据条件查询用户列表")
     @PostMapping("/findUserListByPage")
-    public ResultBody<PageInfo<User>> findUserListByPage(@RequestBody QueryHelper<User> req){
-        return ResultBody.<PageInfo<User>>ok().data(userService.findUserListByPage(req.getQuery(), req.getPage(),req.getRows()));
+    Result<PageInfo<User>> findUserListByPage(@RequestBody QueryHelper<User> req){
+        return Result.ok(userService.findUserListByPage(req.getQuery(), req.getPage(),req.getRows()));
+
     }
 
     /**
      * 查询用户明细
      *
      * @param id 根据id查询
-     * @return
+     * @return {@link Result}
      */
     @ApiOperation(value = "查询用户明细")
     @GetMapping("/getUserDetail")
-    public ResultBody<User> getUserDetail(@RequestParam("id") String id){
-        return ResultBody.<User>ok().data(userService.getUserDetail(id));
+    Result<User> getUserDetail(@RequestParam("id") String id){
+        return Result.ok(userService.getUserDetail(id));
     }
 
 
@@ -108,13 +108,17 @@ public class UserController {
      * 根据用户名查询用户信息
      *
      * @param username 用户名
-     * @return
+     * @return {@link Result}
      */
     @ApiOperation(value = "查询用户明细")
     @GetMapping("/getUserByUsername")
-    public ResultBody<User> getUserByUsername(@RequestParam("username") String username){
-        User user = userService.getUserByAccount(username);
-        return ResultBody.<User>ok().data(user);
+    Result<User> getUserByUsername(@RequestParam("username") String username){
+        User User = userService.getUserByAccount(username);
+        if (User != null) {
+            return Result.ok(User);
+        } else {
+            throw new SweetMessageException("用户信息不存在");
+        }
     }
 
     /**
@@ -125,12 +129,12 @@ public class UserController {
      */
     @ApiOperation(value = "验证账户是否存在")
     @PostMapping("/accountExist")
-    public String accountExist(String username){
+    String accountExist(String username){
         if (StringUtil.isEmpty(username)) {
             return "true";
         } else {
-            User user = userService.getUserByAccount(username);
-            if (user != null) {
+            User User = userService.getUserByAccount(username);
+            if (User != null) {
                 return "false";
             } else {
                 return "true";

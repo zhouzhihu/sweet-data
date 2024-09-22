@@ -11,7 +11,7 @@ function initData(){
     $.ajax({
         type: 'GET',
         async: true,
-        url: '/dataCollection/user/getUserDetail.do?id=' + userId,
+        url: '/sweetData/user/getUserDetail?id=' + userId,
         data: {},
         success: function (data) {
             if (data.success) {
@@ -80,7 +80,7 @@ function submitListener() {
             $.ajax({
                 type: 'PUT',
                 async: false,
-                url: '/dataCollection/user/update.do',
+                url: '/sweetData/user/update',
                 data: JSON.stringify(data),
                 contentType: "application/json;charset=UTF-8",
                 success: function (res) {

@@ -27,7 +27,7 @@ import java.util.List;
  * 资源库管理
  */
 @RestController
-@RequestMapping("dataCollection/repository")
+@RequestMapping("/sweetData/repository")
 @Api(tags = "资源库管理")
 public class RepositoryController {
 

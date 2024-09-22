@@ -118,7 +118,7 @@
             var str = '<option value="">请选择资源库</option>';
             $.ajax({
                 type: "get",
-                url: '/dataCollection/repository/findRepList',
+                url: '/sweetData/repository/findRepList',
                 //cache: false,
                 success: function (redata) {
                     redata = redata.result == null ? [] : redata.result;
@@ -149,7 +149,7 @@
         function getSpoonUrl(repId) {
             $.ajax({
                 type: "get",
-                url: "/dataCollection/repository/getRepositoryUrlInfoById?id=" + repId,
+                url: "/sweetData/repository/getRepositoryUrlInfoById?id=" + repId,
                 cache: false,
                 success: function (redata) {
                     let kettleInfo = redata.result;
@@ -164,7 +164,7 @@
          *  渲染数据整合目录树
          */
         function renderMenuTree(id) {
-            var url = "/dataCollection/repository/category/findDiCateryByRep?repId=" + id;
+            var url = "/sweetData/repository/category/findDiCateryByRep?repId=" + id;
             $.ajax({
                 type: "get",
                 contentType: "application/json;charset=UTF-8",
@@ -213,7 +213,7 @@
                                             }
                                             $.ajax({
                                                 type: "post",
-                                                url: "/dataCollection/repository/category/update",
+                                                url: "/sweetData/repository/category/update",
                                                 dataType: 'json',
                                                 cache: false,
                                                 contentType: "application/json",
@@ -245,7 +245,7 @@
                                     }, function (index) {
                                         $.ajax({
                                             type: "get",
-                                            url: "/dataCollection/repository/category/delete?dirId=" + dtreeClickNode.nodeId + '&repId=' + xmClickNode.id,
+                                            url: "/sweetData/repository/category/delete?dirId=" + dtreeClickNode.nodeId + '&repId=' + xmClickNode.id,
                                             dataType: 'json',
                                             cache: false,
                                             contentType: "application/json",
@@ -391,7 +391,7 @@
                 elem: '#menuIndexTable',
                 // skin: 'row',
                 method: 'get',
-                url: '/dataCollection/discript/findDiScriptById?id=' + modelId + '&repId=' + repId,
+                url: '/sweetData/discript/findDiScriptById?id=' + modelId + '&repId=' + repId,
                 parseData: function (res) {
                     return {
                         code: '0',
@@ -464,7 +464,7 @@
                         if (newMenu.name && newMenu.name != null) {
                             $.ajax({
                                 type: "post",
-                                url: "/dataCollection/repository/category/add",
+                                url: "/sweetData/repository/category/add",
                                 dataType: 'json',
                                 cache: false,
                                 contentType: "application/json",
@@ -526,7 +526,7 @@
                     }
                     $.ajax({
                         type: "post",
-                        url: "/dataCollection/discript/add",
+                        url: "/sweetData/discript/add",
                         dataType: 'json',
                         cache: false,
                         contentType: "application/json",
@@ -565,7 +565,7 @@
         function openWebSpoon(kettleUrlNoKtrId, scriptid, type) {
             $.ajax({
                 type: "get",
-                url: "/dataCollection/repository/getEncryptionUrl?id=" + xmClickNode.id + '&type=' + type + '&scriptId=' + scriptid,
+                url: "/sweetData/repository/getEncryptionUrl?id=" + xmClickNode.id + '&type=' + type + '&scriptId=' + scriptid,
                 dataType: 'json',
                 cache: false,
                 contentType: "application/json",
@@ -619,7 +619,7 @@
                     }
                     $.ajax({
                         type: "post",
-                        url: "/dataCollection/repository/category/update",
+                        url: "/sweetData/repository/category/update",
                         dataType: 'json',
                         cache: false,
                         contentType: "application/json",
@@ -664,7 +664,7 @@
                         }
                         $.ajax({
                             type: "put",
-                            url: "/dataCollection/discript/update",
+                            url: "/sweetData/discript/update",
                             dataType: 'json',
                             cache: false,
                             contentType: "application/json",
@@ -702,7 +702,7 @@
                 ;
                 $.ajax({
                     type: "get",
-                    url: "/dataCollection/repository/category/delete?id=" + dataId,
+                    url: "/sweetData/repository/category/delete?id=" + dataId,
                     dataType: 'json',
                     cache: false,
                     contentType: "application/json",
@@ -826,7 +826,7 @@
             if (event === 'edit') {
                 $.ajax({
                     type: "get",
-                    url: "/dataCollection/repository/getEncryptionUrl?id=" + xmClickNode.id + '&type=' + type + '&scriptId=' + id,
+                    url: "/sweetData/repository/getEncryptionUrl?id=" + xmClickNode.id + '&type=' + type + '&scriptId=' + id,
                     dataType: 'json',
                     cache: false,
                     contentType: "application/json",
@@ -857,7 +857,7 @@
 
                     $.ajax({
                         type: "delete",
-                        url: "/dataCollection/discript/delete?id=" + id + '&type=' + type + '&repId=' + xmClickNode.id,
+                        url: "/sweetData/discript/delete?id=" + id + '&type=' + type + '&repId=' + xmClickNode.id,
                         dataType: 'json',
                         cache: false,
                         contentType: "application/json",
@@ -895,7 +895,7 @@
                             }
                             $.ajax({
                                 type: "post",
-                                url: "/dataCollection/discript/moveScript",
+                                url: "/sweetData/discript/moveScript",
                                 dataType: 'json',
                                 cache: false,
                                 contentType: "application/json",
@@ -1023,7 +1023,7 @@
         //         elem: '#menuIndexTable',
         //         skin: 'row',
         //         method:'get',
-        //         url:'/dataCollection/repository/findCategoryByPid?id='+modelId,
+        //         url:'/sweetData/repository/findCategoryByPid?id='+modelId,
         //
         //         parseData:function (res){
         //             return{

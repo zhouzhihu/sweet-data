@@ -11,7 +11,7 @@ function getCategory() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList.do',
+        url: '/sweetData/category/findCategoryList.do',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -28,7 +28,7 @@ function getCategory() {
 
 function getJobList() {
     $('#jobList').bootstrapTable({
-        url: '/dataCollection/job/findJobListByPage.do',            //请求后台的URL（*）
+        url: '/sweetData/job/findJobListByPage.do',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色
@@ -170,7 +170,7 @@ function bindButton() {
                 $.ajax({
                     type: 'DELETE',
                     async: true,
-                    url: '/dataCollection/job/delete.do',
+                    url: '/sweetData/job/delete.do',
                     data: {
                         "id": transId
                     },
@@ -205,7 +205,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/job/startJob.do?id=' + transId,
+                    url: '/sweetData/job/startJob.do?id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -238,7 +238,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/job/stopJob.do?id=' + transId,
+                    url: '/sweetData/job/stopJob.do?id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -269,7 +269,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/job/startAllJob.do',
+                    url: '/sweetData/job/startAllJob.do',
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -300,7 +300,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/dataCollection/job/stopAllJob.do',
+                    url: '/sweetData/job/stopAllJob.do',
                     data: {},
                     success: function (data) {
                         if (data.success) {

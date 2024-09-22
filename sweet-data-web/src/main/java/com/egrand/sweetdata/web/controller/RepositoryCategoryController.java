@@ -15,7 +15,7 @@ import java.util.List;
  * 资源库目录管理
  */
 @RestController
-@RequestMapping("dataCollection/repository/category")
+@RequestMapping("/sweetData/repository/category")
 @Api(tags = "资源库目录管理")
 public class RepositoryCategoryController {
 

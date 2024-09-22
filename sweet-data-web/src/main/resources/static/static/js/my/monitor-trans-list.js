@@ -15,7 +15,7 @@ function getTransCountInfo() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/script/monitor/countTrans',
+        url: '/sweetData/script/monitor/countTrans',
         data: {},
         success: function (data) {
             if (data.success) {
@@ -38,7 +38,7 @@ function getCategory() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList',
+        url: '/sweetData/category/findCategoryList',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -57,7 +57,7 @@ function getMonitorStatus() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/enum/runStatus',
+        url: '/sweetData/enum/runStatus',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -74,7 +74,7 @@ function getMonitorStatus() {
 
 function getTransMonitorList() {
     $('#transMonitorList').bootstrapTable({
-        url: '/dataCollection/script/monitor/findScriptMonitorListByPage',            //请求后台的URL（*）
+        url: '/sweetData/script/monitor/findScriptMonitorListByPage',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色

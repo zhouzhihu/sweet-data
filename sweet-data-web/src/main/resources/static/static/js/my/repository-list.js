@@ -9,7 +9,7 @@ $(document).ready(function () {
 
 function getRepositoryList() {
     $('#repositoryList').bootstrapTable({
-        url: '/dataCollection/repository/findRepListByPage',            //请求后台的URL（*）
+        url: '/sweetData/repository/findRepListByPage',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色
@@ -110,7 +110,7 @@ function bindButton() {
                 $.ajax({
                     type: 'POST',
                     async: true,
-                    url: '/dataCollection/repository/delete?id='+repositoryId,
+                    url: '/sweetData/repository/delete?id='+repositoryId,
                     success: function (data) {
                         if (data.success) {
                             location.replace(location.href);

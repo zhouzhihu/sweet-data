@@ -13,7 +13,7 @@ $(document).ready(function () {
 //     $.ajax({
 //         type: 'GET',
 //         async: false,
-//         url: '/dataCollection/trans/monitor/countTrans.do',
+//         url: '/sweetData/trans/monitor/countTrans.do',
 //         data: {},
 //         success: function (data) {
 //             if (data.success) {
@@ -36,7 +36,7 @@ function getCategory() {
     $.ajax({
         type: 'GET',
         async: false,
-        url: '/dataCollection/category/findCategoryList',
+        url: '/sweetData/category/findCategoryList',
         data: {},
         success: function (data) {
             var list = data.result;
@@ -72,7 +72,7 @@ function getCategory() {
 
 function getTransErrorList() {
     $('#transerrorList').bootstrapTable({
-        url: '/dataCollection/trans/monitor/findErrorRecordList.do',            //请求后台的URL（*）
+        url: '/sweetData/trans/monitor/findErrorRecordList.do',            //请求后台的URL（*）
         method: 'POST',            //请求方式（*）
         toolbar: '#toolbar',        //工具按钮用哪个容器
         striped: true,                      //是否显示行间隔色
@@ -179,7 +179,7 @@ function transNameFormatter(value, row, index) {
             $.ajax({
                 type: 'GET',
                 async: false,
-                url: '/dataCollection/trans/monitor/viewTransRecordDetail.do?transRecordId=' + transRecordId,
+                url: '/sweetData/trans/monitor/viewTransRecordDetail.do?transRecordId=' + transRecordId,
                 data: {},
                 success: function (data) {
                     if (data.success) {
@@ -212,7 +212,7 @@ function transNameFormatter(value, row, index) {
                     var form = $('<form>');
                     form.attr('style', 'display:none');
                     form.attr('method', 'get');
-                    form.attr('action', '/dataCollection/trans/monitor/downloadTransRecord.do');
+                    form.attr('action', '/sweetData/trans/monitor/downloadTransRecord.do');
                     var $recordId = $('<input>');
                     $recordId.attr('type', 'hidden');
                     $recordId.attr('name', 'transRecordId');
