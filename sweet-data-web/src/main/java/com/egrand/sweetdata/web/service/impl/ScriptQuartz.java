@@ -3,7 +3,9 @@ package com.egrand.sweetdata.web.service.impl;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson.JSON;
 import com.egrand.sweetdata.core.enums.RunResultEnum;
+import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.enums.RunTypeEnum;
+import com.egrand.sweetdata.core.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.execute.JobExecute;
 import com.egrand.sweetdata.core.execute.TransExecute;
 import com.egrand.sweetdata.core.repository.RepositoryUtil;
@@ -85,7 +87,7 @@ public class ScriptQuartz implements InterruptableJob {
             // 判断是执行资源库还是执行文件脚本
             switch (RunTypeEnum.getEnum(script.getExecuteType())) {
                 case REP:
-                    if (script.getScriptType() == "0" || script.getScriptType().equals("0")) {
+                    if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
                         logText = JobExecute.run(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId())
                                 , script.getScriptPath(), script.getScriptName()
                                 , null, params
@@ -98,7 +100,7 @@ public class ScriptQuartz implements InterruptableJob {
                     }
                     break;
                 case FILE:
-                    if (script.getScriptType() == "0" || script.getScriptType().equals("0")) {
+                    if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
                         logText = JobExecute.run(script.getScriptPath(), null
                                 , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
                     } else {
@@ -131,7 +133,7 @@ public class ScriptQuartz implements InterruptableJob {
         Quartz quartz = quartzService.getById(script.getScriptQuartz());
         //通过下一次执行时间判断是不是一次性任务，如果是一次性任务，执行结束后，修改任务状态
         if (null == nexExecuteTime && null == quartz) {
-            script.setScriptStatus("2");
+            script.setScriptStatus(RunStatusEnum.STOP.getCode());
             scriptService.updateById(script);
         }
         // 修改监控表数据

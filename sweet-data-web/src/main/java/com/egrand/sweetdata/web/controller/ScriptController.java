@@ -5,7 +5,9 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
+import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.enums.RunTypeEnum;
+import com.egrand.sweetdata.core.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.page.QueryHelper;
@@ -69,12 +71,10 @@ public class ScriptController {
             String ParamValue = request.getParameter(paramName);
             json.put(paramName, ParamValue);
         }
-        //Map<String, String[]> parameterMap = request.getParameterMap();
         Script script = JSON.toJavaObject(json, Script.class);
         // 保存上传文件
         script.setId(StringUtil.generateUniqueId());
-        script.setScriptStatus("2");
-        System.out.println(script.getExecuteType());
+        script.setScriptStatus(RunStatusEnum.STOP.getCode());
         if (RunTypeEnum.FILE.getCode().equals(script.getExecuteType())) {
             if (files == null || files.size() == 0) {
                 throw new SweetMessageException(GlobalStatusEnum.ERROR_PARAM, "上传文件不能为空");
@@ -82,9 +82,9 @@ public class ScriptController {
             //获取文件后缀
             String fileName = files.get(0).getOriginalFilename();
             if (fileName.endsWith("ktr")) {
-                script.setScriptType("1");
+                script.setScriptType(ScriptTypeEnum.TRANS.getCode());
             } else if (fileName.endsWith("kjb")) {
-                script.setScriptType("0");
+                script.setScriptType(ScriptTypeEnum.JOB.getCode());
             }
             script.setScriptPath(FileUtil.uploadFile(files.get(0), sweetKettleProperties.uploadPath));
         }
@@ -152,9 +152,10 @@ public class ScriptController {
 
     @GetMapping("getScriptList")
     @ApiOperation("获取所有脚本（分页）")
-    Result<Page<Script>> getScriptList(@ApiParam(value = "页数", required = false) @RequestParam(value = "page", required = false, defaultValue = "1") Integer page,
-                                        @ApiParam(value = "条数", required = false) @RequestParam(value = "rows", required = false, defaultValue = "10") Integer rows,
-                                        @ApiParam(value = "分类id", required = false) @RequestParam(value = "categoryId", required = false) Integer categoryId) {
+    Result<Page<Script>> getScriptList(
+            @ApiParam(value = "页数", required = false) @RequestParam(value = "page", required = false, defaultValue = "1") Integer page,
+            @ApiParam(value = "条数", required = false) @RequestParam(value = "rows", required = false, defaultValue = "10") Integer rows,
+            @ApiParam(value = "分类id", required = false) @RequestParam(value = "categoryId", required = false) Integer categoryId) {
         Page<Script> scriptPage = scriptService.page(new Page<>(page, rows));
         return Result.ok(scriptPage);
     }
@@ -182,126 +183,6 @@ public class ScriptController {
     Result<Script> getScriptDetail(@RequestParam("id") String id) {
         Script script = scriptService.getById(id);
         return Result.ok(script);
-    }
-
-    /**
-     * 全部启动
-     *
-     * @return
-     */
-    @ApiOperation(value = "全部启动")
-    @GetMapping("/startAllScript")
-    Result startAllScript() {
-        scriptService.startAllScript();
-        return Result.ok();
-    }
-
-    /**
-     * 单个启动
-     *
-     * @param id          根据id查询
-     * @param executeOnce 是否立即执行 true 立即执行，false 不立即执行
-     * @return
-     */
-    @ApiOperation(value = "单个启动")
-    @GetMapping("/startScript")
-    Result startScript(@RequestParam("id") String id, @RequestParam(value = "executeOnce", required = false, defaultValue = "false") boolean executeOnce) {
-        scriptService.startScript(id, executeOnce);
-        return Result.ok();
-    }
-
-    /**
-     * 全部停止
-     *
-     * @return
-     */
-    @ApiOperation(value = "全部停止")
-    @GetMapping("/stopAllScript")
-    Result stopAllScript() {
-        scriptService.stopAllScript();
-        return Result.ok();
-    }
-
-    /**
-     * 单个停止
-     *
-     * @param id 根据id查询
-     * @return
-     */
-    @ApiOperation(value = "单个停止")
-    @GetMapping("/stopScript")
-    Result stopScript(@RequestParam("id") String id) {
-        scriptService.stopScript(id);
-        return Result.ok();
-    }
-
-    /**
-     * 验证名称是否存在
-     *
-     * @param scriptName 转换名
-     * @return 只能返回true或false
-     */
-    @ApiOperation(value = "验证名称是否存在")
-    @PostMapping("/scriptNameExist")
-    String ScriptNameExist(String scriptName) {
-        if (StringUtil.isEmpty(scriptName)) {
-            return "true";
-        } else {
-            QueryWrapper<Script> queryWrapper = new QueryWrapper<>();
-            queryWrapper.eq("script_name", scriptName);
-            Script script = scriptService.getOne(queryWrapper);
-            if (script != null) {
-                return "false";
-            } else {
-                return "true";
-            }
-        }
-    }
-
-    /**
-     * 单个启动
-     *
-     * @param tid 转换id
-     * @return 只能返回true或false
-     */
-    @ApiOperation(value = "单个启动(不通过定时任务，立即执行一次)")
-    @GetMapping("/startOne")
-    Result startOne(String tid) {
-        return null;
-    }
-
-    /**
-     * 根据批次号查询表名
-     *
-     * @param batchId 批次id
-     */
-    @ApiOperation(value = "根据批次号查询表名(根据批次号查询表名)")
-    @GetMapping("/selectTableByBatchid")
-    Result selectTableByBatchid(@RequestParam("batchId") String batchId) {
-        return null;
-    }
-
-    /**
-     * 根据资源库id，转换id，作业id 判断是否有该任务，没有则新增
-     *
-     * @param repId 资源库id
-     */
-    @ApiOperation(value = "根据资源库id，转换id，作业id 判断是否有该任务，没有则新增,type=0为转换，type=1为作业，isStart=0为不执行1为执行 ")
-    @PostMapping("/addKettleTask")
-    Result addKettleTask(@ApiParam("资源库id") @RequestParam("repId") String repId,
-                         @ApiParam("转换作业id") @RequestParam("tjId") String tjId,
-                         @ApiParam("type=1为转换，type=2为作业") @RequestParam(name = "type", defaultValue = "1") String type,
-                         @ApiParam("是否启动，isStart=0为不启动1为启动") @RequestParam(name = "isStart", required = false, defaultValue = "1") Integer isStart,
-                         @ApiParam("参数") @RequestBody JSONObject para) throws KettleException {
-        Result<Object> ok = Result.ok();
-        try {
-            scriptService.addKettleTaskD(repId, tjId, type, para, isStart);
-        } catch (Exception e) {
-            e.printStackTrace();
-            ok.setMessage(e.getMessage());
-        }
-
-        return ok;
     }
 
 }

@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.web.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.egrand.sweetdata.core.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.service.ScriptRecordService;
@@ -44,10 +45,10 @@ public class HomeController {
         List<Script> list = scriptService.taskCount();
         for (int i = 0; i < list.size(); i++) {
             Script script = list.get(i);
-            if (script.getScriptType() == "1" || script.getScriptType().equals("1")) {
+            if (script.getScriptType() == ScriptTypeEnum.TRANS.getCode() || script.getScriptType().equals(ScriptTypeEnum.TRANS.getCode())) {
                 // 统计运行的转换数量
                 transTaskNum = script.getNum();
-            } else if (script.getScriptType() == "0" || script.getScriptType().equals("0")) {
+            } else if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
                 // 统计运行的作业数量
                 jobTaskNum = script.getNum();
             }

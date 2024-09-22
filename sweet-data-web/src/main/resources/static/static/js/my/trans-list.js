@@ -241,7 +241,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/sweetData/script/startScript?id=' + transId,
+                    url: '/sweetData/script/run/startScript?id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -274,7 +274,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/sweetData/script/stopScript?id=' + transId,
+                    url: '/sweetData/script/run/stopScript?id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -305,7 +305,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/sweetData/script/startAllScript',
+                    url: '/sweetData/script/run/startAllScript',
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -336,7 +336,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/sweetData/script/stopAllScript',
+                    url: '/sweetData/script/run/stopAllScript',
                     data: {},
                     success: function (data) {
                         if (data.success) {
@@ -373,7 +373,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/sweetData/script/startScript?executeOnce=true&id=' + transId,
+                    url: '/sweetData/script/run/startScript?executeOnce=true&id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {

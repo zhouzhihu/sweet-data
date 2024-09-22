@@ -337,14 +337,12 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         reposityInfo.put("description", "default");
         reposityInfo.put("type", "KettleDatabaseRepository");//固定为创建数据库资源库
         JSONObject extraOptions = new JSONObject();
-        //System.out.println(jsonObject.getString("name"));
         extraOptions.put("database", jsonObject.getString("name"));
         reposityInfo.put("extraOptions", extraOptions);
         //初始化建表语句
         String createTableSQL = RepositoryUtil.initSQL(reposityInfo, false);
         //执行建表语句
         String executeResult = RepositoryUtil.execute(reposityInfo, createTableSQL);
-        //System.out.println(executeResult);
         return executeResult;
     }
 

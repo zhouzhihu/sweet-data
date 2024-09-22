@@ -1,31 +1,57 @@
 package com.egrand.sweetdata.web.service;
 
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.github.pagehelper.PageInfo;
-
 import java.util.List;
 
+/**
+ * Script脚本Service
+ */
 public interface ScriptService extends IService<Script> {
 
+    /**
+     * 获取Script脚本分页
+     * @param script 分页查询参数
+     * @param page 页码
+     * @param rows 行数
+     * @return
+     */
     PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows);
 
-    //String checkCatch(String repId, String tjId, String type, JSONObject para, Integer isStart) throws KettleException;
-
-    void addKettleTaskD(String repId, String tjId, String type, JSONObject para, Integer isStart) throws Exception;
-
+    /**
+     * 启动所有Script脚本
+     */
     void startAllScript();
 
+    /**
+     * 启动单个Script脚本
+     * @param id 脚本ID
+     * @param executeOnce 是否执行一次
+     */
     void startScript(String id, boolean executeOnce);
 
-    void startCollectionTask(Script kScript);
-
+    /**
+     * 停止所有Script脚本
+     */
     void stopAllScript();
 
+    /**
+     * 停止单个Script脚本
+     * @param id
+     */
     void stopScript(String id);
 
+    /**
+     * 根据ID获取Script脚本信息
+     * @param id 脚本ID
+     * @return
+     */
     Script getById(String id);
 
+    /**
+     * 获取Script脚本总数
+     * @return
+     */
     List<Script> taskCount();
 }
