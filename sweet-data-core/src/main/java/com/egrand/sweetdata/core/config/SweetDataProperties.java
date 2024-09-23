@@ -37,4 +37,9 @@ public class SweetDataProperties {
      * 定时任务框架
      */
     private String schedulerType;
+
+    /**
+     * 驱动路径
+     */
+    private String drivesDir;
 }
