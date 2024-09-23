@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.execute;
+package com.egrand.sweetdata.core.script;
 
 import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.core.http.HttpModule;

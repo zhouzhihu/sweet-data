@@ -6,8 +6,8 @@ import com.egrand.sweetdata.core.enums.RunResultEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.enums.RunTypeEnum;
 import com.egrand.sweetdata.core.enums.ScriptTypeEnum;
-import com.egrand.sweetdata.core.execute.JobExecute;
-import com.egrand.sweetdata.core.execute.TransExecute;
+import com.egrand.sweetdata.core.script.JobExecute;
+import com.egrand.sweetdata.core.script.TransExecute;
 import com.egrand.sweetdata.core.repository.RepositoryUtil;
 import com.egrand.sweetdata.core.utils.DateUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
@@ -113,8 +113,6 @@ public class ScriptQuartz implements InterruptableJob {
             }
         } catch (KettleException e) {
             runStatus = false;
-            String msg = "执行失败";
-            log.error(msg, e);
             logText = e.getMessage();
             //发送邮件
             sendMail(script, logText);
