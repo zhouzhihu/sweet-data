@@ -4,31 +4,25 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
-import com.egrand.sweetdata.core.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.script.IExecuteFactory;
-import com.egrand.sweetdata.web.service.quartz.QuartzManage;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.config.SweetKettleProperties;
 import com.egrand.sweetdata.web.mapper.QuartzMapper;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
 import com.egrand.sweetdata.web.mapper.ScriptMapper;
 import com.egrand.sweetdata.web.mapper.ScriptMonitorMapper;
-import com.egrand.sweetdata.web.service.quartz.QuartzDTO;
 import com.egrand.sweetdata.web.model.entity.Quartz;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
-import com.egrand.sweetdata.web.service.quartz.ScriptQuartz;
 import com.egrand.sweetdata.web.service.ScriptService;
+import com.egrand.sweetdata.web.service.schedule.ScriptSchedulerFactory;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
-import org.quartz.JobDataMap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Date;
 import java.util.List;
 
@@ -53,6 +47,9 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
 
     @Autowired
     IExecuteFactory executeFactory;
+
+    @Autowired
+    ScriptSchedulerFactory scriptSchedulerFactory;
 
     @Override
     public PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows) {
@@ -118,10 +115,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         scriptMapper.updateById(script);
         // 根据定时策略添加任务
         if (StringUtil.hasText(cron)) {
-            // 获取定时任务需要的参数
-            QuartzDTO quartzDTO = getQuartzDTO(script, cron);
-            // 添加定时任务
-            QuartzManage.addCronJob(quartzDTO);
+            this.scriptSchedulerFactory.addCronJob(script, cron);
         } else {
             this.executeFactory.execute(script, new Date(), null);
         }
@@ -155,7 +149,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         scriptMapper.updateById(script);
 
         // 关闭定时任务
-        QuartzManage.removeJob(getQuartzDTO(script, null));
+        this.scriptSchedulerFactory.removeJob(script);
     }
 
     /**
@@ -193,31 +187,5 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             kScriptMonitor.setMonitorStatus(statusEnum.getCode());
             kScriptMonitorMapper.updateById(kScriptMonitor);
         }
-    }
-
-    /**
-     * 根据定时策略和作业组装执行参数
-     *
-     * @param script 作业信息
-     * @param cron   定时策略
-     * @return {@link QuartzDTO}
-     */
-    private QuartzDTO getQuartzDTO(Script script, String cron) {
-        String categoryId = script.getCategoryId() == null ? "-" : String.valueOf(script.getCategoryId());
-        QuartzDTO dto = new QuartzDTO();
-        String scriptType = "JOB";
-        if (script.getScriptType().equals(ScriptTypeEnum.TRANS.getCode())) {
-            scriptType = "TRANS";
-        }
-        dto.setJobName(scriptType + "@" + script.getId());
-        dto.setJobGroupName(scriptType + "_GROUP@" + categoryId + "@" + script.getId());
-        dto.setTriggerName(scriptType + "_TRIGGER@" + script.getId());
-        dto.setTriggerGroupName(scriptType + "_TRIGGER_GROUP@" + categoryId + "@" + script.getId());
-        if (StringUtil.hasText(cron)) {
-            dto.setCron(cron);
-        }
-        dto.setJobClass(ScriptQuartz.class);
-        dto.setJobDataMap(new JobDataMap(ImmutableMap.of("id", script.getId())));
-        return dto;
     }
 }

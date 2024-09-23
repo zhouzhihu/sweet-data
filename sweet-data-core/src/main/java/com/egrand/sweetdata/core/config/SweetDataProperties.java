@@ -32,4 +32,9 @@ public class SweetDataProperties {
      * WebSocket地址
      */
     private String websocketUrl;
+
+    /**
+     * 定时任务框架
+     */
+    private String schedulerType;
 }

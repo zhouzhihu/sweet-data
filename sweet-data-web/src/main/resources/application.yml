@@ -45,6 +45,7 @@ sweet:
   hash-iterations: 10
   spoonUrl: 127.0.0.1:8080/spoon/spoon
   websocketUrl: http://127.0.0.1:19017
+  schedulerType: Quartz
   kettle:
     log-file-path: /apps/logs/${spring.application.name}/run-logs
     encoding: utf-8

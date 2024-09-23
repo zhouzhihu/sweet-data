@@ -14,13 +14,14 @@ import org.pentaho.di.core.plugins.PluginFolder;
 import org.pentaho.di.core.plugins.StepPluginType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationListener;
 
 import java.util.List;
 
 @Slf4j
-public class SweetInitializerImpl implements ApplicationListener<ApplicationEvent> {
+public abstract class SweetInitializerImpl implements ApplicationListener<ApplicationEvent>, ApplicationContextAware {
 
     @Autowired
     private RepositoryObjectPool repositoryObjectPool;
@@ -40,6 +41,7 @@ public class SweetInitializerImpl implements ApplicationListener<ApplicationEven
         if (applicationEvent instanceof ApplicationReadyEvent) {
             environmentInit();
             initRepository();
+            initOther();
         }
     }
 
@@ -48,6 +50,13 @@ public class SweetInitializerImpl implements ApplicationListener<ApplicationEven
         localEnvironmentInit();
         // kettle环境初始化
         KettleEnvironment.init();
+    }
+
+    /**
+     * 其它初始化
+     */
+    public void initOther(){
+
     }
 
     /**
