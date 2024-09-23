@@ -72,6 +72,24 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         return scriptMapper.taskCount();
     }
 
+    @Override
+    public void initScriptJob() {
+        log.info("系统重启，检查需要执行的任务，并启动。");
+        QueryWrapper<Script> qw = new QueryWrapper();
+        qw.eq("SCRIPT_STATUS", "1");
+        List<Script> list = this.list(qw);
+        list.forEach(script -> {
+            // 查询定时策略
+            Quartz quartz = quartzMapper.selectById(script.getScriptQuartz());
+            if (quartz != null) {
+                if (StringUtil.hasText(quartz.getQuartzCron())) {
+                    // 添加定时任务
+                    this.scriptSchedulerFactory.addCronJob(script, quartz.getQuartzCron());
+                }
+            }
+        });
+    }
+
     /**
      * 启动所有任务
      */

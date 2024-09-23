@@ -20,6 +20,11 @@ public interface ScriptService extends IService<Script> {
     PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows);
 
     /**
+     * 系统重启后，检查正在运行中的任务，添加至Quartz
+     */
+    void initScriptJob();
+
+    /**
      * 启动所有Script脚本
      */
     void startAllScript();
