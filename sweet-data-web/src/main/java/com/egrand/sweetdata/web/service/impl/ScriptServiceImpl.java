@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
@@ -104,6 +105,15 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     public void startScriptOnce(String id) {
         // 查询转换信息
         Script script = scriptMapper.selectById(id);
+        ScriptMonitor kScriptMonitor = kScriptMonitorMapper.selectBySid(script.getId());
+        if (kScriptMonitor == null) {
+            kScriptMonitor = new ScriptMonitor();
+            kScriptMonitor.setId(StringUtil.generateUniqueId());
+            kScriptMonitor.setMonitorFail(0);
+            kScriptMonitor.setMonitorSuccess(0);
+            kScriptMonitor.setMonitorScriptId(script.getId());
+            kScriptMonitorMapper.insert(kScriptMonitor);
+        }
         this.executeFactory.execute(script, new Date(), null);
     }
 
@@ -191,10 +201,14 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             switch (statusEnum) {
                 case RUN:
                     String runStatus = kScriptMonitor.getRunStatus();
-                    if (runStatus.endsWith("-")) {
-                        runStatus = runStatus.concat(String.valueOf(System.currentTimeMillis()));
+                    if (StrUtil.isEmpty(runStatus)) {
+                        kScriptMonitor.setRunStatus(System.currentTimeMillis() + "-");
+                    } else {
+                        if (runStatus.endsWith("-")) {
+                            runStatus = runStatus.concat(String.valueOf(System.currentTimeMillis()));
+                        }
+                        kScriptMonitor.setRunStatus(runStatus.concat(",").concat(System.currentTimeMillis() + "-"));
                     }
-                    kScriptMonitor.setRunStatus(runStatus.concat(",").concat(System.currentTimeMillis() + "-"));
                     break;
                 case STOP:
                     kScriptMonitor.setRunStatus(kScriptMonitor.getRunStatus().concat(String.valueOf(System.currentTimeMillis())));
