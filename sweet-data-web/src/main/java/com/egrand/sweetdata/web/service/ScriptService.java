@@ -25,11 +25,16 @@ public interface ScriptService extends IService<Script> {
     void startAllScript();
 
     /**
+     * 启动脚本一次
+     * @param id
+     */
+    void startScriptOnce(String id);
+
+    /**
      * 启动单个Script脚本
      * @param id 脚本ID
-     * @param executeOnce 是否执行一次
      */
-    void startScript(String id, boolean executeOnce);
+    void startScript(String id);
 
     /**
      * 停止所有Script脚本

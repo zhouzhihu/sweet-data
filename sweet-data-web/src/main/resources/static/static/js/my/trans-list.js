@@ -373,7 +373,7 @@ function bindButton() {
                 $.ajax({
                     type: 'GET',
                     async: true,
-                    url: '/sweetData/script/run/startScript?executeOnce=true&id=' + transId,
+                    url: '/sweetData/script/run/startScriptOnce?id=' + transId,
                     data: {},
                     success: function (data) {
                         if (data.success) {

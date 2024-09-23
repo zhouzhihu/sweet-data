@@ -37,14 +37,25 @@ public class ScriptRunController {
      * 单个启动
      *
      * @param id          根据id查询
-     * @param executeOnce 是否立即执行 true 立即执行，false 不立即执行
+     * @return
+     */
+    @ApiOperation(value = "单次启动")
+    @GetMapping("/startScriptOnce")
+    Result startScriptOnce(@RequestParam("id") String id) {
+        scriptService.startScriptOnce(id);
+        return Result.ok();
+    }
+
+    /**
+     * 单个启动
+     *
+     * @param id          根据id查询
      * @return
      */
     @ApiOperation(value = "单个启动")
     @GetMapping("/startScript")
-    Result startScript(@RequestParam("id") String id,
-                       @RequestParam(value = "executeOnce", required = false, defaultValue = "false") boolean executeOnce) {
-        scriptService.startScript(id, executeOnce);
+    Result startScript(@RequestParam("id") String id) {
+        scriptService.startScript(id);
         return Result.ok();
     }
 

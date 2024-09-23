@@ -6,6 +6,7 @@ import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.script.IExecuteFactory;
 import com.egrand.sweetdata.web.service.quartz.QuartzManage;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.config.SweetKettleProperties;
@@ -27,6 +28,8 @@ import org.quartz.JobDataMap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -47,6 +50,9 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
 
     @Autowired
     SweetKettleProperties sweetKettleProperties;
+
+    @Autowired
+    IExecuteFactory executeFactory;
 
     @Override
     public PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows) {
@@ -76,30 +82,33 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     @Override
     public void startAllScript() {
         List<Script> scriptList = scriptMapper.selectList(new QueryWrapper<>());
-        scriptList.forEach((script) -> startScript(script.getId(), false));
+        scriptList.forEach((script) -> startScript(script.getId()));
+    }
+
+    @Override
+    public void startScriptOnce(String id) {
+        // 查询转换信息
+        Script script = scriptMapper.selectById(id);
+        this.executeFactory.execute(script, new Date(), null);
     }
 
     /**
      * 根据ID启动任务
      *
      * @param id
-     * @param executeOnce
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void startScript(String id, boolean executeOnce) {
-        String cron = "";
+    public void startScript(String id) {
         // 查询转换信息
         Script script = scriptMapper.selectById(id);
         if (script == null) {
             throw new SweetMessageException("当前脚本不存在");
         }
-        if (!executeOnce) {
-            // 查询定时策略
-            Quartz kQuartz = quartzMapper.selectById(script.getScriptQuartz());
-            if (kQuartz == null) {
-                throw new SweetMessageException("当前定时策略不存在");
-            }
+        // 查询定时策略
+        String cron = "";
+        Quartz kQuartz = quartzMapper.selectById(script.getScriptQuartz());
+        if (kQuartz != null) {
             cron = kQuartz.getQuartzCron();
         }
         // 修改监控状态
@@ -107,15 +116,14 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         // 修改转换状态
         script.setScriptStatus(RunStatusEnum.RUN.getCode());
         scriptMapper.updateById(script);
-        // 获取定时任务需要的参数
-        QuartzDTO quartzDTO = getQuartzDTO(script, cron);
         // 根据定时策略添加任务
         if (StringUtil.hasText(cron)) {
+            // 获取定时任务需要的参数
+            QuartzDTO quartzDTO = getQuartzDTO(script, cron);
             // 添加定时任务
             QuartzManage.addCronJob(quartzDTO);
         } else {
-            // 添加一次性任务
-            QuartzManage.addOnceJob(quartzDTO, executeOnce);
+            this.executeFactory.execute(script, new Date(), null);
         }
     }
 

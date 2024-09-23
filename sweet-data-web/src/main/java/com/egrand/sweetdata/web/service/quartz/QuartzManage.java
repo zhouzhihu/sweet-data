@@ -15,90 +15,6 @@ public class QuartzManage {
     private static final SchedulerFactory SCHEDULER_FACTORY = new StdSchedulerFactory();
 
     /**
-     * 启动调度任务
-     *
-     * @param jobDetail 执行任务
-     * @param trigger   触发器
-     */
-    private static void startScheduler(JobDetail jobDetail, Trigger trigger) {
-        try {
-            // 获取调度任务实例
-            Scheduler scheduler = SCHEDULER_FACTORY.getScheduler();
-            // 绑定触发器和调度任务
-            scheduler.scheduleJob(jobDetail, trigger);
-            // 启动
-            scheduler.start();
-        } catch (SchedulerException e) {
-            String msg = "启动调度任务失败";
-            log.error(msg, e);
-            throw new SweetMessageException(GlobalStatusEnum.QUARTZ_ERROR, msg);
-        }
-    }
-
-    /**
-     * 任务执行实例
-     *
-     * @param jobName      任务名称
-     * @param jobGroupName 任务分组名
-     * @param jobDataMap   执行参数
-     * @param jobClass     执行类-实现了{@code org.quartz.Job}接口的类
-     * @return {@link JobDetail}
-     */
-    private static JobDetail getJobDetail(String jobName, String jobGroupName, JobDataMap jobDataMap, Class<? extends Job> jobClass) {
-        // 获取任务执行类的实例
-        JobBuilder jobBuilder = JobBuilder.newJob(jobClass);
-        // 添加任务名，任务组
-        jobBuilder.withIdentity(jobName, jobGroupName);
-        // 添加任务执行的参数
-        if (jobDataMap != null && jobDataMap.size() > 0) {
-            jobBuilder.setJobData(jobDataMap);
-        }
-        // 获取job执行实例
-        return jobBuilder.build();
-    }
-
-    /**
-     * cron触发器
-     *
-     * @param triggerName      触发器名
-     * @param triggerGroupName 触发器分组名
-     * @param cron             定时策略
-     * @return {@link CronTrigger}
-     */
-    private static CronTrigger getCronTrigger(String triggerName, String triggerGroupName, String cron) {
-        // 触发器
-        TriggerBuilder<Trigger> triggerBuilder = TriggerBuilder.newTrigger();
-        // 触发器名,触发器组
-        triggerBuilder.withIdentity(triggerName, triggerGroupName);
-        // 触发器时间设定
-        triggerBuilder.withSchedule(CronScheduleBuilder.cronSchedule(cron));
-        // 从当前时间判断触发
-//        triggerBuilder.startNow();
-        // 创建Trigger对象
-        return (CronTrigger) triggerBuilder.build();
-    }
-
-    /**
-     * 一次任务触发器
-     *
-     * @param triggerName      触发器名
-     * @param triggerGroupName 触发器分组名
-     * @return {@link SimpleTrigger}
-     */
-    private static SimpleTrigger getOnceTrigger(String triggerName, String triggerGroupName) {
-        // 触发器
-        TriggerBuilder<Trigger> triggerBuilder = TriggerBuilder.newTrigger();
-        // 触发器名,触发器组
-        triggerBuilder.withIdentity(triggerName, triggerGroupName);
-        // 5秒后立即执行，重复次数设为0，表示只执行一次
-        triggerBuilder.withSchedule(SimpleScheduleBuilder.simpleSchedule().withIntervalInSeconds(5).withRepeatCount(0));
-        // 从当前时间判断触发
-        triggerBuilder.startNow();
-        // 创建Trigger对象
-        return (SimpleTrigger) triggerBuilder.build();
-    }
-
-    /**
      * 创建添加定时任务
      *
      * @param dto 任务参数
@@ -111,28 +27,6 @@ public class QuartzManage {
             CronTrigger cronTrigger = getCronTrigger(dto.getTriggerName(), dto.getTriggerGroupName(), dto.getCron());
             // 启动调度任务
             startScheduler(jobDetail, cronTrigger);
-        }
-    }
-
-    /**
-     * 创建添加只执行一次的任务
-     *
-     * @param dto 任务参数
-     */
-    public static void addOnceJob(QuartzDTO dto, boolean executeOnce) {
-        // 判断定时任务是否存在
-        String triggerState = getTriggerState(dto.getTriggerName(), dto.getTriggerGroupName());
-        if (Trigger.TriggerState.NONE.name().equals(triggerState) || executeOnce) {
-            String jobName = dto.getJobName();
-            String triggerName = dto.getTriggerName();
-            if (executeOnce) {
-                jobName = jobName + "executeOnce";
-                triggerName = triggerName + "executeOnce";
-            }
-            JobDetail jobDetail = getJobDetail(jobName, dto.getJobGroupName(), dto.getJobDataMap(), dto.getJobClass());
-            SimpleTrigger simpleTrigger = getOnceTrigger(triggerName, dto.getTriggerGroupName());
-            // 启动调度任务
-            startScheduler(jobDetail, simpleTrigger);
         }
     }
 
@@ -194,6 +88,70 @@ public class QuartzManage {
             log.error(msg, e);
             throw new SweetMessageException(GlobalStatusEnum.QUARTZ_ERROR, msg);
         }
+    }
+
+    /**
+     * 启动调度任务
+     *
+     * @param jobDetail 执行任务
+     * @param trigger   触发器
+     */
+    private static void startScheduler(JobDetail jobDetail, Trigger trigger) {
+        try {
+            // 获取调度任务实例
+            Scheduler scheduler = SCHEDULER_FACTORY.getScheduler();
+            // 绑定触发器和调度任务
+            scheduler.scheduleJob(jobDetail, trigger);
+            // 启动
+            scheduler.start();
+        } catch (SchedulerException e) {
+            String msg = "启动调度任务失败";
+            log.error(msg, e);
+            throw new SweetMessageException(GlobalStatusEnum.QUARTZ_ERROR, msg);
+        }
+    }
+
+    /**
+     * 任务执行实例
+     *
+     * @param jobName      任务名称
+     * @param jobGroupName 任务分组名
+     * @param jobDataMap   执行参数
+     * @param jobClass     执行类-实现了{@code org.quartz.Job}接口的类
+     * @return {@link JobDetail}
+     */
+    private static JobDetail getJobDetail(String jobName, String jobGroupName, JobDataMap jobDataMap, Class<? extends Job> jobClass) {
+        // 获取任务执行类的实例
+        JobBuilder jobBuilder = JobBuilder.newJob(jobClass);
+        // 添加任务名，任务组
+        jobBuilder.withIdentity(jobName, jobGroupName);
+        // 添加任务执行的参数
+        if (jobDataMap != null && jobDataMap.size() > 0) {
+            jobBuilder.setJobData(jobDataMap);
+        }
+        // 获取job执行实例
+        return jobBuilder.build();
+    }
+
+    /**
+     * cron触发器
+     *
+     * @param triggerName      触发器名
+     * @param triggerGroupName 触发器分组名
+     * @param cron             定时策略
+     * @return {@link CronTrigger}
+     */
+    private static CronTrigger getCronTrigger(String triggerName, String triggerGroupName, String cron) {
+        // 触发器
+        TriggerBuilder<Trigger> triggerBuilder = TriggerBuilder.newTrigger();
+        // 触发器名,触发器组
+        triggerBuilder.withIdentity(triggerName, triggerGroupName);
+        // 触发器时间设定
+        triggerBuilder.withSchedule(CronScheduleBuilder.cronSchedule(cron));
+        // 从当前时间判断触发
+//        triggerBuilder.startNow();
+        // 创建Trigger对象
+        return (CronTrigger) triggerBuilder.build();
     }
 
     /**
