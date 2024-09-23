@@ -96,6 +96,7 @@ public class JobExecute {
         // 创建监听
         KettleLoggingEventListener kettleLoggingEventListener = logs -> {
             SweetDataProperties sweetDataProperties = SpringContextHolder.getBean(SweetDataProperties.class);
+            HttpModule httpModule = SpringContextHolder.getBean(HttpModule.class);
             //日志实时输出到页面
             log.info("kettle实时执行日志：" + logs.getMessage().toString());
             //log.error(logs.getMessage().toString());
@@ -103,7 +104,7 @@ public class JobExecute {
             Map<String, String> body = new HashMap<>();
             body.put("message", logs.getMessage().toString());
             values.put("body", body);
-            new HttpModule().post(sweetDataProperties.getWebsocketUrl() + "/websocket/send?key=" + scriptId, values);
+            httpModule.post(sweetDataProperties.getWebsocketUrl() + "/websocket/send?key=" + scriptId, values);
         };
         // 监听kettle日志
         KettleLogStore.getAppender().addLoggingEventListener(kettleLoggingEventListener);
