@@ -1,6 +1,5 @@
-package com.egrand.sweetdata.core.task;
+package com.egrand.sweetdata.web.service.quartz;
 
-import com.egrand.sweetdata.core.dto.QuartzDTO;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import lombok.extern.slf4j.Slf4j;

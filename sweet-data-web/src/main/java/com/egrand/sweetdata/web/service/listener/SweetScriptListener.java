@@ -1,19 +1,11 @@
-package com.egrand.sweetdata.web.service.impl;
+package com.egrand.sweetdata.web.service.listener;
 
 import cn.hutool.core.util.IdUtil;
-import com.alibaba.fastjson.JSON;
+import com.egrand.sweetdata.core.config.SweetKettleProperties;
 import com.egrand.sweetdata.core.enums.RunResultEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
-import com.egrand.sweetdata.core.enums.RunTypeEnum;
-import com.egrand.sweetdata.core.enums.ScriptTypeEnum;
-import com.egrand.sweetdata.core.script.JobExecute;
-import com.egrand.sweetdata.core.script.TransExecute;
-import com.egrand.sweetdata.core.repository.RepositoryUtil;
-import com.egrand.sweetdata.core.utils.DateUtil;
+import com.egrand.sweetdata.core.event.ScriptEvent;
 import com.egrand.sweetdata.core.utils.FileUtil;
-import com.egrand.sweetdata.core.utils.SpringContextHolder;
-import com.egrand.sweetdata.core.utils.StringUtil;
-import com.egrand.sweetdata.core.config.SweetKettleProperties;
 import com.egrand.sweetdata.web.model.entity.Quartz;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
@@ -22,107 +14,102 @@ import com.egrand.sweetdata.web.service.QuartzService;
 import com.egrand.sweetdata.web.service.ScriptMonitorService;
 import com.egrand.sweetdata.web.service.ScriptRecordService;
 import com.egrand.sweetdata.web.service.ScriptService;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
-import org.pentaho.di.core.exception.KettleException;
-import org.pentaho.di.core.logging.LogLevel;
-import org.quartz.*;
-
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
 import java.io.File;
 import java.io.IOException;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
- * 作业定时任务执行器
- * 因为定时器的job类和kettle的job类名一样，因此这里采用继承{@code org.quartz。InterruptableJob}类
+ * 脚本事件监听器
  */
+@Component
 @Slf4j
-@DisallowConcurrentExecution
-public class ScriptQuartz implements InterruptableJob {
+public class SweetScriptListener {
 
-    @SneakyThrows
-    @Override
-    public void execute(JobExecutionContext jobExecutionContext) throws JobExecutionException {
-        // 此处无法使用常规注入方式注入bean
-        ScriptMonitorService monitorService = SpringContextHolder.getBean(ScriptMonitorService.class);
-        ScriptService scriptService = SpringContextHolder.getBean(ScriptService.class);
-        ScriptRecordService scriptRecordService = SpringContextHolder.getBean(ScriptRecordService.class);
-        QuartzService quartzService = SpringContextHolder.getBean(QuartzService.class);
-        // 本次执行时间
-        Date lastExecuteTime = jobExecutionContext.getFireTime();
-        // 下一次任务时间
-        Date nexExecuteTime = jobExecutionContext.getNextFireTime();
-        // 运行状态
-        boolean runStatus = true;
-        // 获取传入过来的作业ID
-        String scriptId = jobExecutionContext.getMergedJobDataMap().getString("id");
+    @Autowired
+    private ScriptMonitorService monitorService;
 
-        Script script = scriptService.getById(scriptId);
-        // 设置执行参数
-        Map<String, String> params = new HashMap<>(2);
-        if (StringUtil.hasText(script.getSyncStrategy())) {
-            Integer day = Integer.valueOf(script.getSyncStrategy().substring(2, script.getSyncStrategy().length()));
+    @Autowired
+    private ScriptService scriptService;
 
-            params.put("start_time", DateUtil.getDateTimeStr(DateUtil.addDays(DateUtil.getTodayStartTime(), -day)));
-            params.put("end_time", DateUtil.getDateTimeStr(DateUtil.addDays(DateUtil.getTodayEndTime(), -day)));
+    @Autowired
+    private ScriptRecordService scriptRecordService;
+
+    @Autowired
+    private QuartzService quartzService;
+
+    @Autowired
+    private SweetKettleProperties sweetKettleProperties;
+
+    /**
+     * 脚本开始事件
+     * @param event 脚本事件
+     */
+    @EventListener(condition = "#event.type == 'Script' && #event.action == T(com.egrand.sweetdata.core.event.EventAction).SCRIPT_START")
+    public void onScriptStartEvent(ScriptEvent event) {
+        // do nothing
+    }
+
+    /**
+     * 脚本停止事件
+     * @param event 脚本事件
+     */
+    @EventListener(condition = "#event.type == 'Script' && #event.action == T(com.egrand.sweetdata.core.event.EventAction).SCRIPT_STOP")
+    public void onScriptStopEvent(ScriptEvent event) {
+        String scriptId = event.getScriptId();
+        Date executeTime = event.getExecuteTime();
+        Date nextExecuteTime = event.getNextExecuteTime();
+        String logText = event.getLogText();
+        // 执行结束时间
+        Date stopDate = new Date();
+        // 输出日志到文件中,返回输出路径
+        String logPath = writeStringToFile(String.valueOf(scriptId), logText);
+        //通过下一次执行时间判断是不是一次性任务，如果是一次性任务，执行结束后，修改任务状态
+        Script script = this.scriptService.getById(scriptId);
+        Quartz quartz = quartzService.getById(script.getScriptQuartz());
+        if (null == nextExecuteTime && null == quartz) {
+            script.setScriptStatus(RunStatusEnum.STOP.getCode());
+            scriptService.updateById(script);
         }
-        /**
-         * 感谢gitee网友booleandev解决job传参问题
-         * gitee主页：https://gitee.com/yanjiantao
-         */
-        // 执行参数加入到 job 中
-        String scriptParams = script.getScriptParams();
-        //如果没有参数 那么就不put
-        if (!StringUtils.isEmpty(scriptParams)) {
-            Map jsonToMap = JSON.parseObject(scriptParams);
-            params.putAll(jsonToMap);
-        }
-        // 执行作业并返回日志
-        String logText = "";
+        // 修改监控表数据
+        ScriptMonitor scriptMonitor = new ScriptMonitor();
+        scriptMonitor.setMonitorScriptId(scriptId);
+        scriptMonitor.setLastExecuteTime(executeTime);
+        scriptMonitor.setNextExecuteTime(nextExecuteTime);
+        monitorService.updateMonitor(scriptMonitor, true);
+
+        // 添加作业执行记录
+        ScriptRecord scriptRecord = new ScriptRecord();
+        scriptRecord.setId(IdUtil.simpleUUID());
+        scriptRecord.setLogFilePath(logPath);
+        scriptRecord.setRecordStatus(RunResultEnum.SUCCESS.getCode());
+        scriptRecord.setRecordScriptId(scriptId);
+        scriptRecord.setStartTime(executeTime);
+        scriptRecord.setStopTime(stopDate);
+        scriptRecordService.save(scriptRecord);
+    }
+
+    /**
+     * 脚本失败事件
+     * @param event 脚本事件
+     */
+    @EventListener(condition = "#event.type == 'Script' && #event.action == T(com.egrand.sweetdata.core.event.EventAction).SCRIPT_FAILED")
+    public void onScriptFailedEvent(ScriptEvent event) {
+        String scriptId = event.getScriptId();
+        Date executeTime = event.getExecuteTime();
+        Date nextExecuteTime = event.getNextExecuteTime();
+        String logText = event.getLogText();
         String recordId = IdUtil.simpleUUID();
-        try {
-            // 判断是执行资源库还是执行文件脚本
-            switch (RunTypeEnum.getEnum(script.getExecuteType())) {
-                case REP:
-                    if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
-                        logText = JobExecute.run(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId())
-                                , script.getScriptPath(), script.getScriptName()
-                                , null, params
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
-                    } else {
-                        logText = TransExecute.run(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId())
-                                , script.getScriptPath(), script.getScriptName()
-                                , null, params
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
-                    }
-                    break;
-                case FILE:
-                    if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
-                        logText = JobExecute.run(script.getScriptPath(), null
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
-                    } else {
-                        logText = TransExecute.run(script.getScriptPath(), null
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
-                    }
-                    break;
-                default:
-                    throw new IllegalStateException("Unexpected value: " + RunTypeEnum.getEnum(script.getExecuteType()));
-            }
-        } catch (KettleException e) {
-            runStatus = false;
-            logText = e.getMessage();
-            //发送邮件
-            sendMail(script, logText);
-            //webhooks
-            sendWebHook(script, logText);
-            //失败重试
-            failRetry(script, recordId);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        Script script = this.scriptService.getById(scriptId);
+        //发送邮件
+        sendMail(script, logText);
+        //webhooks
+        sendWebHook(script, logText);
+        //失败重试
+        failRetry(script, recordId);
         // 执行结束时间
         Date stopDate = new Date();
         // 输出日志到文件中,返回输出路径
@@ -130,24 +117,24 @@ public class ScriptQuartz implements InterruptableJob {
         //获取定时任务状态
         Quartz quartz = quartzService.getById(script.getScriptQuartz());
         //通过下一次执行时间判断是不是一次性任务，如果是一次性任务，执行结束后，修改任务状态
-        if (null == nexExecuteTime && null == quartz) {
+        if (null == nextExecuteTime && null == quartz) {
             script.setScriptStatus(RunStatusEnum.STOP.getCode());
             scriptService.updateById(script);
         }
         // 修改监控表数据
         ScriptMonitor scriptMonitor = new ScriptMonitor();
         scriptMonitor.setMonitorScriptId(scriptId);
-        scriptMonitor.setLastExecuteTime(lastExecuteTime);
-        scriptMonitor.setNextExecuteTime(nexExecuteTime);
-        monitorService.updateMonitor(scriptMonitor, runStatus);
+        scriptMonitor.setLastExecuteTime(executeTime);
+        scriptMonitor.setNextExecuteTime(nextExecuteTime);
+        monitorService.updateMonitor(scriptMonitor, false);
 
         // 添加作业执行记录
         ScriptRecord scriptRecord = new ScriptRecord();
         scriptRecord.setId(recordId);
         scriptRecord.setLogFilePath(logPath);
-        scriptRecord.setRecordStatus(runStatus ? RunResultEnum.SUCCESS.getCode() : RunResultEnum.FAIL.getCode());
+        scriptRecord.setRecordStatus(RunResultEnum.FAIL.getCode());
         scriptRecord.setRecordScriptId(scriptId);
-        scriptRecord.setStartTime(lastExecuteTime);
+        scriptRecord.setStartTime(executeTime);
         scriptRecord.setStopTime(stopDate);
         scriptRecordService.save(scriptRecord);
     }
@@ -160,7 +147,6 @@ public class ScriptQuartz implements InterruptableJob {
      * @return 日志输出路径
      */
     private String writeStringToFile(String jobId, String logText) {
-        SweetKettleProperties sweetKettleProperties = SpringContextHolder.getBean(SweetKettleProperties.class);
         String logPath = sweetKettleProperties.logFilePath.concat("/").concat("job/").concat(jobId).concat("/").concat(String.valueOf(System.currentTimeMillis())).concat(".txt");
         try {
             FileUtil.writeStringToFile(new File(logPath), logText, sweetKettleProperties.encoding.name(), false);
@@ -224,7 +210,7 @@ public class ScriptQuartz implements InterruptableJob {
      * @param recordId
      * @throws Exception
      */
-    private void failRetry(Script script, String recordId) throws Exception {
+    private void failRetry(Script script, String recordId) {
 //        FailRetryLogService kFailRetryLogService = SpringContextUtil.getBean(KFailRetryLogService.class);
 //        String failLogText = "";
 //        //判断是否有失败重试
@@ -250,10 +236,5 @@ public class ScriptQuartz implements InterruptableJob {
 //        kFailRetryLog.setFailRetryRecordId(recordId);
 //        kFailRetryLog.setFailRetryLog(failLogText);
 //        kFailRetryLogService.save(kFailRetryLog);
-    }
-
-    @Override
-    public void interrupt() throws UnableToInterruptJobException {
-
     }
 }

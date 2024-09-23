@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.dto;
+package com.egrand.sweetdata.web.service.quartz;
 
 import lombok.Data;
 import org.quartz.Job;
