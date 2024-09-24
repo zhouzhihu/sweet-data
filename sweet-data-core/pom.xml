@@ -78,6 +78,11 @@
             <groupId>net.sourceforge.jtds</groupId>
             <artifactId>jtds</artifactId>
         </dependency>
+        <!-- 达蒙数据库 -->
+        <dependency>
+            <groupId>com.dameng</groupId>
+            <artifactId>DmJdbcDriver18</artifactId>
+        </dependency>
         <!-- ojdbc8 -->
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
