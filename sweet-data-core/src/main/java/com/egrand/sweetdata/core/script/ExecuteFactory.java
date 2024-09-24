@@ -56,10 +56,10 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
                     break;
                 case FILE:
                     if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
-                        logText = JobExecute.run(script.getScriptPath(), null
+                        logText = JobExecute.run(script.getScriptPath(), params
                                 , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
                     } else {
-                        logText = TransExecute.run(script.getScriptPath(), null
+                        logText = TransExecute.run(script.getScriptPath(), params
                                 , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
                     }
                     break;
