@@ -1,10 +1,12 @@
 package com.egrand.sweetdata.web.model.entity;
 
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.util.Date;
 
+/**
+ * 任务分类管理实体
+ */
 public class Category {
 
     private String id;

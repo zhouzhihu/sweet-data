@@ -2,6 +2,9 @@ package com.egrand.sweetdata.web.service.schedule;
 
 import com.egrand.sweetdata.web.model.entity.Script;
 
+/**
+ * 脚本任务调度框架需要实现的接口，用于实现定时任务添加、更新和删除
+ */
 public interface IScriptScheduler {
     /**
      * 添加定时任务

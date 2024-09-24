@@ -16,6 +16,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * 资源库脚本Service实现
+ */
 @Service
 public class DiScriptServiceImpl implements DiScriptService {
     @Override

@@ -11,12 +11,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * 资源库目录管理
- */
+@Api(tags = "资源库目录管理API")
 @RestController
 @RequestMapping("/sweetData/repository/category")
-@Api(tags = "资源库目录管理")
 public class RepositoryCategoryController {
 
     @Autowired

@@ -1,10 +1,12 @@
 package com.egrand.sweetdata.web.model.entity;
 
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.util.Date;
 
+/**
+ * 数据库类型实体
+ */
 public class DatabaseType {
 
   private String id;

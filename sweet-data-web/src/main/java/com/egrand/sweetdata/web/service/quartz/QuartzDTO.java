@@ -6,7 +6,6 @@ import org.quartz.JobDataMap;
 
 /**
  * 定时任务需要的参数
- *
  */
 @Data
 public class QuartzDTO {

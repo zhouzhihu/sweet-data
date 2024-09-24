@@ -10,6 +10,9 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * WebMVC配置
+ */
 @Configuration
 @AutoConfigureAfter(SweetDataAutoConfiguration.class)
 public class WebMvcConfiguration implements WebMvcConfigurer {

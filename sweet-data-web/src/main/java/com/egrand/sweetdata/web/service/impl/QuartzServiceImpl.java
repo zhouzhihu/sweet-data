@@ -9,6 +9,9 @@ import com.egrand.sweetdata.web.service.QuartzService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+/**
+ * 定时策略Service实现
+ */
 @Service
 public class QuartzServiceImpl extends ServiceImpl<QuartzMapper, Quartz> implements QuartzService {
 

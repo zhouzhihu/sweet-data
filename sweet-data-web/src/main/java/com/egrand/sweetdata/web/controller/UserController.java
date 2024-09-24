@@ -14,11 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * 用户管理API
- *
- */
-@Api(tags = "用户管理")
+@Api(tags = "用户管理API")
 @RestController
 @RequestMapping("/sweetData/user")
 public class UserController {

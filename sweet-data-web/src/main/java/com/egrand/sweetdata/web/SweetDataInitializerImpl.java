@@ -13,6 +13,9 @@ import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
 
+/**
+ * 系统初始化完成后执行操作
+ */
 @Slf4j
 public class SweetDataInitializerImpl extends SweetInitializerImpl {
 
@@ -39,6 +42,9 @@ public class SweetDataInitializerImpl extends SweetInitializerImpl {
         this.scriptService.initScriptJob();
     }
 
+    /**
+     * 加载外部驱动jar包
+     */
     public void loadJar() {
         File folder = new File(sweetDataProperties.getDrivesDir());
         if (!folder.exists()) {

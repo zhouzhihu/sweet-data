@@ -3,6 +3,9 @@ package com.egrand.sweetdata.web.service.schedule;
 import com.egrand.sweetdata.web.model.entity.Script;
 import org.springframework.context.ApplicationContext;
 
+/**
+ * 脚本任务执行框架工厂
+ */
 public interface IScriptSchedulerFactory {
     /**
      * 初始化

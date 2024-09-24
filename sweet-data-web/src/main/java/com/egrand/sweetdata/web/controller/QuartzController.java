@@ -14,10 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 import java.util.List;
 
-/**
- * 定时任务管理API
- */
-@Api(tags = "定时任务管理")
+@Api(tags = "定时策略管理API")
 @RequestMapping("/sweetData/quartz")
 @RestController
 public class QuartzController {

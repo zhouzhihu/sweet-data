@@ -6,8 +6,17 @@ import com.egrand.sweetdata.core.interceptor.TreeDTO;
 
 import java.util.List;
 
+/**
+ * 资源库脚本Service
+ */
 public interface DiScriptService {
 
+    /**
+     * 添加转换或作业
+     * @param json 转换或作业信息
+     * @return
+     * @throws Exception
+     */
     Result add(JSONObject json) throws Exception;
 
     /**
@@ -20,9 +29,28 @@ public interface DiScriptService {
      */
     void delete(String repId, String id, String type) throws Exception;
 
+    /**
+     * 更新转换或作业
+     * @param jsonObject 转换或作业
+     * @throws Exception
+     */
     void update(JSONObject jsonObject) throws Exception;
 
+    /**
+     * 移动转换或作业
+     * @param jsonObject 转换或作业
+     * @return
+     * @throws Exception
+     */
     Result moveScript(JSONObject jsonObject) throws Exception;
 
+    /**
+     * 查询资源库目录下的转换或作业
+     * @param id        分类ID
+     * @param repId     资源库ID
+     * @param pageNum   页数
+     * @param pageSize  页记录数
+     * @return
+     */
     List<TreeDTO<String>> findDiScriptByCatagoryId(String id, String repId, Integer pageNum, Integer pageSize);
 }

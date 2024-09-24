@@ -34,10 +34,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.Enumeration;
 import java.util.List;
 
-/**
- * 脚本管理
- */
-@Api(tags = "脚本管理")
+@Api(tags = "脚本任务管理API")
 @RequestMapping("/sweetData/script")
 @RestController
 public class ScriptController {

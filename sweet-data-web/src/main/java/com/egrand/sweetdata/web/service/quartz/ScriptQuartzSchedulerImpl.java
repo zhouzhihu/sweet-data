@@ -12,6 +12,9 @@ import org.quartz.*;
 import org.quartz.impl.StdSchedulerFactory;
 import org.springframework.stereotype.Component;
 
+/**
+ * Quartz定时任务实现
+ */
 @Component
 @Slf4j
 public class ScriptQuartzSchedulerImpl implements IScriptScheduler {

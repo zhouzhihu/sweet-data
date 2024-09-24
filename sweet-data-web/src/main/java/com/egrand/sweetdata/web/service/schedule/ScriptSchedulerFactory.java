@@ -8,6 +8,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
+/**
+ * 脚本任务执行框架工厂实现
+ */
 @Component
 public class ScriptSchedulerFactory implements IScriptSchedulerFactory {
 

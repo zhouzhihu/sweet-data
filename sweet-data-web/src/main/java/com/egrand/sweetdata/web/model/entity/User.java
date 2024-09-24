@@ -6,6 +6,9 @@ import lombok.Data;
 import java.io.Serializable;
 import java.util.Date;
 
+/**
+ * 用户实体
+ */
 @Data
 public class User implements Serializable {
     private String id;

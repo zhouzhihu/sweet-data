@@ -17,9 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 首页统计API
- */
 @Api(tags = "首页统计API")
 @RestController
 @RequestMapping("/sweetData/monitor")

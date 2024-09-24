@@ -1,6 +1,5 @@
 package com.egrand.sweetdata.web.model.entity;
 
-
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.egrand.sweetdata.core.script.entity.SweetScript;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -8,6 +7,9 @@ import lombok.Data;
 
 import java.util.Date;
 
+/**
+ * 脚本任务管理实体
+ */
 @Data
 public class Script extends SweetScript {
 

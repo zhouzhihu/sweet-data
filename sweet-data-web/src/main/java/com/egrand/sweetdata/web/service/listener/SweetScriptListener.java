@@ -23,7 +23,7 @@ import java.io.IOException;
 import java.util.Date;
 
 /**
- * 脚本事件监听器
+ * 脚本任务执行事件监听器
  */
 @Component
 @Slf4j

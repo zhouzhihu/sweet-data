@@ -23,12 +23,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 import java.util.List;
 
-/**
- * 资源库管理
- */
+@Api(tags = "资源库管理API")
 @RestController
 @RequestMapping("/sweetData/repository")
-@Api(tags = "资源库管理")
 public class RepositoryController {
 
     @Autowired

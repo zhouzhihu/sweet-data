@@ -2,6 +2,9 @@ package com.egrand.sweetdata.web.model;
 
 import lombok.Data;
 
+/**
+ * 资源库URL连接DTO
+ */
 @Data
 public class RepositoryUrlInfo {
 

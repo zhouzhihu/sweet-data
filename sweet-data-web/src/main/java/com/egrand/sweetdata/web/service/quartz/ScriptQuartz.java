@@ -10,7 +10,7 @@ import org.quartz.*;
 import java.util.Date;
 
 /**
- * 作业定时任务执行器
+ * 脚本任务定时任务执行器
  * 因为定时器的job类和kettle的job类名一样，因此这里采用继承{@code org.quartz。InterruptableJob}类
  */
 @Slf4j

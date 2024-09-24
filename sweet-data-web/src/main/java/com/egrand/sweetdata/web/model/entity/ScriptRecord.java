@@ -1,12 +1,14 @@
 package com.egrand.sweetdata.web.model.entity;
 
-
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.util.Date;
 
+/**
+ * 脚本任务执行记录实体
+ */
 @Data
 public class ScriptRecord {
 

@@ -12,6 +12,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 脚本任务执行记录Service实现
+ */
 @Service
 public class ScriptRecordServiceImpl extends ServiceImpl<ScriptRecordMapper, ScriptRecord> implements ScriptRecordService
 {

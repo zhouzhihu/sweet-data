@@ -27,6 +27,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+/**
+ * 资源库Service实现
+ */
 @Service
 public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Repository> implements RepositoryService {
 

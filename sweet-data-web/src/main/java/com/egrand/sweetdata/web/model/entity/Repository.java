@@ -8,6 +8,9 @@ import lombok.Data;
 
 import java.util.Date;
 
+/**
+ * 资源库实体
+ */
 @Data
 @TableName("repository")
 public class Repository extends SweetRepository {

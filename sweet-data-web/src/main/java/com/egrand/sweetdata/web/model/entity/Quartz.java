@@ -1,10 +1,12 @@
 package com.egrand.sweetdata.web.model.entity;
 
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.util.Date;
 
+/**
+ * 定时策略实体
+ */
 public class Quartz {
 
   private String id;

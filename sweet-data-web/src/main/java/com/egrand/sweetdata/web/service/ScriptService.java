@@ -6,7 +6,7 @@ import com.github.pagehelper.PageInfo;
 import java.util.List;
 
 /**
- * Script脚本Service
+ * 脚本任务Service
  */
 public interface ScriptService extends IService<Script> {
 

@@ -15,6 +15,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 脚本任务执行监控Service实现
+ */
 @Service
 public class ScriptMonitorServiceImpl extends ServiceImpl<ScriptMonitorMapper, ScriptMonitor> implements ScriptMonitorService {
 

@@ -11,9 +11,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * 系统脚本管理API
- */
 @Api(tags = "资源库脚本管理API")
 @RequestMapping("/sweetData/discript")
 @RestController

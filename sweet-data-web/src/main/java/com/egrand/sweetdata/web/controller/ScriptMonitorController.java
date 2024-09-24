@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-@Api(tags = "监控管理")
+@Api(tags = "脚本任务执行监控管理API")
 @RequestMapping("/sweetData/script/monitor")
 @RestController
 public class ScriptMonitorController {

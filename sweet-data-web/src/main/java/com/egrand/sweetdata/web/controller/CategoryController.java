@@ -17,7 +17,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * 分类管理API
+ * 任务分类管理API
  */
 @Api(tags = "分类管理")
 @RequestMapping("/sweetData/category")
@@ -148,27 +148,6 @@ public class CategoryController {
             result = false;
         }
         return result;
-    }
-
-    /**
-     * 根据条件查询转换列表
-     *
-     * @param cid
-     * @param name
-     * @param pageNum
-     * @param pageSize
-     * @param type
-     * @return
-     */
-    @ApiOperation(value = "根据条件查询转换列表 TYPE=1为查询转换，2为查询作业,默认查询全部")
-    @GetMapping("/findListByPageSimple")
-    Result<Object> findListByPageSimple(@RequestParam("cid") String cid,
-                                        @RequestParam(name = "name", required = false) String name,
-                                        @RequestParam(name = "pageNum", required = false) Integer pageNum,
-                                        @RequestParam(name = "pageSize", required = false) Integer pageSize,
-                                        @RequestParam(name = "type") Integer type) {
-        Page<Script> list = kCategoryService.findListByPageSimple(cid, name, pageNum, pageSize, type);
-        return Result.ok(list);
     }
 
 }

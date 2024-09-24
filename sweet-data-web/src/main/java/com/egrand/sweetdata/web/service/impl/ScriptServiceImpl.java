@@ -27,6 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * 脚本任务Service实现
+ */
 @Service
 @Slf4j
 public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> implements ScriptService {

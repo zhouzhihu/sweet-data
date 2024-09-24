@@ -10,10 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * 脚本管理
- */
-@Api(tags = "脚本运行管理")
+@Api(tags = "脚本任务运行记录管理API")
 @RequestMapping("/sweetData/script/run")
 @RestController
 public class ScriptRunController {
