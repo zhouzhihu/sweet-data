@@ -7,10 +7,17 @@ import java.util.List;
 
 public interface ScriptMapper extends BaseMapper<Script> {
 
+      /**
+       * 根据条件查询转换列表
+       * @param kScript
+       * @return
+       */
       List<Script> selectAll(Script kScript);
 
-      //KScript selectBySid(String id);
-
+      /**
+       * 计算个数
+       * @return
+       */
       List<Script> taskCount();
 
 }

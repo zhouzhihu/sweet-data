@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.web.model.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.egrand.sweetdata.core.script.entity.SweetScript;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
@@ -11,6 +12,7 @@ import java.util.Date;
  * 脚本任务管理实体
  */
 @Data
+@TableName("egd_data_script")
 public class Script extends SweetScript {
 
     private String id;
@@ -29,6 +31,7 @@ public class Script extends SweetScript {
     private String syncStrategy;
     private String scriptLogLevel;
     private String scriptStatus;
+    private String scriptParams;
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date addTime;
     private String addUser;
@@ -36,19 +39,12 @@ public class Script extends SweetScript {
     private Date editTime;
     private String editUser;
     private String delFlag;
-    private String scriptParams;
-
     private int failRetryTime;
-
     private String failRetryScriptPath;
-
-    private String failRetryScriptName;
-
-    private String failRetryScriptId;
-
     private String failRetryParams;
-
-    private String failRetryType;
+    private String failRetryScriptId;
+    private int failRetryType;
+    private String failRetryScriptName;
     @TableField(exist = false)
     //虚拟字段，仅用于首页统计
     private Integer num;

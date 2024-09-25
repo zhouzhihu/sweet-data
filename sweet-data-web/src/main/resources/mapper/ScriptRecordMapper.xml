@@ -29,7 +29,7 @@
     <select id="selectAllBySid" parameterType="com.egrand.sweetdata.web.model.entity.ScriptRecord"
             resultMap="BaseResultMap">
         select r.*,s.SCRIPT_NAME from SCRIPT_RECORD r
-        left join SCRIPT s
+        left join egd_data_script s
         on s.id = r.RECORD_SCRIPT_ID
         where 1=1
         <if test="id != null">
@@ -48,7 +48,7 @@
             resultMap="ErrorResultMap">
         SELECT a.*, b.SCRIPT_NAME, c.category_name, b.SCRIPT_DESCRIPTION
         FROM SCRIPT_RECORD a
-        INNER JOIN SCRIPT b ON a.RECORD_SCRIPT_ID = b.id
+        INNER JOIN egd_data_script b ON a.RECORD_SCRIPT_ID = b.id
         LEFT JOIN category c ON b.category_id = c.id
         WHERE 1 = 1
         AND A.RECORD_STATUS = 0
@@ -65,7 +65,7 @@
         sum( CASE WHEN s.SCRIPT_TYPE = 1 THEN 0 ELSE 1 END ) AS jobNum
         FROM
         script_record r
-        LEFT JOIN script s ON r.RECORD_SCRIPT_ID = s.id
+        LEFT JOIN egd_data_script s ON r.RECORD_SCRIPT_ID = s.id
         WHERE
         DATE_SUB( CURDATE(), INTERVAL 7 DAY ) &lt;= r.stop_time
         GROUP BY

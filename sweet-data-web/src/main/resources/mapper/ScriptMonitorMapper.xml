@@ -23,7 +23,7 @@
     </sql>
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.ScriptMonitor"
             resultType="com.egrand.sweetdata.web.model.entity.ScriptMonitor">
-        select a.* ,b.SCRIPT_NAME,b.SCRIPT_DESCRIPTION,c.CATEGORY_NAME from SCRIPT_MONITOR a INNER JOIN SCRIPT b ON
+        select a.* ,b.SCRIPT_NAME,b.SCRIPT_DESCRIPTION,c.CATEGORY_NAME from SCRIPT_MONITOR a INNER JOIN egd_data_script b ON
         a.MONITOR_SCRIPT_ID=b.id LEFT JOIN category c ON b.category_id=c.id where 1=1
         <if test="scriptName != null">
             and b.SCRIPT_NAME like concat(concat('%',#{scriptName}),'%')

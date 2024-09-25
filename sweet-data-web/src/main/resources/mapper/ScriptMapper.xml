@@ -2,24 +2,30 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.egrand.sweetdata.web.mapper.ScriptMapper">
     <resultMap id="BaseResultMap" type="com.egrand.sweetdata.web.model.entity.Script">
-        <id column="ID" jdbcType="VARCHAR" property="id"/>
-        <result column="CATEGORY_ID" jdbcType="VARCHAR" property="categoryId"/>
-        <result column="SCRIPT_NAME" jdbcType="VARCHAR" property="scriptName"/>
-        <result column="SCRIPT_DESCRIPTION" jdbcType="VARCHAR" property="scriptDescription"/>
-        <result column="SCRIPT_TYPE" jdbcType="VARCHAR" property="scriptType"/>
-        <result column="EXECUTE_TYPE" jdbcType="VARCHAR" property="executeType"/>
-        <result column="SCRIPT_PATH" jdbcType="VARCHAR" property="scriptPath"/>
-        <result column="SCRIPT_REPOSITORY_ID" jdbcType="VARCHAR" property="scriptRepositoryId"/>
-        <result column="SCRIPT_QUARTZ" jdbcType="VARCHAR" property="scriptQuartz"/>
-        <result column="SYNC_STRATEGY" jdbcType="VARCHAR" property="syncStrategy"/>
-        <result column="SCRIPT_LOG_LEVEL" jdbcType="TIMESTAMP" property="scriptLogLevel"/>
-        <result column="SCRIPT_STATUS" jdbcType="TIMESTAMP" property="scriptStatus"/>
-        <result column="ADD_TIME" jdbcType="TIMESTAMP" property="addTime"/>
-        <result column="ADD_USER" jdbcType="VARCHAR" property="addUser"/>
-        <result column="CIVIL_SERVANT" jdbcType="VARCHAR" property="editTime"/>
-        <result column="REFE_CIVIL_SERVANT" jdbcType="VARCHAR" property="editUser"/>
-        <result column="CREATE_TIME" jdbcType="TIMESTAMP" property="delFlag"/>
-        <result column="UPDATE_TIME" jdbcType="TIMESTAMP" property="scriptParams"/>
+        <id column="id" jdbcType="VARCHAR" property="id"/>
+        <result column="category_id" jdbcType="VARCHAR" property="categoryId"/>
+        <result column="script_name" jdbcType="VARCHAR" property="scriptName"/>
+        <result column="script_description" jdbcType="VARCHAR" property="scriptDescription"/>
+        <result column="script_type" jdbcType="VARCHAR" property="scriptType"/>
+        <result column="execute_type" jdbcType="VARCHAR" property="executeType"/>
+        <result column="script_path" jdbcType="VARCHAR" property="scriptPath"/>
+        <result column="script_repository_id" jdbcType="VARCHAR" property="scriptRepositoryId"/>
+        <result column="script_quartz" jdbcType="VARCHAR" property="scriptQuartz"/>
+        <result column="sync_strategy" jdbcType="VARCHAR" property="syncStrategy"/>
+        <result column="script_log_level" jdbcType="VARCHAR" property="scriptLogLevel"/>
+        <result column="script_status" jdbcType="VARCHAR" property="scriptStatus"/>
+        <result column="script_params" jdbcType="VARCHAR" property="scriptParams"/>
+        <result column="add_time" jdbcType="TIMESTAMP" property="addTime" />
+        <result column="add_user" jdbcType="VARCHAR" property="addUser" />
+        <result column="edit_time" jdbcType="TIMESTAMP" property="editTime" />
+        <result column="edit_user" jdbcType="VARCHAR" property="editUser" />
+        <result column="del_flag" jdbcType="VARCHAR" property="delFlag" />
+        <result column="fail_retry_time" jdbcType="INTEGER" property="failRetryTime" />
+        <result column="fail_retry_script_path" jdbcType="VARCHAR" property="failRetryScriptPath" />
+        <result column="fail_retry_params" jdbcType="VARCHAR" property="failRetryParams" />
+        <result column="fail_retry_script_id" jdbcType="VARCHAR" property="failRetryScriptId" />
+        <result column="fail_retry_type" jdbcType="INTEGER" property="failRetryType" />
+        <result column="fail_retry_script_name" jdbcType="VARCHAR" property="failRetryScriptName" />
         <association property="categoryName" select="selectCategoryBycid" column="CATEGORY_ID"/>
         <association property="quartzDescription" select="selectQuatzByid" column="SCRIPT_QUARTZ"/>
     </resultMap>
@@ -29,22 +35,23 @@
         <result column="NUM" jdbcType="VARCHAR" property="num"/>
     </resultMap>
     <sql id="Base_Column_List">
-        ID
-        ,CATEGORY_ID,SCRIPT_NAME,SCRIPT_DESCRIPTION,SCRIPT_TYPE,SCRIPT_PATH,SCRIPT_REPOSITORY_ID,SCRIPT_QUARTZ,SYNC_STRATEGY,SCRIPT_LOG_LEVEL,SCRIPT_STATUS,ADD_TIME,ADD_USER,EDIT_TIME,EDIT_USER,DEL_FLAG,SCRIPT_PARAMS,EXECUTE_TYPE
+        id
+        ,category_id,script_name,script_description,script_type,execute_type,script_path,script_repository_id,
+        script_quartz,sync_strategy,script_log_level,script_status,script_params,add_time,add_user,edit_time,edit_user,del_flag
     </sql>
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.Script" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
-        from SCRIPT
+        from egd_data_script
         where 1=1
         <if test="scriptName != null">
-            and SCRIPT_NAME like concat(concat('%',#{scriptName}),'%')
+            and script_name like concat(concat('%',#{scriptName}),'%')
         </if>
         <if test="categoryId != null">
-            and CATEGORY_ID=#{categoryId}
+            and category_id=#{categoryId}
         </if>
         <if test="scriptStatus != null">
-            and SCRIPT_STATUS=#{scriptStatus}
+            and script_status=#{scriptStatus}
         </if>
     </select>
     <select id="selectCategoryBycid" parameterType="java.lang.String" resultType="java.lang.String">
@@ -59,12 +66,12 @@
     </select>
     <select id="selectBySid" parameterType="java.lang.String" resultType="com.egrand.sweetdata.web.model.entity.Script">
         select *
-        from SCRIPT
-        where ID = #{id}
+        from egd_data_script
+        where id = #{id}
     </select>
     <select id="taskCount" parameterType="java.lang.String" resultMap="BaseResultMap">
         select script_type, count(1) as num
-        from SCRIPT
+        from egd_data_script
         group by script_type
     </select>
 </mapper>
