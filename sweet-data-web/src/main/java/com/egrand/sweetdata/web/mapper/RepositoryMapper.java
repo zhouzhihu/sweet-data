@@ -6,6 +6,9 @@ import com.egrand.sweetdata.web.model.entity.Repository;
 import java.util.List;
 
 public interface RepositoryMapper extends BaseMapper<Repository> {
-
-    List<String> selectAllRep();
+    /**
+     * 获取资源库所有ID集合
+     * @return
+     */
+    List<String> listIds();
 }

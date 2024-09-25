@@ -14,8 +14,8 @@ public interface SweetRepositoryService {
     SweetRepository loadById(String id);
 
     /**
-     * 查询所有资源信息
+     * 查询所有资源库信息ID集合
      * @return
      */
-    List<String> selectAllRep();
+    List<String> listIds();
 }

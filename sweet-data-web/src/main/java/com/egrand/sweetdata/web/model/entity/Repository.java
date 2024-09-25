@@ -12,11 +12,11 @@ import java.util.Date;
  * 资源库实体
  */
 @Data
-@TableName("repository")
+@TableName("egd_data_repository")
 public class Repository extends SweetRepository {
     private static final long serialVersionUID = 1L;
 
-    @TableField("ID")
+    @TableField("id")
     private String id;
 
     @TableField("rep_name")

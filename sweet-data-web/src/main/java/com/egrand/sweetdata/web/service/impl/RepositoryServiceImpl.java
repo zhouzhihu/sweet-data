@@ -327,8 +327,8 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
-    public List<String> selectAllRep() {
-        return repRepository.selectAllRep();
+    public List<String> listIds() {
+        return repRepository.listIds();
     }
 
     @Override

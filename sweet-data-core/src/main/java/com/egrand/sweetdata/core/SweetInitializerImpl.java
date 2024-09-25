@@ -85,7 +85,7 @@ public abstract class SweetInitializerImpl implements ApplicationListener<Applic
         int size = Math.min(sweetRepositoryPoolProperties.getInitialSize(), sweetRepositoryPoolProperties.getMaxIdle());
         for (int i = 0; i < size; i++) {
             try {
-                List<String> ids = sweetRepositoryService.selectAllRep();
+                List<String> ids = sweetRepositoryService.listIds();
                 for (String id : ids) {
                     repositoryObjectPool.addObject(id);
                 }
