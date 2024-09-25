@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.model.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
@@ -10,6 +11,7 @@ import java.util.Date;
  * 用户实体
  */
 @Data
+@TableName("egd_data_user")
 public class User implements Serializable {
     private String id;
 

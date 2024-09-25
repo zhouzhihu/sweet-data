@@ -42,16 +42,12 @@ public class UserServiceImpl implements UserService {
         if (user ==null) {
             throw new Exception("删除对象不存在");
         }
-        if ("admin".equals(user.getAccount())) {
-            throw new Exception("无法删除管理员账户");
-        }
         userMapper.deleteByPrimaryKey(user.getId());
     }
+
     @Transactional(rollbackFor = Exception.class)
     public void deleteBatch(List<String> ids) {
-        List<User> KUsers = userMapper.selectBatchIds(ids);
-        List<User> collect = KUsers.stream().filter(user -> !"admin".equals(user.getAccount())).collect(Collectors.toList());
-        userMapper.deleteBatchIds(collect);
+        userMapper.deleteBatchIds(userMapper.selectBatchIds(ids));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -92,10 +88,6 @@ public class UserServiceImpl implements UserService {
             queryWrapper.eq("ACCOUNT",account);
         }
         return userMapper.selectOne(queryWrapper);
-    }
-
-    public static void main(String[] args) {
-        System.out.println(new Sha256Hash("admin", "kettle-salt", 10).toString());
     }
 
 }
