@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.model.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.util.Date;
@@ -7,6 +8,7 @@ import java.util.Date;
 /**
  * 定时策略实体
  */
+@TableName("egd_data_quartz")
 public class Quartz {
 
   private String id;

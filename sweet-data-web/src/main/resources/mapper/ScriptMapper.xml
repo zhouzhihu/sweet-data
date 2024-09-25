@@ -55,14 +55,14 @@
         </if>
     </select>
     <select id="selectCategoryBycid" parameterType="java.lang.String" resultType="java.lang.String">
-        select CATEGORY_NAME
-        from CATEGORY
-        where ID = #{id}
+        select category_name
+        from egd_data_category
+        where id = #{id}
     </select>
     <select id="selectQuatzByid" parameterType="java.lang.String" resultType="java.lang.String">
-        select QUARTZ_DESCRIPTION
-        from QUARTZ
-        where ID = #{id}
+        select quartz_description
+        from egd_data_quartz
+        where id = #{id}
     </select>
     <select id="selectBySid" parameterType="java.lang.String" resultType="com.egrand.sweetdata.web.model.entity.Script">
         select *

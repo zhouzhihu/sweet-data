@@ -24,7 +24,7 @@
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.ScriptMonitor"
             resultType="com.egrand.sweetdata.web.model.entity.ScriptMonitor">
         select a.* ,b.script_name,b.script_description,c.category_name from egd_data_script_monitor a INNER JOIN egd_data_script b ON
-        a.monitor_script_id=b.id LEFT JOIN category c ON b.category_id=c.id where 1=1
+        a.monitor_script_id=b.id LEFT JOIN egd_data_category c ON b.category_id=c.id where 1=1
         <if test="scriptName != null">
             and b.script_name like concat(concat('%',#{scriptName}),'%')
         </if>

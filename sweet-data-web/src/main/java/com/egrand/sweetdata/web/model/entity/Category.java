@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.model.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.util.Date;
@@ -7,6 +8,7 @@ import java.util.Date;
 /**
  * 任务分类管理实体
  */
+@TableName("egd_data_category")
 public class Category {
 
     private String id;
