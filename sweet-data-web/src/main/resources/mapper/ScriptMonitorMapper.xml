@@ -2,48 +2,48 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.egrand.sweetdata.web.mapper.ScriptMonitorMapper">
     <resultMap id="BaseResultMap" type="com.egrand.sweetdata.web.model.entity.ScriptMonitor">
-        <id column="ID" jdbcType="VARCHAR" property="id"/>
-        <result column="MONITOR_SCRIPT_ID" jdbcType="VARCHAR" property="monitorScriptId"/>
-        <result column="MONITOR_SUCCESS" jdbcType="VARCHAR" property="monitorSuccess"/>
-        <result column="MONITOR_FAIL" jdbcType="VARCHAR" property="monitorFail"/>
-        <result column="MONITOR_STATUS" jdbcType="DECIMAL" property="monitorStatus"/>
-        <result column="RUN_STATUS" jdbcType="OTHER" property="runStatus"/>
-        <result column="LAST_EXECUTE_TIME" jdbcType="TIMESTAMP" property="lastExecuteTime"/>
-        <result column="NEXT_EXECUTE_TIME" jdbcType="TIMESTAMP" property="nextExecuteTime"/>
-        <result column="ADD_TIME" jdbcType="TIMESTAMP" property="addTime"/>
-        <result column="ADD_USER" jdbcType="VARCHAR" property="addUser"/>
-        <result column="EDIT_TIME" jdbcType="TIMESTAMP" property="editTime"/>
-        <result column="EDIT_USER" jdbcType="VARCHAR" property="editUser"/>
-        <result column="DEL_FLAG" jdbcType="DECIMAL" property="delFlag"/>
+        <id column="id" jdbcType="VARCHAR" property="id"/>
+        <result column="monitor_script_id" jdbcType="VARCHAR" property="monitorScriptId"/>
+        <result column="monitor_success" jdbcType="INTEGER" property="monitorSuccess"/>
+        <result column="monitor_fail" jdbcType="INTEGER" property="monitorFail"/>
+        <result column="monitor_status" jdbcType="DECIMAL" property="monitorStatus"/>
+        <result column="run_status" jdbcType="OTHER" property="runStatus"/>
+        <result column="last_execute_time" jdbcType="TIMESTAMP" property="lastExecuteTime"/>
+        <result column="next_execute_time" jdbcType="TIMESTAMP" property="nextExecuteTime"/>
+        <result column="add_time" jdbcType="TIMESTAMP" property="addTime"/>
+        <result column="add_user" jdbcType="VARCHAR" property="addUser"/>
+        <result column="edit_time" jdbcType="TIMESTAMP" property="editTime"/>
+        <result column="edit_user" jdbcType="VARCHAR" property="editUser"/>
+        <result column="del_flag" jdbcType="DECIMAL" property="delFlag"/>
     </resultMap>
     <sql id="Base_Column_List">
-        ID
-        , MONITOR_SCRIPT_ID, MONITOR_SUCCESS, MONITOR_FAIL, MONITOR_STATUS, RUN_STATUS,
-        LAST_EXECUTE_TIME, NEXT_EXECUTE_TIME, ADD_TIME, ADD_USER, EDIT_TIME, EDIT_USER, DEL_FLAG
+        id
+        , monitor_script_id, monitor_success, monitor_fail, monitor_status, run_status,
+        last_execute_time, next_execute_time, add_time, add_user, edit_time, edit_user, del_flag
     </sql>
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.ScriptMonitor"
             resultType="com.egrand.sweetdata.web.model.entity.ScriptMonitor">
-        select a.* ,b.SCRIPT_NAME,b.SCRIPT_DESCRIPTION,c.CATEGORY_NAME from SCRIPT_MONITOR a INNER JOIN egd_data_script b ON
-        a.MONITOR_SCRIPT_ID=b.id LEFT JOIN category c ON b.category_id=c.id where 1=1
+        select a.* ,b.script_name,b.script_description,c.category_name from egd_data_script_monitor a INNER JOIN egd_data_script b ON
+        a.monitor_script_id=b.id LEFT JOIN category c ON b.category_id=c.id where 1=1
         <if test="scriptName != null">
-            and b.SCRIPT_NAME like concat(concat('%',#{scriptName}),'%')
+            and b.script_name like concat(concat('%',#{scriptName}),'%')
         </if>
         <if test="categoryId != null">
-            and c.ID=#{categoryId}
+            and c.id=#{categoryId}
         </if>
         <if test="monitorStatus != null">
-            and a.MONITOR_STATUS=#{monitorStatus}
+            and a.monitor_status=#{monitorStatus}
         </if>
-        ORDER BY a.ADD_TIME DESC
+        ORDER BY a.add_time DESC
     </select>
     <select id="countTrans" resultType="java.util.Map">
         SELECT count(1) total, sum(monitor_success) success, sum(monitor_fail) fail
-        FROM SCRIPT_MONITOR
+        FROM egd_data_script_monitor
     </select>
     <select id="selectBySid" parameterType="java.lang.String"
             resultType="com.egrand.sweetdata.web.model.entity.ScriptMonitor">
         select *
-        from script_monitor
-        where MONITOR_SCRIPT_ID = #{id}
+        from egd_data_script_monitor
+        where monitor_script_id = #{id}
     </select>
 </mapper>
