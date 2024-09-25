@@ -100,9 +100,6 @@ public class ShiroConfiguration {
         chainDefinition.addPathDefinition("/webjars/**", "anon");
         chainDefinition.addPathDefinition("/v2/**", "anon");
         chainDefinition.addPathDefinition("/swagger-resources/**", "anon");
-        // 设置需要管理员才能访问
-        chainDefinition.addPathDefinition("/sys/user/getUserByUsername.do", "authc");
-        chainDefinition.addPathDefinition("/sys/user/**", "authc,roles[admin]");
 
         //去除登录
         //chainDefinition.addPathDefinition("/**","anon");
@@ -111,6 +108,9 @@ public class ShiroConfiguration {
 
         // 需要登录才能访问
         if (sweetDataProperties.isShouldLogin()) {
+            // 设置需要管理员才能访问
+            chainDefinition.addPathDefinition("/sweetData/user/getUserByUsername", "authc");
+            chainDefinition.addPathDefinition("/sweetData/user/**", "authc,roles[admin]");
             chainDefinition.addPathDefinition("/**", "authc");
             log.info("开启登录配置");
         } else {
