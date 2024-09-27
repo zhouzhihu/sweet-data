@@ -22,14 +22,12 @@ public class ScriptRecord {
     private Date stopTime;
     private String recordStatus;
     private String logFilePath;
-    private String categoryId;
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date addTime;
     private String addUser;
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date editTime;
     private String editUser;
-    private String delFlag;
     @TableField(exist = false)
     private String scriptName;
     @TableField(exist = false)

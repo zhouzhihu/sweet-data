@@ -8,12 +8,10 @@
         <result column="stop_time" jdbcType="TIMESTAMP" property="stopTime"/>
         <result column="record_status" jdbcType="DECIMAL" property="recordStatus"/>
         <result column="log_file_path" jdbcType="OTHER" property="logFilePath"/>
-        <result column="category_id" jdbcType="VARCHAR" property="categoryId"/>
         <result column="add_time" jdbcType="TIMESTAMP" property="addTime"/>
         <result column="add_user" jdbcType="VARCHAR" property="addUser"/>
         <result column="edit_time" jdbcType="TIMESTAMP" property="editTime"/>
         <result column="edit_user" jdbcType="VARCHAR" property="editUser"/>
-        <result column="del_flag" jdbcType="DECIMAL" property="delFlag"/>
         <result column="script_name" jdbcType="VARCHAR" property="scriptName"/>
     </resultMap>
 
@@ -43,15 +41,11 @@
 
     <select id="selectErrorList" parameterType="com.egrand.sweetdata.web.model.entity.ScriptRecord"
             resultMap="ErrorResultMap">
-        SELECT a.*, b.script_name, c.category_name, b.script_description
+        SELECT a.*, b.script_name, b.script_description
         FROM egd_data_script_record a
         INNER JOIN egd_data_script b ON a.record_script_id = b.id
-        LEFT JOIN egd_data_category c ON b.category_id = c.id
         WHERE 1 = 1
         AND A.record_status = 0
-        <if test="categoryId != null and categoryId!=''">
-            AND b.category_id = #{categoryId}
-        </if>
         order by a.stop_time desc
     </select>
 

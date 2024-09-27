@@ -30,11 +30,6 @@ public class ScriptRecordServiceImpl extends ServiceImpl<ScriptRecordMapper, Scr
     }
 
     @Override
-    public List<ScriptRecord> selectErrorList(ScriptRecord kScriptRecord) {
-        return scriptRecordMapper.selectErrorList(kScriptRecord);
-    }
-
-    @Override
     public PageInfo<ScriptRecord> selectErrorList(ScriptRecord kScriptRecord, Integer page, Integer rows) {
         PageHelper.startPage(page,rows);
         List<ScriptRecord> scriptRecords = scriptRecordMapper.selectErrorList(kScriptRecord);

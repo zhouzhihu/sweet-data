@@ -20,13 +20,6 @@ public interface ScriptRecordService extends IService<ScriptRecord> {
     PageInfo<ScriptRecord> findTransRecordList(ScriptRecord ScriptRecord, Integer page, Integer rows);
 
     /**
-     * 获取脚本任务错误执行记录
-     * @param ScriptRecord
-     * @return
-     */
-    List<ScriptRecord> selectErrorList(ScriptRecord ScriptRecord);
-
-    /**
      * 获取脚本任务错误执行记录分页
      * @param ScriptRecord 搜索条件
      * @param page 页码

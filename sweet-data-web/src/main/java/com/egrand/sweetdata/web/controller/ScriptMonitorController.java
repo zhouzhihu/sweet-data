@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
 import java.util.Map;
 
 @Api(tags = "脚本任务执行监控管理API")
@@ -96,16 +95,6 @@ public class ScriptMonitorController {
     @GetMapping("/countTrans")
     public Result<Map> countTrans() {
         return Result.ok(scriptMonitorService.countTrans());
-    }
-
-    @GetMapping("/findErrorRecordList")
-    Result<Object> findErrorRecordList(@RequestParam(value = "categoryId", required = false) String categoryId) {
-        ScriptRecord kScriptRecord = new ScriptRecord();
-        if (categoryId != null && categoryId != "") {
-            kScriptRecord.setCategoryId(categoryId);
-        }
-        List<ScriptRecord> kScriptRecords = scriptRecordService.selectErrorList(kScriptRecord);
-        return Result.ok(kScriptRecords);
     }
 
     @ApiOperation(value = "获取错误转换记录（分页）")
