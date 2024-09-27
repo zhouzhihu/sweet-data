@@ -25,6 +25,11 @@ public interface ScriptMonitorService extends IService<ScriptMonitor> {
      * @return
      */
     PageInfo<ScriptMonitor> findListByPage(ScriptMonitor kScriptMonitor, Integer page, Integer rows);
+
+    /**
+     * 计算监控个数
+     * @return
+     */
     Map countTrans();
 
 }

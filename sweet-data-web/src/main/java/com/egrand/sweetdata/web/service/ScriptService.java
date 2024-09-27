@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.web.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.github.pagehelper.PageInfo;
 import java.util.List;
@@ -26,31 +27,36 @@ public interface ScriptService extends IService<Script> {
 
     /**
      * 启动所有Script脚本
+     * @param egdUser 当前用户
      */
-    void startAllScript();
+    void startAllScript(EgdUser egdUser);
 
     /**
      * 启动脚本一次
+     * @param egdUser 当前用户
      * @param id
      */
-    void startScriptOnce(String id);
+    void startScriptOnce(EgdUser egdUser, String id);
 
     /**
      * 启动单个Script脚本
+     * @param egdUser 当前用户
      * @param id 脚本ID
      */
-    void startScript(String id);
+    void startScript(EgdUser egdUser, String id);
 
     /**
      * 停止所有Script脚本
+     * @param egdUser 当前用户
      */
-    void stopAllScript();
+    void stopAllScript(EgdUser egdUser);
 
     /**
      * 停止单个Script脚本
+     * @param egdUser 当前用户
      * @param id
      */
-    void stopScript(String id);
+    void stopScript(EgdUser egdUser, String id);
 
     /**
      * 根据ID获取Script脚本信息

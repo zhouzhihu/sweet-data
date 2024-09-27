@@ -38,6 +38,5 @@ public class ScriptMonitor {
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date editTime;
     private String editUser;
-    private String delFlag;
 
 }

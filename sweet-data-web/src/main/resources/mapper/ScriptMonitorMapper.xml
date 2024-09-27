@@ -14,12 +14,11 @@
         <result column="add_user" jdbcType="VARCHAR" property="addUser"/>
         <result column="edit_time" jdbcType="TIMESTAMP" property="editTime"/>
         <result column="edit_user" jdbcType="VARCHAR" property="editUser"/>
-        <result column="del_flag" jdbcType="DECIMAL" property="delFlag"/>
     </resultMap>
     <sql id="Base_Column_List">
         id
         , monitor_script_id, monitor_success, monitor_fail, monitor_status, run_status,
-        last_execute_time, next_execute_time, add_time, add_user, edit_time, edit_user, del_flag
+        last_execute_time, next_execute_time, add_time, add_user, edit_time, edit_user
     </sql>
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.ScriptMonitor"
             resultType="com.egrand.sweetdata.web.model.entity.ScriptMonitor">

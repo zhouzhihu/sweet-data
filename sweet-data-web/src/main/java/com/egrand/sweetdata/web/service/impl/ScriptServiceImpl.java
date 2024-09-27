@@ -13,6 +13,7 @@ import com.egrand.sweetdata.web.mapper.QuartzMapper;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
 import com.egrand.sweetdata.web.mapper.ScriptMapper;
 import com.egrand.sweetdata.web.mapper.ScriptMonitorMapper;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Quartz;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
@@ -99,13 +100,13 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void startAllScript() {
+    public void startAllScript(EgdUser egdUser) {
         List<Script> scriptList = scriptMapper.selectList(new QueryWrapper<>());
-        scriptList.forEach((script) -> startScript(script.getId()));
+        scriptList.forEach((script) -> startScript(egdUser, script.getId()));
     }
 
     @Override
-    public void startScriptOnce(String id) {
+    public void startScriptOnce(EgdUser egdUser, String id) {
         // 查询转换信息
         Script script = scriptMapper.selectById(id);
         ScriptMonitor kScriptMonitor = kScriptMonitorMapper.selectBySid(script.getId());
@@ -115,7 +116,15 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             kScriptMonitor.setMonitorFail(0);
             kScriptMonitor.setMonitorSuccess(0);
             kScriptMonitor.setMonitorScriptId(script.getId());
+            kScriptMonitor.setAddTime(new Date());
+            kScriptMonitor.setAddUser(egdUser.getId());
+            kScriptMonitor.setEditTime(new Date());
+            kScriptMonitor.setEditUser(egdUser.getId());
             kScriptMonitorMapper.insert(kScriptMonitor);
+        } else {
+            kScriptMonitor.setEditTime(new Date());
+            kScriptMonitor.setEditUser(egdUser.getId());
+            kScriptMonitorMapper.updateById(kScriptMonitor);
         }
         this.executeFactory.execute(script, new Date(), null);
     }
@@ -127,7 +136,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void startScript(String id) {
+    public void startScript(EgdUser egdUser, String id) {
         // 查询转换信息
         Script script = scriptMapper.selectById(id);
         if (script == null) {
@@ -140,7 +149,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             cron = kQuartz.getQuartzCron();
         }
         // 修改监控状态
-        updateScriptMonitorStatus(script.getId(), RunStatusEnum.RUN);
+        updateScriptMonitorStatus(egdUser, script.getId(), RunStatusEnum.RUN);
         // 修改转换状态
         script.setScriptStatus(RunStatusEnum.RUN.getCode());
         scriptMapper.updateById(script);
@@ -154,14 +163,14 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void stopAllScript() {
+    public void stopAllScript(EgdUser egdUser) {
         List<Script> scriptList = scriptMapper.selectList(new QueryWrapper<>());
-        scriptList.forEach((script) -> stopScript(script.getId()));
+        scriptList.forEach((script) -> stopScript(egdUser, script.getId()));
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void stopScript(String id) {
+    public void stopScript(EgdUser egdUser, String id) {
         // 查询作业信息
         Script script = scriptMapper.selectById(id);
         if (script == null) {
@@ -173,7 +182,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         }
 
         // 修改监控状态
-        updateScriptMonitorStatus(script.getId(), RunStatusEnum.STOP);
+        updateScriptMonitorStatus(egdUser, script.getId(), RunStatusEnum.STOP);
 
         // 修改作业状态
         script.setScriptStatus(RunStatusEnum.STOP.getCode());
@@ -189,7 +198,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
      * @param scriptId   脚本ID
      * @param statusEnum 状态枚举
      */
-    private void updateScriptMonitorStatus(String scriptId, RunStatusEnum statusEnum) {
+    private void updateScriptMonitorStatus(EgdUser egdUser, String scriptId, RunStatusEnum statusEnum) {
         ScriptMonitor kScriptMonitor = kScriptMonitorMapper.selectBySid(scriptId);
         if (kScriptMonitor == null) {
             kScriptMonitor = new ScriptMonitor();
@@ -199,6 +208,10 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             kScriptMonitor.setMonitorScriptId(scriptId);
             kScriptMonitor.setRunStatus(System.currentTimeMillis() + "-");
             kScriptMonitor.setMonitorStatus(statusEnum.getCode());
+            kScriptMonitor.setAddTime(new Date());
+            kScriptMonitor.setAddUser(egdUser.getId());
+            kScriptMonitor.setEditTime(new Date());
+            kScriptMonitor.setEditUser(egdUser.getId());
             kScriptMonitorMapper.insert(kScriptMonitor);
         } else {
             switch (statusEnum) {
@@ -220,6 +233,8 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
                     throw new IllegalStateException("Unexpected value: " + statusEnum);
             }
             kScriptMonitor.setMonitorStatus(statusEnum.getCode());
+            kScriptMonitor.setEditTime(new Date());
+            kScriptMonitor.setEditUser(egdUser.getId());
             kScriptMonitorMapper.updateById(kScriptMonitor);
         }
     }

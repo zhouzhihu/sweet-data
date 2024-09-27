@@ -1,6 +1,8 @@
 package com.egrand.sweetdata.web.controller;
 
 import com.egrand.sweetdata.core.interceptor.Result;
+import com.egrand.sweetdata.web.annotation.EgdCurUser;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.service.ScriptService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -25,8 +27,8 @@ public class ScriptRunController {
      */
     @ApiOperation(value = "全部启动")
     @GetMapping("/startAllScript")
-    Result startAllScript() {
-        scriptService.startAllScript();
+    Result startAllScript(@EgdCurUser EgdUser egdUser) {
+        scriptService.startAllScript(egdUser);
         return Result.ok();
     }
 
@@ -38,8 +40,8 @@ public class ScriptRunController {
      */
     @ApiOperation(value = "单次启动")
     @GetMapping("/startScriptOnce")
-    Result startScriptOnce(@RequestParam("id") String id) {
-        scriptService.startScriptOnce(id);
+    Result startScriptOnce(@EgdCurUser EgdUser egdUser, @RequestParam("id") String id) {
+        scriptService.startScriptOnce(egdUser, id);
         return Result.ok();
     }
 
@@ -51,8 +53,8 @@ public class ScriptRunController {
      */
     @ApiOperation(value = "单个启动")
     @GetMapping("/startScript")
-    Result startScript(@RequestParam("id") String id) {
-        scriptService.startScript(id);
+    Result startScript(@EgdCurUser EgdUser egdUser, @RequestParam("id") String id) {
+        scriptService.startScript(egdUser, id);
         return Result.ok();
     }
 
@@ -63,8 +65,8 @@ public class ScriptRunController {
      */
     @ApiOperation(value = "全部停止")
     @GetMapping("/stopAllScript")
-    Result stopAllScript() {
-        scriptService.stopAllScript();
+    Result stopAllScript(@EgdCurUser EgdUser egdUser) {
+        scriptService.stopAllScript(egdUser);
         return Result.ok();
     }
 
@@ -76,8 +78,8 @@ public class ScriptRunController {
      */
     @ApiOperation(value = "单个停止")
     @GetMapping("/stopScript")
-    Result stopScript(@RequestParam("id") String id) {
-        scriptService.stopScript(id);
+    Result stopScript(@EgdCurUser EgdUser egdUser, @RequestParam("id") String id) {
+        scriptService.stopScript(egdUser, id);
         return Result.ok();
     }
 }
