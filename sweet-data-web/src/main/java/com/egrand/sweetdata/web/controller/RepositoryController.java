@@ -6,8 +6,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.page.QueryHelper;
-import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
+import com.egrand.sweetdata.web.annotation.EgdCurUser;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.service.RepositoryService;
@@ -37,7 +38,7 @@ public class RepositoryController {
      * @param id 根据id查询
      * @return
      */
-    @GetMapping("getRepositoryById")
+    @GetMapping("/getRepositoryById")
     @ApiOperation("查询资源库明细")
     public Result<Repository> getRepositoryById(String id) {
         return Result.ok(repositoryService.loadById(id));
@@ -69,13 +70,8 @@ public class RepositoryController {
      */
     @PostMapping("add")
     @ApiOperation("添加资源库")
-    public Result add(@RequestBody Repository repository) {
-        repository.setId(StringUtil.generateUniqueId());
-        repository.setAddTime(new Date());
-        repository.setDelFlag("0");
-        // 添加资源库
-        repository.setRepBasePath(FileUtil.replaceSeparator(repository.getRepBasePath()));
-        repositoryService.add(repository);
+    public Result add(@EgdCurUser EgdUser egdUser, @RequestBody Repository repository) {
+        repositoryService.add(egdUser, repository);
         return Result.ok();
     }
 
@@ -113,8 +109,9 @@ public class RepositoryController {
      */
     @PostMapping("update")
     @ApiOperation("更新资源库")
-    public Result update(@RequestBody Repository repository) {
-        // 修改
+    public Result update(@EgdCurUser EgdUser egdUser, @RequestBody Repository repository) {
+        repository.setEditUser(egdUser.getId());
+        repository.setEditTime(new Date());
         repositoryService.update(repository);
         return Result.ok();
     }
@@ -125,7 +122,7 @@ public class RepositoryController {
      * @param kRepository
      * @return
      */
-    @PostMapping("findRepListByPage")
+    @PostMapping("/findRepListByPage")
     @ApiOperation("根据条件查询资源库列表")
     public Result<PageInfo<Repository>> findRepListByPage(@RequestBody QueryHelper<Repository> kRepository) {
         return Result.ok(repositoryService.findRepListByPage(kRepository.getQuery(), kRepository.getPage(), kRepository.getRows()));
@@ -144,11 +141,6 @@ public class RepositoryController {
 
     /**
      * 根据资源库id查询资源库中job作业内容树
-     *
-
-     */
-
-    /**
      * @param id   根据id查询
      * @param type 类型：1 job；1trans
      * @return 
@@ -168,7 +160,7 @@ public class RepositoryController {
     }
 
 
-    /*******
+    /*
      *  根据资源库id查询资源库中job作业内容树,根据树形表格来封装数据
      * @param id
      * @return
@@ -216,16 +208,6 @@ public class RepositoryController {
         }
     }
 
-    /**
-     * 初始化资源库
-     *
-     * @param id 资源库ID
-     */
-    @GetMapping("/initRepository.do")
-    String initRepository(@RequestParam("id") Integer id) {
-        return null;
-    }
-
 //    /****
 //     * 根据资源库id将资源库的信息初始化到数据库
 //     * @param id
@@ -258,7 +240,7 @@ public class RepositoryController {
      */
     @ApiOperation(value = "创建一个新的资源库")
     @PostMapping("createRepository")
-    public Result<Object> createRepository(@RequestBody JSONObject jsonObject) throws Exception {
+    public Result<Object> createRepository(@EgdCurUser EgdUser egdUser, @RequestBody JSONObject jsonObject) throws Exception {
         String result = repositoryService.createRepository(jsonObject);
         if (result != null) {
             Repository kRepository = new Repository();
@@ -275,8 +257,7 @@ public class RepositoryController {
             kRepository.setRepPassword("admin");
             kRepository.setRepType("dbRep");
             kRepository.setDbAccess("Native");
-            kRepository.setDelFlag("0");
-            repositoryService.add(kRepository);
+            repositoryService.add(egdUser, kRepository);
         }
         return Result.ok();
     }

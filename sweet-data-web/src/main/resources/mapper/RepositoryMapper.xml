@@ -3,6 +3,6 @@
 <mapper namespace="com.egrand.sweetdata.web.mapper.RepositoryMapper">
     <!-- 获取资源库所有ID集合 -->
     <select id="listIds" resultType="java.lang.String">
-        select id from egd_data_repository where del_flag = 0
+        select id from egd_data_repository
     </select>
 </mapper>

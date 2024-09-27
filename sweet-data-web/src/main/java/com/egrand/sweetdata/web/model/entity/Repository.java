@@ -68,7 +68,4 @@ public class Repository extends SweetRepository {
 
     @TableField("edit_user")
     private String editUser;
-
-    @TableField("del_flag")
-    private String delFlag;
 }

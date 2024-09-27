@@ -13,7 +13,10 @@ import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.repository.RepositoryUtil;
 import com.egrand.sweetdata.core.utils.BeanUtil;
 import com.egrand.sweetdata.core.config.SweetDataProperties;
+import com.egrand.sweetdata.core.utils.FileUtil;
+import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.service.RepositoryService;
@@ -154,7 +157,14 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         abstractRepository.renameRepositoryDirectory(new LongObjectId(json.getLong("dirId")), directory.getParent(), json.getString("name"));
     }
 
-    public void add(Repository repository) {
+    public void add(EgdUser egdUser, Repository repository) {
+        repository.setId(StringUtil.generateUniqueId());
+        repository.setAddTime(new Date());
+        repository.setAddUser(egdUser.getId());
+        repository.setEditTime(new Date());
+        repository.setEditUser(egdUser.getId());
+        // 添加资源库
+        repository.setRepBasePath(FileUtil.replaceSeparator(repository.getRepBasePath()));
         repRepository.insert(repository);
     }
 

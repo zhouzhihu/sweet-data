@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.repository.service.SweetRepositoryService;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.github.pagehelper.PageInfo;
@@ -76,9 +77,10 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
 
     /**
      * 添加资源库
+     * @param egdUser 当前用户
      * @param repository 资源库信息
      */
-    void add(Repository repository);
+    void add(EgdUser egdUser, Repository repository);
 
     /**
      * 删除资源库
