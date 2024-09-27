@@ -14,6 +14,8 @@ import com.egrand.sweetdata.core.page.QueryHelper;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.config.SweetKettleProperties;
+import com.egrand.sweetdata.web.annotation.EgdCurUser;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
 import com.egrand.sweetdata.web.model.entity.ScriptRecord;
@@ -24,13 +26,13 @@ import com.github.pagehelper.PageInfo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.pentaho.di.core.exception.KettleException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.Date;
 import java.util.Enumeration;
 import java.util.List;
 
@@ -58,7 +60,7 @@ public class ScriptController {
      */
     @ApiOperation(value = "添加转换")
     @PostMapping("/add")
-    Result add(HttpServletRequest request) {
+    Result add(@EgdCurUser EgdUser egdUser, HttpServletRequest request) {
         MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
         List<MultipartFile> files = multipartRequest.getFiles("transFile");
         Enumeration enumeration = request.getParameterNames();
@@ -69,9 +71,13 @@ public class ScriptController {
             json.put(paramName, ParamValue);
         }
         Script script = JSON.toJavaObject(json, Script.class);
-        // 保存上传文件
         script.setId(StringUtil.generateUniqueId());
         script.setScriptStatus(RunStatusEnum.STOP.getCode());
+        script.setAddTime(new Date());
+        script.setAddUser(egdUser.getId());
+        script.setEditTime(new Date());
+        script.setEditUser(egdUser.getId());
+        // 保存上传文件
         if (RunTypeEnum.FILE.getCode().equals(script.getExecuteType())) {
             if (files == null || files.size() == 0) {
                 throw new SweetMessageException(GlobalStatusEnum.ERROR_PARAM, "上传文件不能为空");
@@ -139,7 +145,9 @@ public class ScriptController {
      */
     @ApiOperation(value = "更新转换")
     @PutMapping("/update")
-    Result update(@RequestBody Script script) {
+    Result update(@EgdCurUser EgdUser egdUser, @RequestBody Script script) {
+        script.setEditTime(new Date());
+        script.setEditUser(egdUser.getId());
         boolean result = scriptService.updateById(script);
         if (!result) {
             return Result.error("9999", "更新失败");

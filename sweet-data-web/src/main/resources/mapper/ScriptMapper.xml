@@ -19,7 +19,6 @@
         <result column="add_user" jdbcType="VARCHAR" property="addUser" />
         <result column="edit_time" jdbcType="TIMESTAMP" property="editTime" />
         <result column="edit_user" jdbcType="VARCHAR" property="editUser" />
-        <result column="del_flag" jdbcType="VARCHAR" property="delFlag" />
         <result column="fail_retry_time" jdbcType="INTEGER" property="failRetryTime" />
         <result column="fail_retry_script_path" jdbcType="VARCHAR" property="failRetryScriptPath" />
         <result column="fail_retry_params" jdbcType="VARCHAR" property="failRetryParams" />
@@ -37,7 +36,7 @@
     <sql id="Base_Column_List">
         id
         ,category_id,script_name,script_description,script_type,execute_type,script_path,script_repository_id,
-        script_quartz,sync_strategy,script_log_level,script_status,script_params,add_time,add_user,edit_time,edit_user,del_flag
+        script_quartz,sync_strategy,script_log_level,script_status,script_params,add_time,add_user,edit_time,edit_user
     </sql>
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.Script" resultMap="BaseResultMap">
         select

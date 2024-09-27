@@ -38,7 +38,6 @@ public class Script extends SweetScript {
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date editTime;
     private String editUser;
-    private String delFlag;
     private int failRetryTime;
     private String failRetryScriptPath;
     private String failRetryParams;
