@@ -1,7 +1,9 @@
 package com.egrand.sweetdata.web.shiro;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.config.SweetDataProperties;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.User;
 import com.egrand.sweetdata.web.service.UserService;
 import org.apache.shiro.authc.*;
@@ -51,10 +53,10 @@ public class ShiroRealm extends AuthorizingRealm {
     @Override
     protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principalCollection) {
         // 从{doGetAuthenticationInfo}传过来的信息中获取用户对象
-        User user = (User) principalCollection.getPrimaryPrincipal();
+        EgdUser egdUser = (EgdUser) principalCollection.getPrimaryPrincipal();
         // 把角色和权限添加到授权器
         SimpleAuthorizationInfo authorizationInfo = new SimpleAuthorizationInfo();
-        if ("admin".equals(user.getAccount())) {
+        if ("admin".equals(egdUser.getAccount())) {
             authorizationInfo.addRole("admin");
         } else {
             authorizationInfo.addRole("user");
@@ -78,8 +80,10 @@ public class ShiroRealm extends AuthorizingRealm {
         if (user == null) {
             throw new UnknownAccountException();
         }
+        EgdUser egdUser = new EgdUser();
+        BeanUtil.copyProperties(user, egdUser);
         // 把查询的信息放入验证对象中, getName()是获取当前Realm对象的名称
-        SimpleAuthenticationInfo info = new SimpleAuthenticationInfo(user, user.getPassword(), getName());
+        SimpleAuthenticationInfo info = new SimpleAuthenticationInfo(egdUser, user.getPassword(), getName());
         if (StringUtil.hasText(sweetDataProperties.getSalt())) {
             setEncryptInfo();
             // 如果存在盐, 就添加盐的验证

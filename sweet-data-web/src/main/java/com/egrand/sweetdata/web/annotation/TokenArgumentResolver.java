@@ -1,6 +1,6 @@
 package com.egrand.sweetdata.web.annotation;
 
-import com.egrand.sweetdata.web.model.entity.User;
+import com.egrand.sweetdata.web.model.EgdUser;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 import org.springframework.core.MethodParameter;
@@ -26,7 +26,7 @@ public class TokenArgumentResolver implements HandlerMethodArgumentResolver {
      */
     @Override
     public boolean supportsParameter(MethodParameter methodParameter) {
-        return methodParameter.hasParameterAnnotation(CurUser.class) && methodParameter.getParameterType().equals(User.class);
+        return methodParameter.hasParameterAnnotation(EgdCurUser.class) && methodParameter.getParameterType().equals(EgdUser.class);
     }
 
     /**
