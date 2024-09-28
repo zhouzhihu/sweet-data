@@ -51,19 +51,6 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
                 .allowedHeaders("Accept", "Origin", "X-Requested-With", "Content-Type", "X-Auth-Token");
     }
 
-    /**
-     * 默认首页
-     *
-     * @param registry 视图注册器
-     */
-    @Override
-    public void addViewControllers(ViewControllerRegistry registry) {
-        if (sweetDataProperties.isShouldLogin()) {
-            registry.addViewController("/").setViewName("login.html");
-            registry.setOrder(Ordered.HIGHEST_PRECEDENCE);
-        }
-    }
-
     @Bean
     public TokenArgumentResolver tokenArgumentResolver() {
         return new TokenArgumentResolver();

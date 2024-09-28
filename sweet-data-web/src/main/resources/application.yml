@@ -38,12 +38,6 @@ mybatis-plus:
     mapUnderscoreToCamelCase: true
   typeAliasesPackage: com.egrand.sweetdata.web.mapper
   mapper-locations: classpath:mapper/*.xml
-shiro:
-  loginUrl: / # 未经身份验证的用户重定向到登录页面时使用的登录URL
-  successUrl: /index.html # 用户登录后的默认登录页面
-  unauthorizedUrl: /error # 页面将用户重定向到未授权的位置（403页）
-  sessionManager:
-    sessionIdUrlRewritingEnabled: false # 启用会话URL重写支持
 sweet:
   #配置是否需要登录，true：需要登录，false：不需要登录
   shouldLogin: true
