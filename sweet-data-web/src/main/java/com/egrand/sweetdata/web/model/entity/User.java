@@ -33,6 +33,4 @@ public class User implements Serializable {
 
     private String editUser;
 
-    private Long delFlag;
-
 }

@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.service;
 
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.User;
 import com.github.pagehelper.PageInfo;
 
@@ -11,9 +12,10 @@ import java.util.List;
 public interface UserService {
     /**
      * 添加用户
+     * @param egdUser 当前用户
      * @param user 用户信息
      */
-    void add(User user);
+    void add(EgdUser egdUser, User user);
 
     /**
      * 删除用户
@@ -30,9 +32,10 @@ public interface UserService {
 
     /**
      * 更新用户
+     * @param egdUser 当前用户
      * @param usereq 用户信息
      */
-    void update(User usereq);
+    void update(EgdUser egdUser, User usereq);
 
     /**
      * 获取用户分页信息

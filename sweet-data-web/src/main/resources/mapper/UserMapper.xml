@@ -12,10 +12,9 @@
     <result column="add_user" jdbcType="VARCHAR" property="addUser" />
     <result column="edit_time" jdbcType="TIMESTAMP" property="editTime" />
     <result column="edit_user" jdbcType="VARCHAR" property="editUser" />
-    <result column="del_flag" jdbcType="VARCHAR" property="delFlag" />
   </resultMap>
   <sql id="Base_Column_List">
-    id, nickname, email, phone, account, password, add_time, add_user, edit_time, edit_user, del_flag
+    id, nickname, email, phone, account, password, add_time, add_user, edit_time, edit_user
   </sql>
   <select id="selectByPrimaryKey" parameterType="java.lang.String" resultMap="BaseResultMap">
     select
@@ -28,11 +27,11 @@
     where id = #{id,jdbcType=VARCHAR}
   </delete>
   <insert id="insert" parameterType="com.egrand.sweetdata.web.model.entity.User">
-    insert into egd_data_user (id, nickname, email, phone, account, password, add_time, add_user, edit_time, edit_user, del_flag)
+    insert into egd_data_user (id, nickname, email, phone, account, password, add_time, add_user, edit_time, edit_user)
     values (#{id,jdbcType=VARCHAR}, #{nickname,jdbcType=VARCHAR}, #{email,jdbcType=VARCHAR},
     #{phone,jdbcType=VARCHAR}, #{account,jdbcType=VARCHAR}, #{password,jdbcType=VARCHAR},
     #{addTime,jdbcType=TIMESTAMP}, #{addUser,jdbcType=VARCHAR}, #{editTime,jdbcType=TIMESTAMP},
-    #{editUser,jdbcType=VARCHAR}, #{delFlag,jdbcType=VARCHAR})
+    #{editUser,jdbcType=VARCHAR})
   </insert>
   <update id="updateByPrimaryKeySelective" parameterType="com.egrand.sweetdata.web.model.entity.User">
     update egd_data_user
@@ -63,9 +62,6 @@
       </if>
       <if test="editUser != null">
         edit_user = #{editUser,jdbcType=VARCHAR},
-      </if>
-      <if test="delFlag != null">
-        del_flag = #{delFlag,jdbcType=VARCHAR},
       </if>
     </set>
     where id = #{id,jdbcType=VARCHAR}

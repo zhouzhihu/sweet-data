@@ -4,6 +4,8 @@ import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.page.QueryHelper;
 import com.egrand.sweetdata.core.utils.StringUtil;
+import com.egrand.sweetdata.web.annotation.EgdCurUser;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.User;
 import com.egrand.sweetdata.web.service.UserService;
 import com.github.pagehelper.PageInfo;
@@ -27,8 +29,8 @@ public class UserController {
      */
     @ApiOperation(value = "添加用户")
     @PostMapping("/add")
-    Result add(@RequestBody User user){
-        userService.add(user);
+    Result add(@EgdCurUser EgdUser egdUser, @RequestBody User user){
+        userService.add(egdUser, user);
         return Result.ok();
     }
 
@@ -69,8 +71,8 @@ public class UserController {
      */
     @ApiOperation(value = "更新用户")
     @PutMapping("/update")
-    Result update(@RequestBody User User){
-        userService.update(User);
+    Result update(@EgdCurUser EgdUser egdUser, @RequestBody User User){
+        userService.update(egdUser, User);
         return Result.ok();
     }
 

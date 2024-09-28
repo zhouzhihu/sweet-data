@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.web.mapper.UserMapper;
+import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.User;
 import com.egrand.sweetdata.web.service.UserService;
 import com.github.pagehelper.PageInfo;
@@ -28,10 +29,13 @@ public class UserServiceImpl implements UserService {
     private SweetDataProperties sweetDataProperties;
 
     @Transactional(rollbackFor = Exception.class)
-    public void add(User user) {
+    public void add(EgdUser egdUser, User user) {
         // 密码加密
         user.setPassword(new Sha256Hash(user.getPassword(), sweetDataProperties.getSalt(), sweetDataProperties.getHashIterations()).toString());
         user.setAddTime(new Date());
+        user.setAddUser(egdUser.getId());
+        user.setEditTime(new Date());
+        user.setEditUser(egdUser.getId());
         user.setId(StringUtil.generateUniqueId());
         userMapper.insert(user);
     }
@@ -51,9 +55,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void update(User usereq) {
+    public void update(EgdUser egdUser, User usereq) {
         User user = userMapper.selectByPrimaryKey(usereq.getId());
         usereq.setEditTime(new Date());
+        usereq.setEditUser(egdUser.getId());
         if (user !=null) {
             // 密码加密
             if (!StringUtil.isEmpty(usereq.getPassword())) {
