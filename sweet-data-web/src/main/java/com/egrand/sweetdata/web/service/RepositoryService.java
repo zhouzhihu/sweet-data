@@ -89,12 +89,6 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
     void delete(String id);
 
     /**
-     * 批量删除资源库
-     * @param ids 资源库ID集合
-     */
-    void deleteBatch(List<String> ids);
-
-    /**
      * 更新资源库
      * @param repository 资源库信息
      */

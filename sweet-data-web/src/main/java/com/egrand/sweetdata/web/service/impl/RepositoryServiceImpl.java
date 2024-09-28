@@ -172,10 +172,6 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         repRepository.deleteById(id);
     }
 
-    public void deleteBatch(List<String> ids) {
-        repRepository.deleteBatchIds(ids);
-    }
-
     public void update(Repository repository) {
         repRepository.updateById(repository);
     }

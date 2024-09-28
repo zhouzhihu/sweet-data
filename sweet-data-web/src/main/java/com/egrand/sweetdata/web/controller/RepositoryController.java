@@ -89,19 +89,6 @@ public class RepositoryController {
     }
 
     /**
-     * 批量删除资源库
-     *
-     * @param ids 要删除数据的{@link List}集
-     * @return 
-     */
-    @PostMapping("deleteBatch")
-    @ApiOperation("批量删除资源库")
-    public Result deleteBatch(List<String> ids) {
-        repositoryService.deleteBatch(ids);
-        return Result.ok();
-    }
-
-    /**
      * 更新资源库
      *
      * @param repository {@link Repository}
