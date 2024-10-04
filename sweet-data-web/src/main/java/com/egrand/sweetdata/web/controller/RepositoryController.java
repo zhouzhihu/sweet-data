@@ -146,18 +146,6 @@ public class RepositoryController {
         return Result.ok(treeDTO);
     }
 
-
-    /*
-     *  根据资源库id查询资源库中job作业内容树,根据树形表格来封装数据
-     * @param id
-     * @return
-     */
-    @GetMapping("findScriptRepTreegridById")
-    @ApiOperation("根据资源库id查询资源库中job作业内容树,根据树形表格来封装数据")
-    public Result<List<TreeDTO<String>>> findTransRepTreegridById(String id, @RequestParam(required = false, defaultValue = "/") String dirPath) throws Exception {
-        return Result.ok(repositoryService.findTransRepTreegridById(id, dirPath));
-    }
-
     /**
      * 测试资源库链接
      *

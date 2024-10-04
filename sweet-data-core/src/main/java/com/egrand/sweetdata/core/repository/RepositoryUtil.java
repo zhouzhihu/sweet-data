@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.core.repository;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.egrand.sweetdata.core.database.DatabaseCodec;
@@ -41,10 +42,7 @@ import org.springframework.util.StringUtils;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -63,6 +61,119 @@ public class RepositoryUtil {
      */
     public static final LoggingObjectInterface loggingObject = new SimpleLoggingObject("DatabaseController", LoggingObjectType.DATABASE, null);
 
+    /**
+     * 连接资源库
+     *
+     * @param sweetRepository 连接参数
+     */
+    public static AbstractRepository connection(SweetRepository sweetRepository) {
+        AbstractRepository repository = getRepository(sweetRepository.getId());
+        // 判断资源库是否在缓存中
+        if (null != repository) {
+            //判断资源库连接状态
+            if (repository.isConnected()) {
+                return repository;
+            } else {
+                log.warn("资源库链接已断开，即将进行重连！！！");
+            }
+        }
+        repository = createConnection(sweetRepository);
+        // 返回资源库
+        return repository;
+    }
+
+    /**
+     * 通过repId从连接池中获取资源库
+     *
+     * @param repId 资源库id
+     * @return {@link AbstractRepository}
+     */
+    public static AbstractRepository getAbstractRepository(String repId) throws Exception {
+        ThreadLocal<com.egrand.sweetdata.core.repository.pool.RepositoryObject> objectThreadLocal = new ThreadLocal<>();
+        RepositoryObjectPool repositoryObjectPool = SpringContextHolder.getBean("repositoryObjectPool");
+        com.egrand.sweetdata.core.repository.pool.RepositoryObject repositoryObject = repositoryObjectPool.borrowObject(repId);
+        AbstractRepository abstractRepository = repositoryObject.getRepository();
+        SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
+        SweetRepository sweetRepository = sweetRepositoryService.loadById(repId);
+        if (abstractRepository instanceof KettleFileRepository) {
+            KettleFileRepository fileRepository = (KettleFileRepository) abstractRepository;
+            if (!fileRepository.isConnected()) {
+                fileRepository.disconnect();
+                fileRepository.connect(sweetRepository.getRepUsername(), sweetRepository.getRepPassword());
+                repositoryObject.setRepository(fileRepository);
+            }
+        } else if (abstractRepository instanceof KettleDatabaseRepository) {
+            //链接资源库
+            KettleDatabaseRepository repository = (KettleDatabaseRepository) abstractRepository;
+            //判断数据库连接是否断开
+            if (repository.getDatabase().getConnection().isClosed()) {
+                log.info("资源库已断开，正在重连。");
+                repository.init(repository.getRepositoryMeta());
+                repository.disconnect();
+                repository.connect(sweetRepository.getRepUsername(), sweetRepository.getRepPassword());
+                repositoryObject.setRepository(repository);
+            }
+        }
+        //将资源库对象放进本地线程变量
+        objectThreadLocal.set(repositoryObject);
+        //释放资源库对象
+        repositoryObjectPool.returnObject(repId, objectThreadLocal.get());
+        return abstractRepository;
+    }
+
+    /**
+     * 根据资源库类型获取ObjectId，通常数据库资源库为整形，文件资源库为字符串类型
+     *
+     * @param abstractRepository
+     * @param object
+     * @return
+     */
+    public static ObjectId getObjectId(AbstractRepository abstractRepository, Object object) {
+        ObjectId objectId = null;
+        if (abstractRepository instanceof KettleDatabaseRepository) {
+            objectId = new LongObjectId(Long.parseLong(object.toString()));
+        } else if (abstractRepository instanceof KettleFileRepository) {
+            objectId = new StringObjectId(object.toString());
+        }
+        return objectId;
+    }
+
+    /**
+     * 通过资源库ID获取资源库
+     *
+     * @param repId 资源库ID
+     * @return {@link AbstractRepository}
+     */
+    private static AbstractRepository getRepository(String repId) {
+        if (StrUtil.isEmpty(repId) || !DATABASE_REP.containsKey(repId))
+            return null;
+        return DATABASE_REP.getOrDefault(repId, null);
+    }
+
+    /**
+     * 创建资源库链接
+     *
+     * @param sweetRepository
+     * @return
+     */
+    private static AbstractRepository createConnection(SweetRepository sweetRepository) {
+        // 不存在就创建资源库
+        AbstractRepository repository = null;
+        RepTypeEnum repTypeEnum = RepTypeEnum.getEnum(sweetRepository.getRepType());
+        if (repTypeEnum != null) {
+            switch (repTypeEnum) {
+                case FILE:
+                    repository = fileRepository(sweetRepository);
+                    break;
+                case DB:
+                    repository = databaseRepository(sweetRepository);
+                    break;
+                default:
+                    throw new IllegalStateException("Unexpected value: " + sweetRepository.getRepType());
+            }
+        }
+        return repository;
+    }
 
     /**
      * 连接到数据库资源库
@@ -70,28 +181,26 @@ public class RepositoryUtil {
      * @param sweetRepository 连接参数
      */
     private static AbstractRepository databaseRepository(SweetRepository sweetRepository) {
-        // 检查资源库是否存在
-        if (sweetRepository.getId() != null && DATABASE_REP.containsKey(sweetRepository.getId())) {
-            if (DATABASE_REP.get(sweetRepository.getId()).test()) {
-                return DATABASE_REP.get(sweetRepository.getId());
-            }
-        }
         // 获取数据连接元
         DatabaseMeta dataMeta = new DatabaseMeta(sweetRepository.getDbName(), sweetRepository.getDbType(), sweetRepository.getDbAccess(),
                 sweetRepository.getDbHost(), sweetRepository.getDbName(),
                 sweetRepository.getDbPort(), sweetRepository.getDbUsername(), sweetRepository.getDbPassword());
         // 设置连接池
-        dataMeta.setUsingConnectionPool(true);
+        /*databaseMeta.setUsingConnectionPool(true);
+        databaseMeta.setInitialPoolSize(20);
+        databaseMeta.setMaximumPoolSize(100);*/
+        //连接池其他属性
+        dataMeta.setAttributes(setProperties(dataMeta.getAttributes(), dataMeta.getPluginId()));
         // 数据库资源库元
-        KettleDatabaseRepositoryMeta drm = new KettleDatabaseRepositoryMeta();
-        drm.setConnection(dataMeta);
-        drm.setName(sweetRepository.getRepName());
+        KettleDatabaseRepositoryMeta repositoryMeta = new KettleDatabaseRepositoryMeta();
+        repositoryMeta.setConnection(dataMeta);
+        repositoryMeta.setName(sweetRepository.getRepName());
         // 初始化并连接到数据库资源库
-        KettleDatabaseRepository rep = new KettleDatabaseRepository();
-        rep.init(drm);
+        KettleDatabaseRepository repository = new KettleDatabaseRepository();
+        repository.init(repositoryMeta);
         // 开始连接资源库
         try {
-            rep.connect(sweetRepository.getRepUsername(), sweetRepository.getRepPassword());
+            repository.connect(sweetRepository.getRepUsername(), sweetRepository.getRepPassword());
         } catch (KettleException e) {
             String msg = "连接数据库资源库失败";
             log.error(msg, e);
@@ -99,9 +208,108 @@ public class RepositoryUtil {
         }
         // 缓存资源库信息
         if (sweetRepository.getId() != null) {
-            DATABASE_REP.put(sweetRepository.getId(), rep);
+            DATABASE_REP.put(sweetRepository.getId(), repository);
         }
-        return rep;
+        return repository;
+    }
+
+    /**
+     * 设置数据库属性，同客户端数据库配置界面
+     *
+     * @return
+     */
+    private static Properties setProperties(Properties properties, String databaseType) {
+        //properties.setProperty("PORT_NUMBER", "3306");
+        //** 一般 **//*
+        //使用结果流游标
+        properties.setProperty("STREAM_RESULTS", "");
+        //** -------------------------------------------------------------------- **//*
+
+        /** 高级配置 **/
+        //支持时间戳数据类型
+        //properties.setProperty("SUPPORTS_TIMESTAMP_DATA_TYPE", "Y");
+        //支持布尔数据类型
+        //properties.setProperty("SUPPORTS_BOOLEAN_DATA_TYPE", "Y");
+        //标识符使用引号括起来
+        properties.setProperty("QUOTE_ALL_FIELDS", "N");
+        //强制标识符为小写
+        properties.setProperty("FORCE_IDENTIFIERS_TO_LOWERCASE", "N");
+        //强制标识符大写
+        properties.setProperty("FORCE_IDENTIFIERS_TO_UPPERCASE", "N");
+        //properties.setProperty("PRESERVE_RESERVED_WORD_CASE", "");
+        //默认模式名，在没有其他模式名时启用
+        //properties.setProperty("PREFERRED_SCHEMA_NAME", "");
+        //连接成功以后要执行的SQL，多条使用分号隔开
+        //properties.setProperty("SQL_CONNECT", "");
+        /** -------------------------------------------------------------------- **/
+
+        /** 选项 命名参数**/
+        if (databaseType.equals("MYSQL")) {
+            //最小交互数据量，如设置为10的话，查询100条数据，需要和数据库交互10次
+            properties.setProperty("EXTRA_OPTION_MYSQL.defaultFetchSize", "500");
+            properties.setProperty("EXTRA_OPTION_MYSQL.useCursorFetch", "true");
+            //配置字符集
+            properties.setProperty("EXTRA_OPTION_MYSQL.characterEncoding", "utf8");
+            //不使用SSL连接MYSQL
+            properties.setProperty("EXTRA_OPTION_MYSQL.useSSL", "false");
+            // 配置断线自动重新链接
+            //properties.setProperty("EXTRA_OPTION_MYSQL.autoReconnect", "true");
+            //验证数据库连接的查询语句
+            properties.setProperty("POOLING_validationQuery", "select 2");
+        } else if (databaseType.equals("OEACLE")) {
+            //验证数据库连接的查询语句
+            properties.setProperty("POOLING_validationQuery", "select 1 from dual");
+        }
+        /** -------------------------------------------------------------------- **/
+
+        /**连接池配置,布尔类型必须使用n/y，不区分大小写**/
+        //是否使用连接池
+        properties.setProperty("USE_POOLING", "Y");
+        //初始化连接数目
+        properties.setProperty("POOLING_INITIAL_POOL_SIZE", "10");
+        //允许最大连接数
+        properties.setProperty("POOLING_MAXIMUM_POOL_SIZE", "200");
+        //控制 PoolGuard 是否允许访问底层连接
+        //properties.setProperty("POOLING_accessToUnderlyingConnectionAllowed", "");
+        //连接池创建的默认连接目录
+        //properties.setProperty("POOLING_defaultCatalog", "");
+        //是否只读
+        properties.setProperty("POOLING_defaultReadOnly", "N");
+        //此池创建的连接的默认 TransactionIsolation 状态。
+        //properties.setProperty("POOLING_defaultTransactionIsolation", "");
+        //启动池时创建的初始连接数。
+        //properties.setProperty("POOLING_initialSize", "");
+        //是否自动提交
+        properties.setProperty("POOLING_defaultAutoCommit", "Y");
+        //连接池支持的最大连接数
+        properties.setProperty("POOLING_maxActive", "80");
+        //连接池中最多可空闲maxIdle个连接
+        properties.setProperty("POOLING_maxIdle", "10");
+        //可以同时从语句池中分配的打开语句的最大数量，或者为零表示无限制。
+        properties.setProperty("POOLING_maxOpenPreparedStatements", "0");
+        //连接池中连接用完时,新的请求等待时间,毫秒，-1，表示无限等待，直到超时为止
+        properties.setProperty("POOLING_maxWait", "-1");
+        //连接池中最小空闲连接数，当连接数少于此值时，连接池会创建连接来补充到该值的数量
+        properties.setProperty("POOLING_minIdle", "10");
+        //为此池启用准备好的语句池
+        //properties.setProperty("POOLING_poolPreparedStatements", "");
+        //标记以在超过 removeAbandonedTimeout 时删除放弃的连接
+        //properties.setProperty("POOLING_removeAbandoned", "");
+        //可以删除放弃的连接之前的超时时间（以秒为单位）。
+        //properties.setProperty("POOLING_removeAbandonedTimeout", "");
+        //申请连接时执行validationQuery检测连接是否有效，做了这个配置会降低性能。
+        properties.setProperty("POOLING_testOnBorrow", "Y");
+        //归还连接时执行validationQuery检测连接是否有效，做了这个配置会降低性能
+        properties.setProperty("POOLING_testOnReturn", "N");
+        //建议配置为Y，不影响性能，并且保证安全性。申请连接的时候检测，如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery检测连接是否有效。
+        properties.setProperty("POOLING_testWhileIdle", "N");
+        //空闲对象驱逐线程运行之间休眠的毫秒数。 当为非肯定时，不会运行空闲的对象驱逐线程
+        //properties.setProperty("POOLING_timeBetweenEvictionRunsMillis", "");
+        /** -------------------------------------------------------------------- **/
+        /** 集群配置 **/
+        //是否为集群
+        //properties.setProperty("IS_CLUSTERED", "N");
+        return properties;
     }
 
     /**
@@ -110,10 +318,6 @@ public class RepositoryUtil {
      * @param sweetRepository 连接参数
      */
     private static AbstractRepository fileRepository(SweetRepository sweetRepository) {
-        // 检查资源库是否存在
-        if (sweetRepository.getId() != null && DATABASE_REP.containsKey(sweetRepository.getId())) {
-            return DATABASE_REP.get(sweetRepository.getId());
-        }
         // 判断文件是否存在
         String baseDir = FileUtil.replaceSeparator(sweetRepository.getRepBasePath());
         if (StringUtil.isEmpty(baseDir) || !new File(baseDir).exists()) {
@@ -139,53 +343,6 @@ public class RepositoryUtil {
             DATABASE_REP.put(sweetRepository.getId(), rep);
         }
         return rep;
-    }
-
-    /**
-     * 连接资源库
-     *
-     * @param sweetRepository 连接参数
-     */
-    public static AbstractRepository connection(SweetRepository sweetRepository) {
-        AbstractRepository repository = null;
-        // 判断资源库是否在缓存中
-        if (isExist(sweetRepository.getId())) {
-            repository = getRepository(sweetRepository.getId());
-            //判断资源库连接状态
-            if (repository.isConnected()) {
-                return repository;
-            } else {
-                log.warn("资源库链接已断开，即将进行重连！！！");
-            }
-        }
-        repository = createConnection(sweetRepository);
-        // 返回资源库
-        return repository;
-    }
-
-    /**
-     * 创建资源库链接
-     *
-     * @param sweetRepository
-     * @return
-     */
-    public static AbstractRepository createConnection(SweetRepository sweetRepository) {
-        // 不存在就创建资源库
-        AbstractRepository repository = null;
-        RepTypeEnum repTypeEnum = RepTypeEnum.getEnum(sweetRepository.getRepType());
-        if (repTypeEnum != null) {
-            switch (repTypeEnum) {
-                case FILE:
-                    repository = fileRepository(sweetRepository);
-                    break;
-                case DB:
-                    repository = databaseRepository(sweetRepository);
-                    break;
-                default:
-                    throw new IllegalStateException("Unexpected value: " + sweetRepository.getRepType());
-            }
-        }
-        return repository;
     }
 
     /**
@@ -230,104 +387,6 @@ public class RepositoryUtil {
     }
 
     /**
-     * 判断资源库是否连接成功
-     *
-     * @param repId 资源库ID
-     * @return {@link Boolean}
-     */
-    public static boolean isExist(String repId) {
-        return repId != null && DATABASE_REP.containsKey(repId);
-    }
-
-    /**
-     * 通过资源库ID获取资源库
-     *
-     * @param repId 资源库ID
-     * @return {@link AbstractRepository}
-     */
-    public static AbstractRepository getRepository(String repId) {
-        return DATABASE_REP.getOrDefault(repId, null);
-    }
-
-    /**
-     * 通过repId从连接池中获取资源库
-     *
-     * @param repId 资源库id
-     * @return {@link AbstractRepository}
-     */
-    public static AbstractRepository getAbstractRepository(String repId) throws Exception {
-        ThreadLocal<com.egrand.sweetdata.core.repository.pool.RepositoryObject> objectThreadLocal = new ThreadLocal<>();
-        RepositoryObjectPool repositoryObjectPool = SpringContextHolder.getBean("repositoryObjectPool");
-        com.egrand.sweetdata.core.repository.pool.RepositoryObject repositoryObject = repositoryObjectPool.borrowObject(repId);
-        AbstractRepository abstractRepository = repositoryObject.getRepository();
-        if (abstractRepository instanceof KettleFileRepository) {
-            KettleFileRepository fileRepository = (KettleFileRepository) abstractRepository;
-            if (!fileRepository.isConnected()) {
-                SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
-                SweetRepository sweetRepository = sweetRepositoryService.loadById(repId);
-                fileRepository.disconnect();
-                fileRepository.connect(sweetRepository.getRepUsername(), sweetRepository.getRepPassword());
-                repositoryObject.setRepository(fileRepository);
-            }
-        } else if (abstractRepository instanceof KettleDatabaseRepository) {
-            //链接资源库
-            KettleDatabaseRepository repository = (KettleDatabaseRepository) abstractRepository;
-            //判断数据库连接是否断开
-            if (repository.getDatabase().getConnection().isClosed()) {
-                log.info("资源库已断开，正在重连。");
-                repository.init(repository.getRepositoryMeta());
-                SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
-                SweetRepository sweetRepository = sweetRepositoryService.loadById(repId);
-                repository.disconnect();
-                repository.connect(sweetRepository.getRepUsername(), sweetRepository.getRepPassword());
-                repositoryObject.setRepository(repository);
-            }
-        }
-        //将资源库对象放进本地线程变量
-        objectThreadLocal.set(repositoryObject);
-        //释放资源库对象
-        repositoryObjectPool.returnObject(repId, objectThreadLocal.get());
-        return abstractRepository;
-    }
-
-
-    /**
-     * 通过资源库名称获取文件资源库
-     *
-     * @param repId 资源库ID
-     * @return {@link KettleFileRepository}
-     */
-    public static KettleFileRepository getFileRepository(Integer repId) {
-        if (!DATABASE_REP.containsKey(repId)) {
-            throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, "资源库不存在");
-        }
-
-        if (DATABASE_REP.get(repId) instanceof KettleFileRepository) {
-            return (KettleFileRepository) DATABASE_REP.get(repId);
-        } else {
-            throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, "资源库类型不匹配, 不是有效文件资源库");
-        }
-    }
-
-    /**
-     * 通过资源库名称获取数据库资源库
-     *
-     * @param repId 资源库ID
-     * @return {@link KettleDatabaseRepository}
-     */
-    public static KettleDatabaseRepository getDatabaseRepository(Integer repId) {
-        if (!DATABASE_REP.containsKey(repId)) {
-            throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, "资源库不存在");
-        }
-
-        if (DATABASE_REP.get(repId) instanceof KettleDatabaseRepository) {
-            return (KettleDatabaseRepository) DATABASE_REP.get(repId);
-        } else {
-            throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, "资源库类型不匹配, 不是有效数据库资源库");
-        }
-    }
-
-    /**
      * @param treeDTO    数据封装对象
      * @param repository 资源库
      * @param rdi        当前路径
@@ -361,37 +420,6 @@ public class RepositoryUtil {
     }
 
     /**
-     * 遍历获取资源库信息(trans和job)
-     *
-     * @param repository 资源库
-     * @param dirPath    当前目录路径
-     * @return {@link List}
-     */
-    public static List<TreeDTO<String>> getRepositoryTreeListTj(Repository repository, String dirPath) {
-        List<TreeDTO<String>> treeList = new ArrayList<>();
-        try {
-            // 获取当前的路径信息
-            RepositoryDirectoryInterface rdi = repository.loadRepositoryDirectoryTree().findDirectory(dirPath);
-            // 获取子目录信息
-            List<TreeDTO<String>> dirTree = getSubdirectories(new ArrayList<>(), rdi);
-            // 获取Job和Transformation的信息
-            List<TreeDTO<String>> elementTree = getElementTreeAll(repository, rdi);
-            // 设置子级数据
-            dirTree.forEach(dt -> {
-                dt.setChildren(getRepositoryTreeListTj(repository, dt.getExtra()));
-            });
-            // 合并数据
-            treeList.addAll(dirTree);
-            treeList.addAll(elementTree);
-        } catch (KettleException e) {
-            String msg = "遍历资源库信息失败";
-            log.error(msg, e);
-            throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, msg);
-        }
-        return treeList;
-    }
-
-    /**
      * 获取当前目录下的子目录信息
      *
      * @param rdi 当前目录
@@ -411,24 +439,7 @@ public class RepositoryUtil {
         return treeList;
     }
 
-    /**
-     * 根据资源库类型获取ObjectId，通常数据库资源库为整形，文件资源库为字符串类型
-     *
-     * @param abstractRepository
-     * @param object
-     * @return
-     */
-    public static ObjectId getObjectId(AbstractRepository abstractRepository, Object object) {
-        ObjectId objectId = null;
-        if (abstractRepository instanceof KettleDatabaseRepository) {
-            objectId = new LongObjectId(Long.parseLong(object.toString()));
-        } else if (abstractRepository instanceof KettleFileRepository) {
-            objectId = new StringObjectId(object.toString());
-        }
-        return objectId;
-    }
-
-    public static TreeDTO transTree(RepositoryDirectory subDir) {
+    private static TreeDTO transTree(RepositoryDirectory subDir) {
         TreeDTO<String> tree = new TreeDTO<>();
         tree.setId(subDir.getObjectId().getId());
         tree.setText(subDir.getName());
@@ -439,35 +450,6 @@ public class RepositoryUtil {
         String pid = subDir.getParent() == null ? null : subDir.getParent().getObjectId().toString();
         tree.setPid("0".equals(pid) ? "0" : pid);
         return tree;
-    }
-
-    /**
-     * 获取资源库中的脚本详细信息
-     *
-     * @param rep          资源库对象
-     * @param scriptPath   ktr所在路径
-     * @param scriptName   ktr名称
-     * @param versionLabel 版本号，传入null表示执行最新的ktr
-     * @param type         脚本类型，trans：job
-     */
-    public static Object getScriptByRepository(AbstractRepository rep, String scriptPath, String scriptName, String versionLabel, String type) throws KettleException {
-        Map<String, Object> map = new HashMap<>();
-        JSONObject jsonObject = null;
-        if (type.equals("trans")) {
-            // 根据相对目录地址获取ktr所在目录信息
-            RepositoryDirectoryInterface rdi = rep.loadRepositoryDirectoryTree().findDirectory(FileUtil.getParentPath(scriptPath));
-            // 在指定资源库的目录下找到要执行的转换
-            TransMeta tm = rep.loadTransformation(scriptName, rdi, new ProgressNullMonitorListener(), true, versionLabel);
-            /*tm.getSteps().forEach(stepMeta -> {
-                List<TransHopMeta> transHops = stepMeta.getParentTransMeta().getTransHops();
-                List<StepMeta> steps = stepMeta.getParentTransMeta().getSteps();
-
-            });*/
-            jsonObject = TransFormUtil.dataTransform("trans", tm);
-        } else if (type == "job") {
-
-        }
-        return jsonObject;
     }
 
     /**
@@ -507,39 +489,6 @@ public class RepositoryUtil {
         return treeList;
     }
 
-    /**
-     * 获取当前目录下的转换和作业
-     *
-     * @param repository 资源库
-     * @param rdi        当前目录
-     * @return {@link List}
-     * @throws KettleException 异常
-     */
-    private static List<TreeDTO<String>> getElementTreeAll(Repository repository, RepositoryDirectoryInterface rdi) throws KettleException {
-        List<TreeDTO<String>> treeList = new ArrayList<>();
-        List<RepositoryElementMetaInterface> list = repository.getJobAndTransformationObjects(rdi.getObjectId(), false);
-        if (null != list) {
-            String rdiPath = rdi.getPath();
-            list.forEach(element -> {
-                TreeDTO<String> tree = new TreeDTO<>();
-                tree.setId(element.getObjectType().getTypeDescription() + "@" + rdi.getObjectId().getId() + "@" + element.getObjectId().getId());
-                //tree.setId(element.getObjectId().getId());
-                tree.setText(element.getName());
-                tree.setIcon("jstree-file");
-                tree.setLeaf(true);
-                tree.setExpand(false);
-                tree.setObjectType(element.getObjectType().getTypeDescription());
-                if (rdiPath.endsWith(FileUtil.separator)) {
-                    tree.setExtra(rdiPath.concat(element.getName()));
-                } else {
-                    tree.setExtra(rdiPath.concat(FileUtil.separator).concat(element.getName()));
-                }
-                treeList.add(tree);
-            });
-        }
-        return treeList;
-    }
-
     /***
      * 创建资源库流程：
      * 1、持久化数据库信息（承载资源库的数据库） function create（）
@@ -572,8 +521,6 @@ public class RepositoryUtil {
             }
             repositories.addDatabase(database);
             repositories.writeData();
-            //返回正确信息
-            //JsonUtils.success(database.getName());
         }
     }
 
@@ -824,6 +771,12 @@ public class RepositoryUtil {
         if (repository instanceof KettleDatabaseRepository) {
             KettleDatabaseRepository kettleDatabaseRepository = (KettleDatabaseRepository) repository;
             databaseMetaList = kettleDatabaseRepository.getDatabases();
+            databaseMetaList.forEach(databaseMeta -> {
+                jsonArray.add(DatabaseCodec.encode(databaseMeta));
+            });
+        } else if (repository instanceof KettleFileRepository) {
+            KettleFileRepository kettleFileRepository = (KettleFileRepository) repository;
+            databaseMetaList = kettleFileRepository.readDatabases();
             databaseMetaList.forEach(databaseMeta -> {
                 jsonArray.add(DatabaseCodec.encode(databaseMeta));
             });

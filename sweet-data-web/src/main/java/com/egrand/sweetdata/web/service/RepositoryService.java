@@ -119,21 +119,10 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
     TreeDTO<String> findRepTreeById(String id, RepositoryObjectType objectType) throws Exception;
 
     /**
-     * 根据资源库id查询资源库中job作业内容树,根据树形表格来封装数据
-     * @param id 资源库ID
-     * @param dirPath 目录路径
-     * @return
-     * @throws Exception
-     */
-    List<TreeDTO<String>> findTransRepTreegridById(String id, String dirPath) throws Exception;
-
-    /**
      * 测试连接
      * @param repository 资源库信息
      */
     void testConnection(Repository repository);
-
-//    List<TreeDTO<String>> initTransRep(String id, String dirPath) throws Exception;
 
     /**
      * 获取资源库数据库

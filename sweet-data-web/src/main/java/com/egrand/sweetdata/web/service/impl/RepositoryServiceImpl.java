@@ -185,8 +185,6 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         List<Repository> kRepositories = repRepository.selectList(queryWrapper);
         PageInfo<Repository> pageInfo = new PageInfo<>(kRepositories);
         return pageInfo;
-        /*Page<KRepository> result = repRepository.selectPage(new Page<KRepository>(page, rows), queryWrapper);
-        return result;*/
     }
 
     public List<Repository> findRepList() {
@@ -205,16 +203,6 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         return treeDTO;
     }
 
-
-    public List<TreeDTO<String>> findTransRepTreegridById(String id, String dirPath) throws Exception {
-        AbstractRepository repository = RepositoryUtil.getAbstractRepository(id);
-        // 遍历获取资源库信息
-        List<TreeDTO<String>> repositoryTreeList = RepositoryUtil.getRepositoryTreeListTj(repository, dirPath);
-        //repository.disconnect();
-        return dataFormat(repositoryTreeList);
-        //return repositoryTreeList;
-    }
-
     public void testConnection(Repository repository) {
         // 连接资源库
         AbstractRepository abstractRepository = RepositoryUtil.connection(repository);
@@ -223,108 +211,6 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
             throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, "链接资源库失败");
         }
     }
-
-    /*public KRepository getByRepName(String repName) {
-        QueryWrapper<KRepository> queryWrapper = new QueryWrapper<>();
-        queryWrapper.like("NAME", repName);
-        List<KRepository> userList = repRepository.selectList(queryWrapper);
-    }*/
-
-
-    /**
-     * 数据格式转化
-     *
-     * @param repositoryTreeList
-     */
-    private List<TreeDTO<String>> dataFormat(List<TreeDTO<String>> repositoryTreeList) {
-        List<TreeDTO<String>> resultList = new ArrayList<>();
-        repositoryTreeList.forEach(treeDTO -> {
-            String id = treeDTO.getId();
-            List<TreeDTO<String>> children = treeDTO.getChildren();
-            if (children != null) {
-                children.forEach(childrenTree -> {
-                    String id1 = childrenTree.getId();
-                    if (childrenTree.getChildren() != null) {
-                        //末级脚本
-                        childrenTree.getChildren().forEach(childrens -> {
-                            childrens.setPid(id1);
-                            childrens.setChildren(null);
-                            resultList.add(childrens);
-                        });
-                    }
-                    childrenTree.setChildren(null);
-                    resultList.add(childrenTree);
-                    childrenTree.setPid(id);
-                });
-            }
-            treeDTO.setChildren(null);
-            resultList.add(treeDTO);
-        });
-        return resultList;
-    }
-
-//    public List<TreeDTO<String>> initTransRep(String id, String dirPath) throws Exception {
-//        Repository kRepository = repRepository.selectById(id);
-//        if (kRepository != null) {
-//            AbstractRepository repository = RepositoryUtil.getAbstractRepository(id);
-//            if (!repository.isConnected()) {
-//                try {
-//                    repository.connect(kRepository.getRepUsername(), kRepository.getRepPassword());
-//                } catch (KettleException e) {
-//                    e.printStackTrace();
-//                }
-//            }
-//            // 初始化资源库
-//            try {
-//                List<String> collect = Arrays.asList(DiCanstant.REPOSITORY_CONSTANT);
-//                RepositoryDirectoryInterface rdi = repository.loadRepositoryDirectoryTree().findDirectory(dirPath);
-//                collect.forEach(s -> {
-//                    RepositoryDirectoryInterface directory = rdi.findDirectory(s);
-//                    if (directory == null) {
-//                        try {
-//                            repository.createRepositoryDirectory(rdi, s);
-//                        } catch (KettleException e) {
-//                            e.printStackTrace();
-//                        }
-//                    }
-//                });
-//                // 遍历获取资源库信息
-//                List<TreeDTO<String>> repositoryTreeList = RepositoryUtil.getRepositoryTreeListTj(repository, dirPath);
-//                repositoryTreeList.forEach(sl -> {
-//                    dataRepositoryFormat(sl, sl.getId());
-//                });
-//                List<DiCategory> categoryList = new ArrayList<>();
-//                List<DiScript> scripts = new ArrayList<>();
-//                for (int i = 0; i < repositoryTreeList.size(); i++) {
-//                    TreeDTO<String> t = repositoryTreeList.get(i);
-//                    categoryList.addAll(getCategoryChild(t, collect, id, String.format("%03d", i + 1)));
-//                }
-//                repositoryTreeList.forEach(t -> {
-//                    scripts.addAll(getScriptChild(t, collect, id));
-//                });
-//                // 先清除对应repId的数据
-////                List<DiCategory> byRepId = diCategoryMapper.findByRepIdOrderByCode(String.valueOf(id));
-//                diCategoryMapper.deleteByRepId(String.valueOf(id));
-////                List<DiScript> scriptList = diScriptMapper.findByRepId(String.valueOf(id));
-//                diScriptMapper.deleteByRepId(String.valueOf(id));
-//                // 将资源库的脚本导入数据库
-//                diCategoryMapper.insertAll(categoryList);
-//                if (scripts.size() > 0) {
-//                    diScriptMapper.insertAll(scripts);
-//                }
-//                //repository.disconnect();
-//                List<TreeDTO<String>> treeDTOS1 = dataFormat(repositoryTreeList);
-//                return dataFormat(repositoryTreeList);
-//            } catch (Exception e) {
-//                String msg = "初始化资源库信息失败";
-//                e.printStackTrace();
-//                throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, msg);
-//            }
-//            //return repositoryTreeList;
-//        } else {
-//            return null;
-//        }
-//    }
 
     @Override
     public JSONArray getDatabasesByRepId(String id) throws Exception {
@@ -354,115 +240,4 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         String executeResult = RepositoryUtil.execute(reposityInfo, createTableSQL);
         return executeResult;
     }
-
-    /**
-     * 数据格式转化
-     *
-     * @param tList
-     */
-    private static void dataRepositoryFormat(TreeDTO<String> tList, String id) {
-        List<TreeDTO<String>> children = tList.getChildren();
-        if (children != null) {
-            children.forEach(childrenTree -> {
-                childrenTree.setPid(id);
-                dataRepositoryFormat(childrenTree, childrenTree.getId());
-            });
-
-        }
-
-    }
-
-//    private static List<DiCategory> getCategoryChild(TreeDTO<String> t, List<String> collect, String id, String s) {
-//        List<DiCategory> cs = new ArrayList<>();
-//        if (t.getIcon() == null) {
-//            DiCategory d = new DiCategory();
-//            d.setCode(s);
-//            diFormate(d, t, collect, id);
-//            cs.add(d);
-//            if (t.getChildren() != null) {
-//                List<TreeDTO<String>> children = t.getChildren();
-//                for (int i = 0; i < children.size(); i++) {
-//                    TreeDTO<String> c = children.get(i);
-//                    cs.addAll(getCategoryChild(c, collect, id, s + String.format("%03d", i + 1)));
-//                }
-//            }
-//        }
-//        return cs;
-//    }
-//
-//    private static void diFormate(DiCategory d, TreeDTO t, List<String> s, String id) {
-//        if (Objects.nonNull(t)) {
-//            d.setId(StringUtil.generateUniqueId());
-//            d.setCategoryId(t.getId());
-//            d.setCategoryPid(t.getPid());
-//            d.setName(t.getText());
-//            d.setRepId(id + "");
-//            d.setPath(t.getExtra() + "");
-//            if (s.contains(t.getText()) && StringUtils.isEmpty(t.getPid())) {
-//                d.setIsDefault("1");
-//            } else {
-//                d.setIsDefault("0");
-//            }
-//        }
-//    }
-//
-//    private static List<DiScript> getScriptChild(TreeDTO<String> t, List<String> collect, String id) {
-//        List<DiScript> cs = new ArrayList<>();
-//        if (t.getIcon() != null) {
-//            DiScript d = new DiScript();
-//            scriptFormate(d, t, collect, id);
-//            cs.add(d);
-//        }
-//        if (t.getChildren() != null) {
-//            t.getChildren().forEach(c -> {
-//                cs.addAll(getScriptChild(c, collect, id));
-//            });
-//        }
-//        return cs;
-//    }
-//
-//    private static void scriptFormate(DiScript d, TreeDTO t, List<String> s, String id) {
-//        if (Objects.nonNull(t)) {
-//            d.setCreateDate(new Date());
-//            String uuid = UUID.randomUUID().toString();
-//            uuid = uuid.replaceAll("-", "");
-//            d.setId(uuid);
-//            d.setPath(t.getExtra() + "");
-//            String scriptType = "0";
-//            if (t.getObjectType().equals("transformation")) {
-//                scriptType = "1";
-//            }
-//            d.setType(scriptType);
-//            d.setRepId(id + "");
-//            d.setName(t.getText());
-//            String id1 = t.getId();
-//            String substring = id1.substring(id1.indexOf("@") + 1, id1.lastIndexOf("@"));
-//            String substring1 = id1.substring(id1.lastIndexOf("@") + 1, id1.length());
-//            d.setCategoryId(t.getPid());
-//            d.setScriptId(substring1);
-//        }
-//    }
-
-//    /**
-//     * 根据资源库ID，返回资源库连接对象
-//     *
-//     * @param id
-//     * @return
-//     */
-//    public AbstractRepository getRepositoryById(String id) {
-//        Repository kRepository = repRepository.selectById(id);
-//        AbstractRepository repository = null;
-//        if (kRepository != null) {
-//            // 连接资源库
-//            repository = RepositoryUtil.connection(kRepository);
-//            if (!repository.isConnected()) {
-//                try {
-//                    repository.connect(kRepository.getRepUsername(), kRepository.getRepPassword());
-//                } catch (KettleException e) {
-//                    e.printStackTrace();
-//                }
-//            }
-//        }
-//        return repository;
-//    }
 }

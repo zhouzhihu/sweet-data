@@ -1,7 +1,6 @@
 package com.egrand.sweetdata.core.repository.pool;
 
-import com.egrand.sweetdata.core.repository.DataBaseRepository;
-import com.egrand.sweetdata.core.repository.FileRepository;
+import com.egrand.sweetdata.core.repository.RepositoryUtil;
 import com.egrand.sweetdata.core.repository.entity.SweetRepository;
 import com.egrand.sweetdata.core.repository.service.SweetRepositoryService;
 import com.egrand.sweetdata.core.utils.SpringContextHolder;
@@ -17,17 +16,8 @@ public class RepositoryObjectFactory implements KeyedPooledObjectFactory<String,
     public PooledObject<RepositoryObject> makeObject(String key) throws Exception {
         SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
         SweetRepository repositoryDetail = sweetRepositoryService.loadById(String.valueOf(key));
-        AbstractRepository repository = null;
-        switch (repositoryDetail.getRepType()){
-            case "dbRep":
-                repository = new DataBaseRepository().buildRepository(repositoryDetail);
-                break;
-            case "fileRep":
-                repository = new FileRepository().buildRepository(repositoryDetail);
-                break;
-            default:
-        }
-        if (repository == null){
+        AbstractRepository repository = RepositoryUtil.connection(repositoryDetail);
+        if (repository == null) {
             return null;
         }
         return new DefaultPooledObject<>(new RepositoryObject(repository));
