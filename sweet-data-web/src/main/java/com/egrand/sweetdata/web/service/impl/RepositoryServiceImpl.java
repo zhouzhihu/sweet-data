@@ -6,13 +6,13 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.core.config.SweetKettleProperties;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.repository.RepositoryUtil;
 import com.egrand.sweetdata.core.utils.BeanUtil;
-import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
@@ -40,7 +40,7 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     private RepositoryMapper repRepository;
 
     @Autowired
-    private SweetDataProperties sweetDataProperties;
+    private SweetKettleProperties sweetKettleProperties;
 
     public Repository loadById(String id) {
         return repRepository.selectById(id);
@@ -53,7 +53,7 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         if (kRepository != null) {
             repDto = BeanUtil.copyProperties(kRepository, RepositoryUrlInfo.class);
         }
-        repDto.setUrl(sweetDataProperties.getSpoonUrl());
+        repDto.setUrl(sweetKettleProperties.getSpoonUrl());
         return repDto;
     }
 
@@ -88,7 +88,7 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         //encryptionUrl = SecUtil.encrypt(encryptionUrl.trim());
 
         // 设置最终的URL地址
-        repDto.setUrl(sweetDataProperties.getSpoonUrl() + "?" + encryptionUrl);
+        repDto.setUrl(sweetKettleProperties.getSpoonUrl() + "?" + encryptionUrl);
 
         // 返回加密后的DiRespository对象
         return repDto;

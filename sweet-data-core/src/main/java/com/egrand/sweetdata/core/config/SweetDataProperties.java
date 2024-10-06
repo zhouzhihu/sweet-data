@@ -24,11 +24,6 @@ public class SweetDataProperties {
     private boolean shouldLogin;
 
     /**
-     * Spoon界面URL
-     */
-    private String spoonUrl;
-
-    /**
      * WebSocket地址
      */
     private String websocketUrl;
@@ -37,9 +32,4 @@ public class SweetDataProperties {
      * 定时任务框架
      */
     private String schedulerType;
-
-    /**
-     * 驱动路径
-     */
-    private String drivesDir;
 }

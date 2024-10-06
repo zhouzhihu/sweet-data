@@ -41,18 +41,28 @@ mybatis-plus:
 sweet:
   #配置是否需要登录，true：需要登录，false：不需要登录
   shouldLogin: true
+  #加密盐
   salt: kettle-salt
+  #加密次数
   hash-iterations: 10
-  spoonUrl: 127.0.0.1:8080/spoon/spoon
+  #WebSocket地址
   websocketUrl: http://127.0.0.1:19017
+  #定时任务框架
   schedulerType: Quartz
-  #驱动包指定路径
-  drives-dir: /apps/var/file-rep/drives/
   kettle:
+    #WebSpoon路径
+    spoonUrl: 127.0.0.1:8080/spoon/spoon
+    #驱动包指定路径，用于扩展外部jar包，例如：数据库驱动等
+    drives-dir: /apps/var/file-rep/drives/
+    #日志文件输出路径
     log-file-path: /apps/logs/${spring.application.name}/run-logs
+    #kettle编码设置
     encoding: utf-8
+    #ktr或kjb文件保存路径，单个文件执行的时候需要保存ktr、kjb文件
     upload-path: /apps/var/kettle-script-file
+    #kettle所在路径，初始化会自动生成.kettle文件在该目录,kettle.properties,repositories.xml,shared.xml都在里面
     kettle-home: /apps/var/file-rep
+    #kettle插件包所在路径
     kettlePluginPackages: /apps/var/file-rep/plugin
 
 

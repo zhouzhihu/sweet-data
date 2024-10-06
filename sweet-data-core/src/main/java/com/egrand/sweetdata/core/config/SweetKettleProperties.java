@@ -47,6 +47,16 @@ public class SweetKettleProperties {
 	 */
 	public static String refreshType;
 
+	/**
+	 * Spoon界面URL
+	 */
+	private String spoonUrl;
+
+	/**
+	 * 驱动路径
+	 */
+	private String drivesDir;
+
 	public void setLogFilePath(String logFilePath) {
         SweetKettleProperties.logFilePath = FileUtil.replaceSeparator(logFilePath);
     }

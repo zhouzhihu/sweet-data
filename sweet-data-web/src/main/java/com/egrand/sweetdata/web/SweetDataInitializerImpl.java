@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web;
 
 import com.egrand.sweetdata.core.SweetInitializerImpl;
-import com.egrand.sweetdata.core.config.SweetDataProperties;
+import com.egrand.sweetdata.core.config.SweetKettleProperties;
 import com.egrand.sweetdata.web.service.ScriptService;
 import com.egrand.sweetdata.web.service.schedule.IScriptSchedulerFactory;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +28,7 @@ public class SweetDataInitializerImpl extends SweetInitializerImpl {
     private ScriptService scriptService;
 
     @Autowired
-    private SweetDataProperties sweetDataProperties;
+    private SweetKettleProperties sweetKettleProperties;
 
     @Override
     public void initOther() {
@@ -46,7 +46,7 @@ public class SweetDataInitializerImpl extends SweetInitializerImpl {
      * 加载外部驱动jar包
      */
     public void loadJar() {
-        File folder = new File(sweetDataProperties.getDrivesDir());
+        File folder = new File(sweetKettleProperties.getDrivesDir());
         if (!folder.exists()) {
             log.warn("驱动文件夹不存在，正在创建");
             folder.mkdirs();
