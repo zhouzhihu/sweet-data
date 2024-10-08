@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.kettle.dto;
 
+import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import lombok.Builder;
 import lombok.Data;
 

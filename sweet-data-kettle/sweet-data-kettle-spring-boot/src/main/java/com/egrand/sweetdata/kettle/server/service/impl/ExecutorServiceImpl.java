@@ -2,7 +2,7 @@ package com.egrand.sweetdata.kettle.server.service.impl;
 
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.kettle.dto.ExecutorDTO;
-import com.egrand.sweetdata.kettle.dto.TransExecutorStepDTO;
+import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.kettle.exception.ExecuteException;
 import com.egrand.sweetdata.kettle.model.Result;
 import com.egrand.sweetdata.kettle.server.service.ExecuteCallback;

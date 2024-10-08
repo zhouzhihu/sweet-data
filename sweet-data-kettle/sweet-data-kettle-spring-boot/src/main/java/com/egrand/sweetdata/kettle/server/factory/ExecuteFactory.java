@@ -1,6 +1,8 @@
 package com.egrand.sweetdata.kettle.server.factory;
 
 import com.alibaba.fastjson.JSON;
+import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
+import com.egrand.sweetdata.kettle.dto.ExecutorDTO;
 import com.egrand.sweetdata.kettle.enums.RunTypeEnum;
 import com.egrand.sweetdata.kettle.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.event.EventAction;
@@ -16,9 +18,8 @@ import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+
+import java.util.*;
 
 @Slf4j
 public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware {
@@ -40,8 +41,6 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
             Map jsonToMap = JSON.parseObject(scriptParams);
             params.putAll(jsonToMap);
         }
-        // 执行作业并返回日志
-        String logText = "";
         String scriptId = script.getId();
         try {
             // 创建执行参数对象
@@ -54,34 +53,45 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
             executorParam.setPreview(true);
             executorParam.setPreviewSize(100);
             executorParam.setVariables(params);
+            List<ExecutorDTO> executorDTOList = new ArrayList<>();
             // 判断是执行资源库还是执行文件脚本
             switch (RunTypeEnum.getEnum(script.getExecuteType())) {
                 case REP:
-                    StringBuffer strRepTmp = new StringBuffer();
                     executorParam.setRep(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId()));
                     executorService.asyncExecuteByRepository(script.getScriptPath(), script.getScriptName(),
-                            executorParam, result -> strRepTmp.append(result.getContent())
+                            executorParam, result -> executorDTOList.add((ExecutorDTO) result.getContent())
                     );
-                    logText = strRepTmp.toString();
                     break;
                 case FILE:
-                    StringBuffer strFileTmp = new StringBuffer();
-                    executorService.asyncExecuteByFile(script.getScriptPath(), executorParam, result -> strFileTmp.append(result.getContent()));
-                    logText = strFileTmp.toString();
+                    executorService.asyncExecuteByFile(script.getScriptPath(), executorParam,
+                            result -> executorDTOList.add((ExecutorDTO) result.getContent())
+                    );
                     break;
                 default:
                     throw new IllegalStateException("Unexpected value: " + RunTypeEnum.getEnum(script.getExecuteType()));
             }
+            // 执行作业并返回日志
+            StringBuffer logText = new StringBuffer();
+            List<TransExecutorStepDTO> executorSteps = new ArrayList<>();
+            executorDTOList.forEach(executorDTO -> {
+                logText.append(executorDTO.getLog());
+                if (null != executorDTO.getExecutorSteps())
+                    executorSteps.addAll(executorDTO.getExecutorSteps());
+            });
+            if (executorDTOList.stream().filter(o -> o.getErrors() > 0).count() > 0) {
+                this.applicationContext.publishEvent(new ScriptEvent("Script", EventAction.SCRIPT_FAILED, script.getId(),
+                        executeTime, nextExecuteTime, logText.toString(), executorSteps));
+            } else {
+                this.applicationContext.publishEvent(new ScriptEvent("Script", EventAction.SCRIPT_STOP, script.getId(),
+                        executeTime, nextExecuteTime, logText.toString(), executorSteps));
+            }
         } catch (KettleException e) {
-            logText = e.getMessage();
             this.applicationContext.publishEvent(new ScriptEvent("Script",
-                    EventAction.SCRIPT_FAILED, script.getId(), executeTime, nextExecuteTime, logText));
+                    EventAction.SCRIPT_FAILED, script.getId(), executeTime, nextExecuteTime, e.getMessage()));
             return;
         } catch (Exception e) {
             e.printStackTrace();
         }
-        this.applicationContext.publishEvent(new ScriptEvent("Script",
-                EventAction.SCRIPT_STOP, script.getId(), executeTime, nextExecuteTime, logText));
     }
 
     @Override
