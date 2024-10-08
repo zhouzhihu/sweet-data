@@ -1,21 +1,20 @@
-package com.egrand.sweetdata.core.repository;
+package com.egrand.sweetdata.kettle.server.utils;
 
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.egrand.sweetdata.core.database.DatabaseCodec;
+import com.egrand.sweetdata.kettle.server.database.DatabaseCodec;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
 import com.egrand.sweetdata.core.enums.RepTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
-import com.egrand.sweetdata.core.repository.entity.SweetRepository;
-import com.egrand.sweetdata.core.repository.pool.RepositoryObjectPool;
-import com.egrand.sweetdata.core.repository.service.SweetRepositoryService;
+import com.egrand.sweetdata.kettle.server.repository.entity.SweetRepository;
+import com.egrand.sweetdata.kettle.server.repository.service.SweetRepositoryService;
 import com.egrand.sweetdata.core.utils.*;
+import com.egrand.sweetdata.kettle.server.repository.pool.RepositoryObjectPool;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.Const;
 import org.pentaho.di.core.DBCache;
-import org.pentaho.di.core.ProgressNullMonitorListener;
 import org.pentaho.di.core.database.Database;
 import org.pentaho.di.core.database.DatabaseMeta;
 import org.pentaho.di.core.database.PartitionDatabaseMeta;
@@ -35,7 +34,6 @@ import org.pentaho.di.repository.filerep.KettleFileRepository;
 import org.pentaho.di.repository.filerep.KettleFileRepositoryMeta;
 import org.pentaho.di.repository.kdr.KettleDatabaseRepository;
 import org.pentaho.di.repository.kdr.KettleDatabaseRepositoryMeta;
-import org.pentaho.di.trans.TransMeta;
 import org.pentaho.di.ui.core.database.dialog.SQLEditor;
 import org.pentaho.ui.database.Messages;
 import org.springframework.util.StringUtils;
@@ -89,9 +87,9 @@ public class RepositoryUtil {
      * @return {@link AbstractRepository}
      */
     public static AbstractRepository getAbstractRepository(String repId) throws Exception {
-        ThreadLocal<com.egrand.sweetdata.core.repository.pool.RepositoryObject> objectThreadLocal = new ThreadLocal<>();
+        ThreadLocal<com.egrand.sweetdata.kettle.server.repository.pool.RepositoryObject> objectThreadLocal = new ThreadLocal<>();
         RepositoryObjectPool repositoryObjectPool = SpringContextHolder.getBean("repositoryObjectPool");
-        com.egrand.sweetdata.core.repository.pool.RepositoryObject repositoryObject = repositoryObjectPool.borrowObject(repId);
+        com.egrand.sweetdata.kettle.server.repository.pool.RepositoryObject repositoryObject = repositoryObjectPool.borrowObject(repId);
         AbstractRepository abstractRepository = repositoryObject.getRepository();
         SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
         SweetRepository sweetRepository = sweetRepositoryService.loadById(repId);

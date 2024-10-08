@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.database;
+package com.egrand.sweetdata.kettle.server.database;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;

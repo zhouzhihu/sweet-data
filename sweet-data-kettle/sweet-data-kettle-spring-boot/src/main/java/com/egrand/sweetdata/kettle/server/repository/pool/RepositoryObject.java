@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.repository.pool;
+package com.egrand.sweetdata.kettle.server.repository.pool;
 
 import org.pentaho.di.repository.AbstractRepository;
 

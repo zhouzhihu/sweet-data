@@ -47,8 +47,6 @@
         <commons-pool2.version>2.7.0</commons-pool2.version>
         <shiro.version>1.4.1</shiro.version>
         <aviator.version>4.1.2</aviator.version>
-        <springfox.version>2.9.2</springfox.version>
-        <knife4j.version>2.0.4</knife4j.version>
     </properties>
 
     <modules>
@@ -169,22 +167,6 @@
                 <groupId>com.googlecode.aviator</groupId>
                 <artifactId>aviator</artifactId>
                 <version>${aviator.version}</version>
-            </dependency>
-            <!-- swagger2 依赖 -->
-            <dependency>
-                <groupId>io.springfox</groupId>
-                <artifactId>springfox-swagger2</artifactId>
-                <version>${springfox.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.springfox</groupId>
-                <artifactId>springfox-swagger-ui</artifactId>
-                <version>${springfox.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.xiaoymin</groupId>
-                <artifactId>knife4j-spring-boot-starter</artifactId>
-                <version>${knife4j.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

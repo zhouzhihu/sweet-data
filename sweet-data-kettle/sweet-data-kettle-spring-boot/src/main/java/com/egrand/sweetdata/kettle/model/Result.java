@@ -2,8 +2,6 @@ package com.egrand.sweetdata.kettle.model;
 
 import com.egrand.sweetdata.kettle.utils.StatusCode;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.builder.ReflectionToStringBuilder;
@@ -15,24 +13,18 @@ import java.io.Serializable;
  */
 @Setter
 @Getter
-@ApiModel("接口响应对象")
 public class Result<T, A> implements Serializable {
 
-    @ApiModelProperty("返回码")
     private String code;
 
-    @ApiModelProperty("返回描述信息")
     private String msg;
 
-    @ApiModelProperty("返回内容的签名数据")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String sign;
 
-    @ApiModelProperty("返回内容")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private T content;
 
-    @ApiModelProperty("附件（满足不同场景需求返回数据）")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private A attachment;
 

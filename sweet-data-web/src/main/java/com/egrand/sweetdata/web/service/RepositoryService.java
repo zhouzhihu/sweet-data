@@ -5,7 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
-import com.egrand.sweetdata.core.repository.service.SweetRepositoryService;
+import com.egrand.sweetdata.kettle.server.repository.service.SweetRepositoryService;
 import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;

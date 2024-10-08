@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.repository;
+package com.egrand.sweetdata.kettle.server.utils;
 
 import com.alibaba.fastjson.JSONObject;
 import com.egrand.sweetdata.core.dto.*;

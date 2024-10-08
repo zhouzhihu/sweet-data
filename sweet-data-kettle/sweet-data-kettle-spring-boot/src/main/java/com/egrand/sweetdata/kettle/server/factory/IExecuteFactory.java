@@ -1,6 +1,6 @@
-package com.egrand.sweetdata.core.script;
+package com.egrand.sweetdata.kettle.server.factory;
 
-import com.egrand.sweetdata.core.script.entity.SweetScript;
+import com.egrand.sweetdata.kettle.server.factory.entity.SweetScript;
 
 import java.util.Date;
 

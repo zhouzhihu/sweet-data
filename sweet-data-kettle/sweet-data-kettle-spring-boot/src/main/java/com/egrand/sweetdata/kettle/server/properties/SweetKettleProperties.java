@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.config;
+package com.egrand.sweetdata.kettle.server.properties;
 
 import com.egrand.sweetdata.core.utils.FileUtil;
 import lombok.Data;

@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.repository.entity;
+package com.egrand.sweetdata.kettle.server.repository.entity;
 
 import lombok.Data;
 import org.pentaho.di.cluster.ClusterSchema;

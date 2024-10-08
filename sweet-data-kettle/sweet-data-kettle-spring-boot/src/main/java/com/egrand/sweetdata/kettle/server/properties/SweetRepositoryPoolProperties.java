@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.config;
+package com.egrand.sweetdata.kettle.server.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

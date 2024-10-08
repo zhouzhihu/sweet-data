@@ -1,8 +1,8 @@
-package com.egrand.sweetdata.core.repository.pool;
+package com.egrand.sweetdata.kettle.server.repository.pool;
 
-import com.egrand.sweetdata.core.repository.RepositoryUtil;
-import com.egrand.sweetdata.core.repository.entity.SweetRepository;
-import com.egrand.sweetdata.core.repository.service.SweetRepositoryService;
+import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
+import com.egrand.sweetdata.kettle.server.repository.entity.SweetRepository;
+import com.egrand.sweetdata.kettle.server.repository.service.SweetRepositoryService;
 import com.egrand.sweetdata.core.utils.SpringContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.pool2.KeyedPooledObjectFactory;

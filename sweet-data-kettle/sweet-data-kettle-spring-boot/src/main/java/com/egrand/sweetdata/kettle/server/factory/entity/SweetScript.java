@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.script.entity;
+package com.egrand.sweetdata.kettle.server.factory.entity;
 
 
 public abstract class SweetScript {

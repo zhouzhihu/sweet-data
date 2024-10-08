@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web;
 
-import com.egrand.sweetdata.core.SweetInitializerImpl;
-import com.egrand.sweetdata.core.config.SweetKettleProperties;
+import com.egrand.sweetdata.kettle.server.SweetInitializerImpl;
+import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.web.service.ScriptService;
 import com.egrand.sweetdata.web.service.schedule.IScriptSchedulerFactory;
 import lombok.extern.slf4j.Slf4j;

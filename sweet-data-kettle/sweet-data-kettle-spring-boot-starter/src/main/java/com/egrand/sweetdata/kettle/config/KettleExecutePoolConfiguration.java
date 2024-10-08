@@ -16,8 +16,6 @@ import java.util.concurrent.ThreadPoolExecutor;
  * kettle异步线程池配置
  */
 @Slf4j
-@Configuration
-@EnableConfigurationProperties({SweetKettleExecutePoolProperties.class, SystemVariableProperties.class})
 public class KettleExecutePoolConfiguration {
 
     @Autowired

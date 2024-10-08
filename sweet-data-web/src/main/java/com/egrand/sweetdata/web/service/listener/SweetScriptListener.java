@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web.service.listener;
 
 import cn.hutool.core.util.IdUtil;
-import com.egrand.sweetdata.core.config.SweetKettleProperties;
+import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.core.enums.RunResultEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.event.ScriptEvent;

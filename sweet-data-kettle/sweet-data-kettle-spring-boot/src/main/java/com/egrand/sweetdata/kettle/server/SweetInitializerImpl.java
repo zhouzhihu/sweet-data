@@ -1,11 +1,11 @@
-package com.egrand.sweetdata.core;
+package com.egrand.sweetdata.kettle.server;
 
-import com.egrand.sweetdata.core.repository.pool.RepositoryObjectPool;
-import com.egrand.sweetdata.core.repository.service.SweetRepositoryService;
+import com.egrand.sweetdata.kettle.server.repository.pool.RepositoryObjectPool;
+import com.egrand.sweetdata.kettle.server.repository.service.SweetRepositoryService;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
-import com.egrand.sweetdata.core.config.SweetKettleProperties;
-import com.egrand.sweetdata.core.config.SweetRepositoryPoolProperties;
+import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
+import com.egrand.sweetdata.kettle.server.properties.SweetRepositoryPoolProperties;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.KettleEnvironment;

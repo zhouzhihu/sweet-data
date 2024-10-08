@@ -3,7 +3,7 @@ package com.egrand.sweetdata.web.service.impl;
 import com.alibaba.fastjson.JSONObject;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
-import com.egrand.sweetdata.core.repository.RepositoryUtil;
+import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
 import com.egrand.sweetdata.core.utils.DiCanstant;
 import com.egrand.sweetdata.web.service.DiScriptService;
 import org.pentaho.di.job.JobMeta;

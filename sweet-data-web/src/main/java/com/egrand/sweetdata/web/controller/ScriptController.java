@@ -13,7 +13,7 @@ import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.page.QueryHelper;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
-import com.egrand.sweetdata.core.config.SweetKettleProperties;
+import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.web.annotation.EgdCurUser;
 import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;

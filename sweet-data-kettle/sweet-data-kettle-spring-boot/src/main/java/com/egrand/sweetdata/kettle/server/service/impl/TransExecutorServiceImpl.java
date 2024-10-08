@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.kettle.server.service.impl;
 
+import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.kettle.dto.TransExecutorDTO;
 import com.egrand.sweetdata.kettle.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.kettle.exception.ExecuteException;
@@ -7,7 +8,6 @@ import com.egrand.sweetdata.kettle.model.Result;
 import com.egrand.sweetdata.kettle.server.service.ExecuteCallback;
 import com.egrand.sweetdata.kettle.server.service.ExecutorService;
 import com.egrand.sweetdata.kettle.server.trans.*;
-import com.egrand.sweetdata.kettle.utils.FileUtil;
 import com.egrand.sweetdata.kettle.utils.StatusCode;
 import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import lombok.extern.slf4j.Slf4j;
