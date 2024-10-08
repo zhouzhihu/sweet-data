@@ -61,7 +61,7 @@ public class TransExecutor implements Executor, LogParentProvidedInterface {
     private AtomicBoolean transFinished = new AtomicBoolean(false);
 
     /**
-     * 项目启动时间
+     * 转换启动时间
      */
     private Date startDate = new Date();
 
@@ -136,7 +136,7 @@ public class TransExecutor implements Executor, LogParentProvidedInterface {
                     args = null;
                 }
 
-                trans.getLogChannel().logBasic("正在启动项目");
+                trans.getLogChannel().logBasic("正在启动转换");
 
                 trans.setSafeModeEnabled(executionConfiguration.isSafeModeEnabled());
                 trans.setGatheringMetrics(executionConfiguration.isGatheringMetrics());
@@ -162,7 +162,7 @@ public class TransExecutor implements Executor, LogParentProvidedInterface {
                 // 启动转换
                 startTrans();
 
-                trans.getLogChannel().logBasic("已开始执行项目");
+                trans.getLogChannel().logBasic("已开始执行转换");
             }
         }
     }
@@ -265,7 +265,7 @@ public class TransExecutor implements Executor, LogParentProvidedInterface {
                 @Override
                 public void transFinished(Trans trans) {
                     transFinished.set(true);
-                    trans.getLogChannel().logBasic("项目执行完成，耗时{0}秒", (System.currentTimeMillis() - startDate.getTime()) / 1000);
+                    trans.getLogChannel().logBasic("转换执行完成，耗时{0}秒", (System.currentTimeMillis() - startDate.getTime()) / 1000);
                 }
             });
 
