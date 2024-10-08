@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.kettle.server.trans;
+package com.egrand.sweetdata.kettle.server.service.executor;
 
 import com.egrand.sweetdata.kettle.bean.SystemVariablesBean;
 import com.egrand.sweetdata.kettle.server.properties.SystemVariableProperties;
@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * 转换执行器
  */
-public class JobExecutor implements Executor, LogParentProvidedInterface {
+public class JobExecutor implements Executor {
     private static Class<?> PKG = JobExecutor.class;
 
     private final JobMeta jobMeta;
@@ -109,9 +109,8 @@ public class JobExecutor implements Executor, LogParentProvidedInterface {
             }
 
             //  创建Job
-            job = new Job(null, jobMeta);
+            job = new Job(executorParam.getRep(), jobMeta);
             job.setLogLevel(executionConfiguration.getLogLevel());
-            job.setRepository(executionConfiguration.getRepository());
             if (job != null) {
                 job.getLogChannel().logBasic("正在启动工作");
                 job.setGatheringMetrics(executionConfiguration.isGatheringMetrics());
@@ -221,6 +220,7 @@ public class JobExecutor implements Executor, LogParentProvidedInterface {
         return pausing;
     }
 
+    @Override
     public boolean isFinishedOrStopped() {
         // 先判断转换是否完成
         if (jobFinished.get()) {
@@ -229,6 +229,11 @@ public class JobExecutor implements Executor, LogParentProvidedInterface {
             // 如果工作已经停止，则返回
             return job.isStopped();
         }
+    }
+
+    @Override
+    public int getErrors() {
+        return this.getJob().getErrors();
     }
 
     @Override

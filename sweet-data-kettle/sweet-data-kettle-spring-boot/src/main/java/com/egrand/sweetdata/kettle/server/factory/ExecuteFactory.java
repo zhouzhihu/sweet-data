@@ -1,8 +1,8 @@
 package com.egrand.sweetdata.kettle.server.factory;
 
 import com.alibaba.fastjson.JSON;
-import com.egrand.sweetdata.core.enums.RunTypeEnum;
-import com.egrand.sweetdata.core.enums.ScriptTypeEnum;
+import com.egrand.sweetdata.kettle.enums.RunTypeEnum;
+import com.egrand.sweetdata.kettle.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.event.EventAction;
 import com.egrand.sweetdata.core.event.ScriptEvent;
 import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
@@ -12,7 +12,6 @@ import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.pentaho.di.core.exception.KettleException;
-import org.pentaho.di.core.logging.LogLevel;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -45,47 +44,30 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
         String logText = "";
         String scriptId = script.getId();
         try {
+            // 创建执行参数对象
+            ExecutorParam executorParam = new ExecutorParam();
+            executorParam.setExecutorId(scriptId);
+            executorParam.setRunType(RunTypeEnum.getEnum(script.getExecuteType()));
+            executorParam.setScriptType(ScriptTypeEnum.getEnum(script.getScriptType()));
+            executorParam.setLogLevel(script.getScriptLogLevel());
+            executorParam.setSafeModeEnabled(false);
+            executorParam.setPreview(true);
+            executorParam.setPreviewSize(100);
+            executorParam.setVariables(params);
             // 判断是执行资源库还是执行文件脚本
             switch (RunTypeEnum.getEnum(script.getExecuteType())) {
                 case REP:
-                    if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
-                        logText = JobExecute.run(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId())
-                                , script.getScriptPath(), script.getScriptName()
-                                , null, params
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
-                    } else {
-                        // 创建执行参数对象
-                        ExecutorParam executorParam = new ExecutorParam();
-                        executorParam.setExecutorId(scriptId);
-                        executorParam.setLogLevel(script.getScriptLogLevel());
-                        executorParam.setSafeModeEnabled(false);
-                        executorParam.setPreview(true);
-                        executorParam.setPreviewSize(100);
-                        executorParam.setVariables(params);
-                        StringBuffer tmp = new StringBuffer();
-                        executorService.asyncExecuteByRepository(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId()),
-                                script.getScriptPath(), script.getScriptName(), executorParam, result -> tmp.append(result.getContent())
-                        );
-                        logText = tmp.toString();
-                    }
+                    StringBuffer strRepTmp = new StringBuffer();
+                    executorParam.setRep(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId()));
+                    executorService.asyncExecuteByRepository(script.getScriptPath(), script.getScriptName(),
+                            executorParam, result -> strRepTmp.append(result.getContent())
+                    );
+                    logText = strRepTmp.toString();
                     break;
                 case FILE:
-                    if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
-                        logText = JobExecute.run(script.getScriptPath(), params
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
-                    } else {
-                        // 创建执行参数对象
-                        ExecutorParam executorParam = new ExecutorParam();
-                        executorParam.setExecutorId(scriptId);
-                        executorParam.setLogLevel(script.getScriptLogLevel());
-                        executorParam.setSafeModeEnabled(false);
-                        executorParam.setPreview(true);
-                        executorParam.setPreviewSize(100);
-                        executorParam.setVariables(params);
-                        StringBuffer tmp = new StringBuffer();
-                        executorService.asyncExecuteByFile(script.getScriptPath(), executorParam, result -> tmp.append(result.getContent()));
-                        logText = tmp.toString();
-                    }
+                    StringBuffer strFileTmp = new StringBuffer();
+                    executorService.asyncExecuteByFile(script.getScriptPath(), executorParam, result -> strFileTmp.append(result.getContent()));
+                    logText = strFileTmp.toString();
                     break;
                 default:
                     throw new IllegalStateException("Unexpected value: " + RunTypeEnum.getEnum(script.getExecuteType()));

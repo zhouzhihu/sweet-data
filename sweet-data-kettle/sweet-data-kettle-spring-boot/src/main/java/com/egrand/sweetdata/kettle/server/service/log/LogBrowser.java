@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.kettle.server.trans;
+package com.egrand.sweetdata.kettle.server.service.log;
 
 import org.pentaho.di.core.Const;
 import org.pentaho.di.core.logging.*;

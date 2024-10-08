@@ -1,7 +1,11 @@
 package com.egrand.sweetdata.kettle.vo;
 
+import com.egrand.sweetdata.kettle.enums.RunTypeEnum;
+import com.egrand.sweetdata.kettle.enums.ScriptTypeEnum;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.pentaho.di.repository.AbstractRepository;
+
 import java.util.Date;
 import java.util.Map;
 
@@ -21,6 +25,21 @@ public class ExecutorParam {
      * 执行器id
      */
     private String executorId;
+
+    /**
+     * 运行类型
+     */
+    private RunTypeEnum runType;
+
+    /**
+     * 脚本类型
+     */
+    private ScriptTypeEnum scriptType;
+
+    /**
+     * 运行仓库
+     */
+    private AbstractRepository rep;
 
     /**
      * 日志级别，Nothing,Error,Minimal,Basic,Detailed,Debug,Rowlevel

@@ -1,10 +1,11 @@
-package com.egrand.sweetdata.kettle.server.trans;
+package com.egrand.sweetdata.kettle.server.service.executor;
 
 import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import org.pentaho.di.ExecutionConfiguration;
 import org.pentaho.di.core.exception.KettleException;
+import org.pentaho.di.core.logging.LogParentProvidedInterface;
 
-public interface Executor {
+public interface Executor extends LogParentProvidedInterface {
 
     /**
      * 启动脚本
@@ -18,6 +19,18 @@ public interface Executor {
      * 停止运行脚本
      */
     void stop();
+
+    /**
+     * 判断是否完成或停止
+     * @return
+     */
+    boolean isFinishedOrStopped();
+
+    /**
+     * 获取错误个数
+     * @return
+     */
+    int getErrors();
 
     /**
      * 暂停或者恢复脚本

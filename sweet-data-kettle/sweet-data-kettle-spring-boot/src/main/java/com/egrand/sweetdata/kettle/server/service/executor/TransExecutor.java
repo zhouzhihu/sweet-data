@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.kettle.server.trans;
+package com.egrand.sweetdata.kettle.server.service.executor;
 
 import com.egrand.sweetdata.kettle.bean.SystemVariablesBean;
 import com.egrand.sweetdata.kettle.server.properties.SystemVariableProperties;
@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * 转换执行器
  */
-public class TransExecutor implements Executor, LogParentProvidedInterface {
+public class TransExecutor implements Executor {
     // for i18n purposes, needed by Translator2!!
     private static Class<?> PKG = TransExecutor.class;
 
@@ -305,6 +305,7 @@ public class TransExecutor implements Executor, LogParentProvidedInterface {
         return pausing;
     }
 
+    @Override
     public boolean isFinishedOrStopped() {
         //为什么不用trans.isFinishedOrStopped()？因为改方法返回true时
         // ，步骤状态在finally里面的代码不一定执行完成了，所以会导致转换运行完成，步骤状态还是运行中的问题
@@ -316,6 +317,11 @@ public class TransExecutor implements Executor, LogParentProvidedInterface {
             // 如果转换已经停止，则返回
             return trans.isStopped();
         }
+    }
+
+    @Override
+    public int getErrors() {
+        return this.getTrans().getErrors();
     }
 
     @Override

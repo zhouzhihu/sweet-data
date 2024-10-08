@@ -11,13 +11,13 @@ import java.util.List;
  */
 @Builder
 @Data
-public class TransExecutorDTO {
+public class ExecutorDTO {
 
     private String requestId;
 
     private String executorId;
 
-    private boolean transFinished;
+    private boolean finished;
 
     private String log;
 

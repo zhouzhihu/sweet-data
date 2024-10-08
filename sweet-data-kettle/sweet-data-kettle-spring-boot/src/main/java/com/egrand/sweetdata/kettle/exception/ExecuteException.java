@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.kettle.exception;
 
 
-import com.egrand.sweetdata.kettle.server.trans.Executor;
+import com.egrand.sweetdata.kettle.server.service.executor.Executor;
 
 /**
  * 执行异常.

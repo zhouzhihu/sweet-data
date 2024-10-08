@@ -31,24 +31,22 @@ public interface ExecutorService {
 
     /**
      * 异步执行运行资源库中资源
-     * @param rep          资源库对象
      * @param repPath      文件在资源库中路径（Job/Trans）
      * @param fileName     文件名称
      * @param executorParam 执行参数
      * @param executeCallback 项目执行回调
      */
-    void asyncExecuteByRepository(AbstractRepository rep, String repPath, String fileName,
+    void asyncExecuteByRepository(String repPath, String fileName,
                                   ExecutorParam executorParam, ExecuteCallback executeCallback) throws KettleException;
 
     /**
      * 运行资源库中资源
-     * @param rep          资源库对象
      * @param repPath      文件在资源库中路径（Job/Trans）
      * @param fileName     文件名称
      * @param executorParam 执行参数
      * @param executeCallback 项目执行回调
      */
-    void executeByRepository(AbstractRepository rep, String repPath, String fileName,
+    void executeByRepository(String repPath, String fileName,
                              ExecutorParam executorParam, ExecuteCallback executeCallback) throws KettleException;
 
     /**
