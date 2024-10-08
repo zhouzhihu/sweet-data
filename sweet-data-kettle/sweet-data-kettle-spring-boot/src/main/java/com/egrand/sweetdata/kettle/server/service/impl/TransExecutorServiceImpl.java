@@ -11,7 +11,6 @@ import com.egrand.sweetdata.kettle.server.trans.*;
 import com.egrand.sweetdata.kettle.utils.StatusCode;
 import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.RandomStringUtils;
 import org.pentaho.di.core.ProgressNullMonitorListener;
 import org.pentaho.di.core.exception.KettleException;
 import org.pentaho.di.core.exception.KettleMissingPluginsException;
@@ -33,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 转换异步执行实现
+ * 转换执行实现
  */
 @Slf4j
 @Service
@@ -298,16 +297,6 @@ public class TransExecutorServiceImpl implements ExecutorService {
         }
 
         return executorSteps;
-    }
-
-    /**
-     * 生成唯一的执行id
-     *
-     * @return 唯一的执行id
-     */
-    public String generateExecutorId(String projectId) {
-        // projectId + 12位随机字母
-        return projectId + "_" + RandomStringUtils.randomAlphabetic(12);
     }
 
     private void responseError(ExecutorParam executorParam, ExecuteCallback executeCallback, String executorId
