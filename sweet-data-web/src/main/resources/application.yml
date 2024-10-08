@@ -64,5 +64,11 @@ sweet:
     kettle-home: /apps/var/file-rep
     #kettle插件包所在路径
     kettlePluginPackages: /apps/var/file-rep/plugin
+    async:
+      executor:
+        corePoolSize: 100
+        maxPoolSize: 200
+        queueCapacity: 200
+        keepAliveSeconds: 60
 
 

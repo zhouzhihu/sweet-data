@@ -7,11 +7,14 @@ import com.egrand.sweetdata.core.event.EventAction;
 import com.egrand.sweetdata.core.event.ScriptEvent;
 import com.egrand.sweetdata.core.repository.RepositoryUtil;
 import com.egrand.sweetdata.core.script.entity.SweetScript;
+import com.egrand.sweetdata.kettle.server.service.ExecutorService;
+import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.pentaho.di.core.exception.KettleException;
 import org.pentaho.di.core.logging.LogLevel;
 import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import java.util.Date;
@@ -22,6 +25,9 @@ import java.util.Map;
 public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware {
 
     private ApplicationContext applicationContext;
+
+    @Autowired
+    private ExecutorService executorService;
 
     @Override
     public void execute(SweetScript script, Date executeTime, Date nextExecuteTime) {
@@ -48,10 +54,19 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
                                 , null, params
                                 , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
                     } else {
-                        logText = TransExecute.run(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId())
-                                , script.getScriptPath(), script.getScriptName()
-                                , null, params
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
+                        // 创建执行参数对象
+                        ExecutorParam executorParam = new ExecutorParam();
+                        executorParam.setExecutorId(scriptId);
+                        executorParam.setLogLevel(script.getScriptLogLevel());
+                        executorParam.setSafeModeEnabled(false);
+                        executorParam.setPreview(true);
+                        executorParam.setPreviewSize(100);
+                        executorParam.setVariables(params);
+                        StringBuffer tmp = new StringBuffer();
+                        executorService.asyncExecuteByRepository(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId()),
+                                script.getScriptPath(), script.getScriptName(), executorParam, result -> tmp.append(result.getContent())
+                        );
+                        logText = tmp.toString();
                     }
                     break;
                 case FILE:
@@ -59,8 +74,17 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
                         logText = JobExecute.run(script.getScriptPath(), params
                                 , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
                     } else {
-                        logText = TransExecute.run(script.getScriptPath(), params
-                                , LogLevel.getLogLevelForCode(script.getScriptLogLevel()), scriptId);
+                        // 创建执行参数对象
+                        ExecutorParam executorParam = new ExecutorParam();
+                        executorParam.setExecutorId(scriptId);
+                        executorParam.setLogLevel(script.getScriptLogLevel());
+                        executorParam.setSafeModeEnabled(false);
+                        executorParam.setPreview(true);
+                        executorParam.setPreviewSize(100);
+                        executorParam.setVariables(params);
+                        StringBuffer tmp = new StringBuffer();
+                        executorService.asyncExecuteByFile(script.getScriptPath(), executorParam, result -> tmp.append(result.getContent()));
+                        logText = tmp.toString();
                     }
                     break;
                 default:
