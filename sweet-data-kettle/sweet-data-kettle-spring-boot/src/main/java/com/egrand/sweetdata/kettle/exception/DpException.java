@@ -1,6 +1,6 @@
 package com.egrand.sweetdata.kettle.exception;
 
-import com.egrand.sweetdata.kettle.utils.StatusCode;
+import com.egrand.sweetdata.core.interceptor.ErrorCode;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -13,7 +13,7 @@ public class DpException extends RuntimeException {
     /**
      * 状态代码.
      */
-    private String statusCode;
+    private int statusCode;
 
     /**
      * 提示信息.
@@ -25,31 +25,31 @@ public class DpException extends RuntimeException {
      */
     private HttpStatus httpStatus = HttpStatus.OK;
 
-    public DpException(final StatusCode statusCode, final String message) {
-        this.statusCode = statusCode.getCode();
+    public DpException(final ErrorCode errorCode, final String message) {
+        this.statusCode = errorCode.getCode();
         this.message = message;
     }
 
-    public DpException(final String statusCode, final String message) {
+    public DpException(final int statusCode, final String message) {
         this.statusCode = statusCode;
         this.message = message;
     }
 
-    public DpException(final String statusCode, final String message, final HttpStatus httpStatus) {
+    public DpException(final int statusCode, final String message, final HttpStatus httpStatus) {
         this.statusCode = statusCode;
         this.message = message;
         this.httpStatus = httpStatus;
     }
 
-    public DpException(final String statusCode, final String message, final Throwable cause) {
+    public DpException(final int statusCode, final String message, final Throwable cause) {
         super(message, cause);
         this.statusCode = statusCode;
         this.message = message;
     }
 
-    public DpException(final StatusCode statusCode, final String message, final Throwable cause) {
+    public DpException(final ErrorCode errorCode, final String message, final Throwable cause) {
         super(message, cause);
-        this.statusCode = statusCode.getCode();
+        this.statusCode = errorCode.getCode();
         this.message = message;
     }
 
@@ -58,7 +58,7 @@ public class DpException extends RuntimeException {
      *
      * @return statusCode
      */
-    public String getStatusCode() {
+    public int getStatusCode() {
         return statusCode;
     }
 
@@ -67,7 +67,7 @@ public class DpException extends RuntimeException {
      *
      * @param statusCode statusCode
      */
-    public void setStatusCode(final String statusCode) {
+    public void setStatusCode(final int statusCode) {
         this.statusCode = statusCode;
     }
 

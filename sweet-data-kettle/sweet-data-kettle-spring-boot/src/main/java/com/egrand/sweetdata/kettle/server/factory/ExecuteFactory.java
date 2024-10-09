@@ -59,12 +59,12 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
                 case REP:
                     executorParam.setRep(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId()));
                     executorService.asyncExecuteByRepository(script.getScriptPath(), script.getScriptName(),
-                            executorParam, result -> executorDTOList.add((ExecutorDTO) result.getContent())
+                            executorParam, result -> executorDTOList.add((ExecutorDTO) result.getData())
                     );
                     break;
                 case FILE:
                     executorService.asyncExecuteByFile(script.getScriptPath(), executorParam,
-                            result -> executorDTOList.add((ExecutorDTO) result.getContent())
+                            result -> executorDTOList.add((ExecutorDTO) result.getData())
                     );
                     break;
                 default:

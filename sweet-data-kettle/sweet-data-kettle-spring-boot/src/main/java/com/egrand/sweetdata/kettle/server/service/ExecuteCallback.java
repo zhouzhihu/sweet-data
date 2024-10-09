@@ -1,6 +1,6 @@
 package com.egrand.sweetdata.kettle.server.service;
 
-import com.egrand.sweetdata.kettle.model.Result;
+import com.egrand.sweetdata.core.interceptor.ResultBody;
 
 /**
  * 项目执行回调
@@ -12,6 +12,6 @@ public interface ExecuteCallback {
      *
      * @param result 返回结果
      */
-    void onMessage(Result result);
+    void onMessage(ResultBody result);
 
 }

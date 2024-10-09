@@ -1,10 +1,10 @@
 package com.egrand.sweetdata.kettle.server.service.impl;
 
+import com.egrand.sweetdata.core.interceptor.ResultBody;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.kettle.dto.ExecutorDTO;
 import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.kettle.exception.ExecuteException;
-import com.egrand.sweetdata.kettle.model.Result;
 import com.egrand.sweetdata.kettle.server.service.ExecuteCallback;
 import com.egrand.sweetdata.kettle.server.service.ExecutorService;
 import com.egrand.sweetdata.kettle.server.service.executor.Executor;
@@ -12,7 +12,6 @@ import com.egrand.sweetdata.kettle.server.service.executor.JobExecutor;
 import com.egrand.sweetdata.kettle.server.service.executor.TransExecutor;
 import com.egrand.sweetdata.kettle.server.service.executor.TransPreview;
 import com.egrand.sweetdata.kettle.server.service.log.LogBrowser;
-import com.egrand.sweetdata.kettle.utils.StatusCode;
 import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.base.AbstractMeta;
@@ -193,13 +192,13 @@ public class ExecutorServiceImpl implements ExecutorService {
         LogBrowser logBrowser = new LogBrowser(executor);
         // 循环发送运行状态
         while (!executor.isFinishedOrStopped()) {
-            Result<ExecutorDTO, Object> result;
+            ResultBody<ExecutorDTO> resultBody;
             switch (executorParam.getScriptType()) {
                 case TRANS:
                     // 根据步骤名称，构建步骤状态
                     List<TransExecutorStepDTO> executorSteps = buildStepStatus((TransExecutor) executor);
                     // 构建消息对象
-                    result = Result.success(ExecutorDTO.builder()
+                    resultBody = ResultBody.successDef(ExecutorDTO.builder()
                             .executorId(executorId)
                             .requestId(executorParam.getRequestId())
                             .executorSteps(executorSteps)
@@ -209,7 +208,7 @@ public class ExecutorServiceImpl implements ExecutorService {
                     break;
                 case JOB:
                     // 构建消息对象
-                    result = Result.success(ExecutorDTO.builder()
+                    resultBody = ResultBody.successDef(ExecutorDTO.builder()
                             .executorId(executorId)
                             .requestId(executorParam.getRequestId())
                             .errors(executor.getErrors())
@@ -220,7 +219,7 @@ public class ExecutorServiceImpl implements ExecutorService {
                     throw new IllegalStateException("Unexpected value: " + executorParam.getScriptType().getCode());
             }
             // 回调消息
-            executeCallback.onMessage(result);
+            executeCallback.onMessage(resultBody);
             try {
                 TimeUnit.MILLISECONDS.sleep(refreshRateMs);
             } catch (InterruptedException e) {
@@ -228,37 +227,35 @@ public class ExecutorServiceImpl implements ExecutorService {
                 break;
             }
         }
-        Result<ExecutorDTO, Object> result;
+        ResultBody<ExecutorDTO> resultBody;
         switch (executorParam.getScriptType()) {
             case TRANS:
                 //构建所有步骤状态
                 final List<TransExecutorStepDTO> executorSteps = buildStepStatus((TransExecutor) executor);
                 // 构建消息对象
-                result = Result.success(
-                        ExecutorDTO.builder()
-                                .executorId(executorId)
-                                .requestId(executorParam.getRequestId())
-                                .executorSteps(executorSteps)
-                                .errors(executor.getErrors())
-                                .finished(true)
-                                // 获取实时日志
-                                .log(logBrowser.getRealTimeLog()).build());
+                resultBody = ResultBody.successDef(ExecutorDTO.builder()
+                        .executorId(executorId)
+                        .requestId(executorParam.getRequestId())
+                        .executorSteps(executorSteps)
+                        .errors(executor.getErrors())
+                        .finished(true)
+                        // 获取实时日志
+                        .log(logBrowser.getRealTimeLog()).build());
                 break;
             case JOB:
-                result = Result.success(
-                        ExecutorDTO.builder()
-                                .executorId(executorId)
-                                .requestId(executorParam.getRequestId())
-                                .errors(executor.getErrors())
-                                .finished(true)
-                                // 获取实时日志
-                                .log(logBrowser.getRealTimeLog()).build());
+                resultBody = ResultBody.successDef(ExecutorDTO.builder()
+                        .executorId(executorId)
+                        .requestId(executorParam.getRequestId())
+                        .errors(executor.getErrors())
+                        .finished(true)
+                        // 获取实时日志
+                        .log(logBrowser.getRealTimeLog()).build());
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + executorParam.getScriptType());
         }
         // 回调消息
-        executeCallback.onMessage(result);
+        executeCallback.onMessage(resultBody);
         log.info("项目执行完成，执行器id:{}", executorId);
         return executor;
     }
@@ -417,16 +414,15 @@ public class ExecutorServiceImpl implements ExecutorService {
     private void responseError(ExecutorParam executorParam, ExecuteCallback executeCallback, String executorId
             , String log, List<TransExecutorStepDTO> stepDTOS) {
         // 构建消息对象
-        Result result = Result.fail(StatusCode.CODE_10010.getCode()
-                , ExecutorDTO.builder()
-                        .requestId(executorParam.getRequestId())
-                        .executorId(executorId)
-                        .finished(true)
-                        .executorSteps(stepDTOS)
-                        // 获取实时日志
-                        .log(log).build(), "");
+        ResultBody<ExecutorDTO> resultBody = ResultBody.<ExecutorDTO>failed().data(ExecutorDTO.builder()
+                .requestId(executorParam.getRequestId())
+                .executorId(executorId)
+                .finished(true)
+                .executorSteps(stepDTOS)
+                // 获取实时日志
+                .log(log).build());
         // 回调消息
-        executeCallback.onMessage(result);
+        executeCallback.onMessage(resultBody);
         // 删除map缓存，并停止执行器
         Executor executor = executorMap.remove(executorId);
         if (executor != null) {
