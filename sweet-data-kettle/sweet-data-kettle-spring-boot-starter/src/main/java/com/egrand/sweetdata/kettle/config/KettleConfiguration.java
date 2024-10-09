@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
 /**
- * kettle异步线程池配置
+ * kettle配置
  */
 @Slf4j
 @Configuration
@@ -24,11 +24,19 @@ import org.springframework.context.annotation.Import;
 @Import({KettleExecutePoolConfiguration.class, SweetRepositoryPoolAutoConfiguration.class})
 public class KettleConfiguration {
 
+    /**
+     * 执行工厂，kettle执行入口
+     * @return
+     */
     @Bean
     public IExecuteFactory executeFactory() {
         return new ExecuteFactory();
     }
 
+    /**
+     * 系统启动完成后初始化
+     * @return
+     */
     @Bean
     public Initializer initializer() {
         return new KettleInitializerImpl();
