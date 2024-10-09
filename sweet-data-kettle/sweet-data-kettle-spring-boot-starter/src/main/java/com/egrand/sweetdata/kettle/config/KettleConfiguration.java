@@ -3,7 +3,7 @@ package com.egrand.sweetdata.kettle.config;
 import com.egrand.sweetdata.core.provider.Initializer;
 import com.egrand.sweetdata.kettle.server.KettleInitializerImpl;
 import com.egrand.sweetdata.kettle.server.factory.ExecuteFactory;
-import com.egrand.sweetdata.kettle.server.factory.IExecuteFactory;
+import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleExecutePoolProperties;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.kettle.server.properties.SweetRepositoryPoolProperties;

@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web.service.quartz;
 
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
-import com.egrand.sweetdata.core.provider.enums.ScriptTypeEnum;
+import com.egrand.sweetdata.core.provider.execute.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.model.entity.Script;

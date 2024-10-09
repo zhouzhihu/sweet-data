@@ -1,6 +1,6 @@
 package com.egrand.sweetdata.web.service.quartz;
 
-import com.egrand.sweetdata.kettle.server.factory.IExecuteFactory;
+import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.core.utils.SpringContextHolder;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.service.ScriptService;

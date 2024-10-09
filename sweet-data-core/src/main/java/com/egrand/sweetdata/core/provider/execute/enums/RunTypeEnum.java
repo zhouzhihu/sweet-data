@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.core.provider.enums;
+package com.egrand.sweetdata.core.provider.execute.enums;
 
 import com.egrand.sweetdata.core.enums.base.BaseEnum;
 import lombok.AllArgsConstructor;
@@ -8,30 +8,35 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * 脚本类型枚举类
+ * 脚本运行类型枚举类
  *
  */
 @Getter
 @AllArgsConstructor
-public enum ScriptTypeEnum implements BaseEnum<String> {
+public enum RunTypeEnum implements BaseEnum<String> {
     /**
-     * 运行
+     * 资源库方式运行
      */
-    JOB("0", "作业"),
+    REP("rep", "资源库方式运行"),
     /**
-     * 停止
+     * 文件方式运行
      */
-    TRANS("1", "转换");
+    FILE("file", "文件方式运行"),
+
+    /**
+     * FTP方式运行
+     */
+    FTP("ftp", "FTP方式运行");
 
     private String code;
     private String desc;
 
-    public static ScriptTypeEnum getEnum(String code) {
+    public static RunTypeEnum getEnum(String code) {
         return Arrays.stream(values()).filter(b -> Objects.equals(b.code, code)).findFirst().orElse(null);
     }
 
     public static String getEnumDesc(String code) {
-        ScriptTypeEnum e = getEnum(code);
+        RunTypeEnum e = getEnum(code);
         return e != null ? e.desc : null;
     }
 }

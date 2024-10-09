@@ -3,7 +3,7 @@ package com.egrand.sweetdata.web.controller;
 import com.egrand.sweetdata.core.enums.*;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.utils.EnumUtil;
-import com.egrand.sweetdata.core.provider.enums.RunTypeEnum;
+import com.egrand.sweetdata.core.provider.execute.enums.RunTypeEnum;
 import com.egrand.sweetdata.web.model.entity.DatabaseType;
 import com.egrand.sweetdata.web.service.DatabaseTypeService;
 import io.swagger.annotations.Api;

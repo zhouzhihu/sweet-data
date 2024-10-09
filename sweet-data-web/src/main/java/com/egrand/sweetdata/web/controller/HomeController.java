@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.egrand.sweetdata.core.provider.enums.ScriptTypeEnum;
+import com.egrand.sweetdata.core.provider.execute.enums.ScriptTypeEnum;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.service.ScriptRecordService;
