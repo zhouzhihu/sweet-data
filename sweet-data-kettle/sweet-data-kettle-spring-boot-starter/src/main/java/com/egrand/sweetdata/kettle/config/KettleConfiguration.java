@@ -1,5 +1,7 @@
 package com.egrand.sweetdata.kettle.config;
 
+import com.egrand.sweetdata.core.provider.Initializer;
+import com.egrand.sweetdata.kettle.server.KettleInitializerImpl;
 import com.egrand.sweetdata.kettle.server.factory.ExecuteFactory;
 import com.egrand.sweetdata.kettle.server.factory.IExecuteFactory;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleExecutePoolProperties;
@@ -25,5 +27,10 @@ public class KettleConfiguration {
     @Bean
     public IExecuteFactory executeFactory() {
         return new ExecuteFactory();
+    }
+
+    @Bean
+    public Initializer initializer() {
+        return new KettleInitializerImpl();
     }
 }
