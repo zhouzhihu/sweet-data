@@ -12,16 +12,6 @@ import java.nio.charset.Charset;
 @Data
 public class SweetKettleProperties {
 
-    /**
-     * 日志文件输出路径
-     */
-    public static String logFilePath;
-
-    /**
-     * kettle编码设置
-     */
-    public static Charset encoding;
-
 	/**
 	 * ktr或kjb文件保存路径，单个文件执行的时候需要保存ktr、kjb文件
 	 */
@@ -56,14 +46,6 @@ public class SweetKettleProperties {
 	 * 驱动路径
 	 */
 	private String drivesDir;
-
-	public void setLogFilePath(String logFilePath) {
-        SweetKettleProperties.logFilePath = FileUtil.replaceSeparator(logFilePath);
-    }
-
-    public void setEncoding(Charset encoding) {
-        SweetKettleProperties.encoding = encoding;
-    }
 
 	public void setUploadPath(String uploadPath) {
 		SweetKettleProperties.uploadPath = uploadPath;

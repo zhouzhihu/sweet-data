@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web.service.listener;
 
 import cn.hutool.core.util.IdUtil;
-import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
+import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.core.enums.RunResultEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.event.ScriptEvent;
@@ -42,7 +42,7 @@ public class SweetScriptListener {
     private QuartzService quartzService;
 
     @Autowired
-    private SweetKettleProperties sweetKettleProperties;
+    private SweetDataProperties sweetDataProperties;
 
     /**
      * 脚本开始事件
@@ -147,9 +147,9 @@ public class SweetScriptListener {
      * @return 日志输出路径
      */
     private String writeStringToFile(String jobId, String logText) {
-        String logPath = sweetKettleProperties.logFilePath.concat("/").concat("job/").concat(jobId).concat("/").concat(String.valueOf(System.currentTimeMillis())).concat(".txt");
+        String logPath = sweetDataProperties.logFilePath.concat("/").concat("job/").concat(jobId).concat("/").concat(String.valueOf(System.currentTimeMillis())).concat(".txt");
         try {
-            FileUtil.writeStringToFile(new File(logPath), logText, sweetKettleProperties.encoding.name(), false);
+            FileUtil.writeStringToFile(new File(logPath), logText, sweetDataProperties.encoding.name(), false);
         } catch (IOException e) {
             String msg = "输出日志到文件失败";
             log.error(msg, e);
