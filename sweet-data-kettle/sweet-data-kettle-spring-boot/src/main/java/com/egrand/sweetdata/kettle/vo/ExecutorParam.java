@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.kettle.vo;
 
-import com.egrand.sweetdata.kettle.enums.RunTypeEnum;
-import com.egrand.sweetdata.kettle.enums.ScriptTypeEnum;
+import com.egrand.sweetdata.core.provider.enums.RunTypeEnum;
+import com.egrand.sweetdata.core.provider.enums.ScriptTypeEnum;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.pentaho.di.repository.AbstractRepository;

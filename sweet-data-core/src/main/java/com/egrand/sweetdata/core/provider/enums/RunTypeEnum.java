@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.kettle.enums;
+package com.egrand.sweetdata.core.provider.enums;
 
 import com.egrand.sweetdata.core.enums.base.BaseEnum;
 import lombok.AllArgsConstructor;
