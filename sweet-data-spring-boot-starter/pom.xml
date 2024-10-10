@@ -17,12 +17,19 @@
     <dependencies>
         <dependency>
             <groupId>com.egrand.sweetdata</groupId>
-            <artifactId>sweet-data-kettle-spring-boot-starter</artifactId>
+            <artifactId>sweet-data-core</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- 数据库启动器 -->
         <dependency>
             <groupId>com.egrand.sweetdata</groupId>
-            <artifactId>sweet-data-core</artifactId>
+            <artifactId>sweet-data-database-spring-boot-starter</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- Kettle启动器 -->
+        <dependency>
+            <groupId>com.egrand.sweetdata</groupId>
+            <artifactId>sweet-data-kettle-spring-boot-starter</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

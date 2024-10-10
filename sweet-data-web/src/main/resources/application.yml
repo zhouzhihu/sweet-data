@@ -25,10 +25,59 @@ spring:
   application:
     name: sweet-data-web
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/egd-sweet-data?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8
-    username: root
-    password: 123456
-    driver-class-name: org.gjt.mm.mysql.Driver
+    repository:
+      url: jdbc:mysql://127.0.0.1:3306/egd-sweet-data?useUnicode=true&characterEncoding=utf8&characterSetResults=utf8&serverTimezone=GMT%2B8&connectTimeout=60000&socketTimeout=30000
+      username: root
+      password: 123456
+    dynamic:
+      primary: master
+      datasource:
+        master:
+          url: jdbc:mysql://127.0.0.1:3306/egd-sweet-data?useUnicode=true&characterEncoding=utf8&characterSetResults=utf8&serverTimezone=GMT%2B8&connectTimeout=60000&socketTimeout=30000
+          username: root
+          password: 123456
+          driverClassName: com.mysql.jdbc.Driver
+          type: com.alibaba.druid.pool.DruidDataSource
+      druid: #以下是全局默认值，可以全局更改
+        # 初始化时建立物理连接的个数
+        initial-size: 3
+        # 连接池最小连接数
+        min-idle: 3
+        # 连接池最大连接数
+        max-active: 20
+        # 获取连接时最大等待时间，单位毫秒
+        max-wait: 60000
+        # 申请连接的时候检测，如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery检测连接是否有效。
+        test-while-idle: true
+        # 既作为检测的间隔时间又作为testWhileIdel执行的依据
+        time-between-connect-error-millis: 60000
+        # 销毁线程时检测当前连接的最后活动时间和当前时间差大于该值时，关闭当前连接
+        min-evictable-idle-time-millis: 30000
+        # 用来检测连接是否有效的sql 必须是一个查询语句
+        # mysql中为 select 'x'
+        # oracle中为 select 1 from dual
+        validation-query: select 'x'
+        # 申请连接时会执行validationQuery检测连接是否有效,开启会降低性能,默认为true
+        test-on-borrow: false
+        # 归还连接时会执行validationQuery检测连接是否有效,开启会降低性能,默认为true
+        test-on-return: false
+        # 是否缓存preparedStatement,mysql5.5+建议开启
+        pool-prepared-statements: true
+        # 当值大于0时poolPreparedStatements会自动修改为true
+        max-pool-prepared-statement-per-connection-size: 20
+        # 合并多个DruidDataSource的监控数据
+        use-global-data-source-stat: false
+        # 配置扩展插件
+        filters: stat,slf4j
+        # 定时输出统计信息到日志中，并每次输出日志会导致清零（reset）连接池相关的计数器。
+        time-between-log-stats-millis: 300000
+        #间隔多久进行一次检测，检测需要关闭的空闲连接
+        time-between-eviction-runs-millis: 60000
+        # 通过connectProperties属性来打开mergeSql功能；慢SQL记录
+        stat:
+          merge-sql: true
+          log-slow-sql: true
+          slow-sql-millis: 5000
 mybatis-plus:
   global-config:
     db-config:
