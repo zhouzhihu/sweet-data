@@ -1,7 +1,11 @@
 package com.egrand.sweetdata.kettle.config;
 
 import com.egrand.sweetdata.core.provider.Initializer;
+import com.egrand.sweetdata.core.provider.database.service.DataBaseService;
+import com.egrand.sweetdata.core.provider.database.service.DataPreviewService;
 import com.egrand.sweetdata.kettle.server.KettleInitializerImpl;
+import com.egrand.sweetdata.kettle.server.database.DataBaseServiceImpl;
+import com.egrand.sweetdata.kettle.server.database.DataPreviewServiceImpl;
 import com.egrand.sweetdata.kettle.server.factory.ExecuteFactory;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleExecutePoolProperties;
@@ -38,7 +42,25 @@ public class KettleConfiguration {
      * @return
      */
     @Bean
-    public Initializer initializer() {
+    public Initializer kettleInitializerImpl() {
         return new KettleInitializerImpl();
+    }
+
+    /**
+     * 数据库相关实现
+     * @return
+     */
+    @Bean
+    public DataBaseService dataBaseService() {
+        return new DataBaseServiceImpl();
+    }
+
+    /**
+     * 数据源预览实现
+     * @return
+     */
+    @Bean
+    public DataPreviewService dataPreviewService() {
+        return new DataPreviewServiceImpl();
     }
 }
