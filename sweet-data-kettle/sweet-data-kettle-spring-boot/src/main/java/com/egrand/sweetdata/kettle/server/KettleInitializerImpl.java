@@ -43,6 +43,7 @@ public class KettleInitializerImpl implements Initializer {
 
     @Override
     public void init(ApplicationContext applicationContext) {
+        log.info("开始加载kettle环境....");
         try {
             environmentInit();
         } catch (KettleException e) {
@@ -50,6 +51,7 @@ public class KettleInitializerImpl implements Initializer {
         }
         initRepository();
         loadJar();
+        log.info("加载kettle环境完成！");
     }
 
     private void environmentInit() throws KettleException {
