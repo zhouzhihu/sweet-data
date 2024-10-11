@@ -2,6 +2,7 @@ package com.egrand.sweetdata.database.service.impl;
 
 import com.egrand.sweetapi.starter.db.DynamicRoutingDataSource;
 import com.egrand.sweetapi.starter.db.creator.DataSourceCreator;
+import com.egrand.sweetapi.starter.db.service.DataSourceService;
 import com.egrand.sweetapi.starter.db.spring.boot.autoconfigure.DataSourceProperty;
 import com.egrand.sweetdata.database.configure.DataSourceRepositoryProperties;
 import com.egrand.sweetdata.database.provider.DataSourceRepositoryProvider;
@@ -27,6 +28,9 @@ public class DataSourceRepositoryServiceImpl implements DataSourceRepositoryServ
 
     @Autowired
     private DataSourceRepositoryProperties dataSourceRepositoryProperties;
+
+    @Autowired
+    private DataSourceService dataSourceService;
 
     private static DataSourceRepositoryProvider dataSourceRepositoryProvider = null;
 
@@ -80,5 +84,35 @@ public class DataSourceRepositoryServiceImpl implements DataSourceRepositoryServ
             }
         }
         return true;
+    }
+
+    @Override
+    public Map<String, DataSource> addDataSource(DataSourceProperty dataSourceProperty) {
+        return this.dataSourceService.addDataSource(dataSourceProperty);
+    }
+
+    @Override
+    public Map<String, DataSource> deleteDataSource(String name) {
+        return this.dataSourceService.deleteDataSource(name);
+    }
+
+    @Override
+    public DataSource getDataSource(String name) {
+        return this.dataSourceService.getDataSource(name);
+    }
+
+    @Override
+    public Map<String, DataSource> getDataSources() {
+        return this.dataSourceService.getDataSources();
+    }
+
+    @Override
+    public boolean containsKey(String key) {
+        return this.dataSourceService.containsKey(key);
+    }
+
+    @Override
+    public DataSource getPrimaryDataSource() {
+        return this.dataSourceService.getPrimaryDataSource();
     }
 }
