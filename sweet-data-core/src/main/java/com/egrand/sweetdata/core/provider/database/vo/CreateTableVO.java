@@ -12,10 +12,10 @@ import java.util.List;
 public class CreateTableVO {
 
     /**
-     * 数据源id
+     * 数据源名称
      */
     @NotBlank
-    private String dataSourceId;
+    private String databaseName;
 
     /**
      * 表的schema

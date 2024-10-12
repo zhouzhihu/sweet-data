@@ -11,10 +11,10 @@ import javax.validation.constraints.NotBlank;
 public class ExecuteDDLVO {
 
     /**
-     * 数据源id
+     * 数据源名称
      */
     @NotBlank
-    private String dataSourceId;
+    private String databaseName;
 
     /**
      * ddl

@@ -21,10 +21,10 @@ public class PreviewDownloadVO {
     private String fileName;
 
     /**
-     * 数据源Id
+     * 数据源名称
      */
     @NotBlank
-    private String datasourceId;
+    private String databaseName;
 
     /**
      * 步骤字段数组
@@ -48,12 +48,12 @@ public class PreviewDownloadVO {
         this.dataQuerySql = dataQuerySql;
     }
 
-    public String getDatasourceId() {
-        return datasourceId;
+    public String getDatabaseName() {
+        return databaseName;
     }
 
-    public void setDatasourceId(String datasourceId) {
-        this.datasourceId = datasourceId;
+    public void setDatabaseName(String databaseName) {
+        this.databaseName = databaseName;
     }
 
     public StepFieldVO[] getStepFields() {

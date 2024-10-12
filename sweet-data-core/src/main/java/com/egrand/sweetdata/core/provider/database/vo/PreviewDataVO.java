@@ -21,17 +21,17 @@ public class PreviewDataVO {
     Integer size;
 
     /**
-     * 数据源Id
+     * 数据源名称
      */
     @NotNull
-    private String dataSourceId;
+    private String databaseName;
 
-    public String getDataSourceId() {
-        return dataSourceId;
+    public String getDatabaseName() {
+        return databaseName;
     }
 
-    public void setDataSourceId(String dataSourceId) {
-        this.dataSourceId = dataSourceId;
+    public void setDatabaseName(String databaseName) {
+        this.databaseName = databaseName;
     }
 
     public String getDataQuerySql() {
