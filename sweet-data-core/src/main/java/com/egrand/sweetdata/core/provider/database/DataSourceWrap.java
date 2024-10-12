@@ -14,11 +14,6 @@ public class DataSourceWrap {
     private String databaseType;
 
     /**
-     * 数据源id.
-     */
-    private String dataSourceId;
-
-    /**
      * 数据库连接池.
      */
     private volatile DataSource dataSource;
@@ -105,14 +100,6 @@ public class DataSourceWrap {
 
     public void setLastUsedTime(long lastUsedTime) {
         this.lastUsedTime = lastUsedTime;
-    }
-
-    public String getDataSourceId() {
-        return dataSourceId;
-    }
-
-    public void setDataSourceId(String dataSourceId) {
-        this.dataSourceId = dataSourceId;
     }
 
     public Map<String, String> getParams() {

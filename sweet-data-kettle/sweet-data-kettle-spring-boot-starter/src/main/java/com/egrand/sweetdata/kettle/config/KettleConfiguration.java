@@ -1,11 +1,11 @@
 package com.egrand.sweetdata.kettle.config;
 
 import com.egrand.sweetdata.core.provider.Initializer;
-import com.egrand.sweetdata.core.provider.database.service.DataBaseService;
-import com.egrand.sweetdata.core.provider.database.service.DataPreviewService;
+import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
+import com.egrand.sweetdata.core.provider.database.service.DataPreviewProviderService;
 import com.egrand.sweetdata.kettle.server.KettleInitializerImpl;
-import com.egrand.sweetdata.kettle.server.database.DataBaseServiceImpl;
-import com.egrand.sweetdata.kettle.server.database.DataPreviewServiceImpl;
+import com.egrand.sweetdata.kettle.server.database.DataBaseProviderServiceImpl;
+import com.egrand.sweetdata.kettle.server.database.DataPreviewProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.factory.ExecuteFactory;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleExecutePoolProperties;
@@ -51,8 +51,8 @@ public class KettleConfiguration {
      * @return
      */
     @Bean
-    public DataBaseService dataBaseService() {
-        return new DataBaseServiceImpl();
+    public DataBaseProviderService dataBaseService() {
+        return new DataBaseProviderServiceImpl();
     }
 
     /**
@@ -60,7 +60,7 @@ public class KettleConfiguration {
      * @return
      */
     @Bean
-    public DataPreviewService dataPreviewService() {
-        return new DataPreviewServiceImpl();
+    public DataPreviewProviderService dataPreviewService() {
+        return new DataPreviewProviderServiceImpl();
     }
 }

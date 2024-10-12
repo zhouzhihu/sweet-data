@@ -2,12 +2,11 @@ package com.egrand.sweetdata.kettle.server.database;
 
 import com.egrand.sweetdata.core.interceptor.ErrorCode;
 import com.egrand.sweetdata.core.provider.database.DataSourceWrap;
-import com.egrand.sweetdata.core.provider.database.service.DataPreviewService;
+import com.egrand.sweetdata.core.provider.database.service.DataPreviewProviderService;
 import com.egrand.sweetdata.core.provider.database.vo.PreviewDataVO;
 import com.egrand.sweetdata.core.provider.database.vo.PreviewDownloadVO;
 import com.egrand.sweetdata.core.provider.database.vo.StepFieldVO;
 import com.egrand.sweetdata.kettle.exception.DpException;
-import com.egrand.sweetdata.kettle.server.utils.SqlEncoderUtil;
 import jxl.write.WriteException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.DateFormatUtils;
@@ -37,7 +36,7 @@ import java.util.List;
 import java.util.Map;
 
 @Slf4j
-public class DataPreviewServiceImpl implements DataPreviewService {
+public class DataPreviewProviderServiceImpl implements DataPreviewProviderService {
 
     /**
      * 最大下载数据行数
@@ -47,7 +46,7 @@ public class DataPreviewServiceImpl implements DataPreviewService {
 
     @Override
     public List<Map<String, Object>> previewData(DataSourceWrap dataSourceWrap, PreviewDataVO previewDataVO) {
-        previewDataVO.setDataQuerySql(SqlEncoderUtil.decode(previewDataVO.getDataQuerySql()));
+        //previewDataVO.setDataQuerySql(SqlEncoderUtil.decode(previewDataVO.getDataQuerySql()));
         try {
             return executeQuery(dataSourceWrap.getDatabaseType(), dataSourceWrap.getDataSource().getConnection()
                     , previewDataVO.getDataQuerySql(), 0, previewDataVO.getSize());
@@ -56,10 +55,25 @@ public class DataPreviewServiceImpl implements DataPreviewService {
         }
     }
 
+    /**
+     * 执行查询
+     *
+     * @param databaseType 数据库类型
+     * @param connection   connection
+     * @param sql          查询sql
+     * @param pageNo       页号
+     * @param pageSize     每页大小
+     * @return list map
+     */
+    public List<Map<String, Object>> executeQuery(String databaseType, Connection connection
+            , String sql, int pageNo, int pageSize) {
+        return executeQuery(databaseType, connection, sql, null, null, pageNo, pageSize);
+    }
+
     @Override
     public void excelDownload(DataSourceWrap dataSourceWrap, PreviewDownloadVO previewDownloadVO,
                               HttpServletResponse response) {
-        previewDownloadVO.setDataQuerySql(SqlEncoderUtil.decode(previewDownloadVO.getDataQuerySql()));
+        //previewDownloadVO.setDataQuerySql(SqlEncoderUtil.decode(previewDownloadVO.getDataQuerySql()));
         String fileName = previewDownloadVO.getFileName();
         //设置文件名的编码,将不安全的文件名改为UTF-8
         try {
@@ -87,7 +101,7 @@ public class DataPreviewServiceImpl implements DataPreviewService {
     @Override
     public void excelDownloadByNativeSql(DataSourceWrap dataSourceWrap, PreviewDownloadVO previewDownloadVO,
                                          HttpServletResponse response) {
-        previewDownloadVO.setDataQuerySql(SqlEncoderUtil.decode(previewDownloadVO.getDataQuerySql()));
+        //previewDownloadVO.setDataQuerySql(SqlEncoderUtil.decode(previewDownloadVO.getDataQuerySql()));
         String fileName = previewDownloadVO.getFileName();
         //设置文件名的编码,将不安全的文件名改为UTF-8
         try {
@@ -110,21 +124,6 @@ public class DataPreviewServiceImpl implements DataPreviewService {
             log.error(e.getMessage(), e);
             throw new DpException(ErrorCode.CODE_60010.getCode(), "excel数据下载失败");
         }
-    }
-
-    /**
-     * 执行查询
-     *
-     * @param databaseType 数据库类型
-     * @param connection   connection
-     * @param sql          查询sql
-     * @param pageNo       页号
-     * @param pageSize     每页大小
-     * @return list map
-     */
-    public List<Map<String, Object>> executeQuery(String databaseType, Connection connection
-            , String sql, int pageNo, int pageSize) {
-        return executeQuery(databaseType, connection, sql, null, null, pageNo, pageSize);
     }
 
     /**
@@ -215,7 +214,7 @@ public class DataPreviewServiceImpl implements DataPreviewService {
                 querySqlBuilder.append(stepField.getFiledName()).append(",");
             }
             querySqlBuilder.setCharAt(querySqlBuilder.length() - 1, ' ');
-            querySqlBuilder.append(" from (").append(previewDownloadVO.getDataQuerySql()).append(")");
+            querySqlBuilder.append(" from (").append(previewDownloadVO.getDataQuerySql()).append(") t");
         }
         final DatabaseMeta databaseMeta = new DatabaseMeta(""
                 , dataSourceWrap.getDatabaseType(), "JDBC", "", "", "", "", "");

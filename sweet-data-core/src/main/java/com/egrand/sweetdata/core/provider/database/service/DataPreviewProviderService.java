@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * 数据预览接口
  */
-public interface DataPreviewService {
+public interface DataPreviewProviderService {
 
     /**
      * 数据预览

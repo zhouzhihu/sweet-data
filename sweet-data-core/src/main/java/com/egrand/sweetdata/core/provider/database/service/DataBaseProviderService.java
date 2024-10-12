@@ -8,7 +8,7 @@ import com.egrand.sweetdata.core.provider.database.vo.ExecuteDDLVO;
 /**
  * 数据库服务接口，用于获取创建表SQL、执行创建表SQL、删除表等操作
  */
-public interface DataBaseService {
+public interface DataBaseProviderService {
     /**
      * 建表语句生成
      * @param dataSourceWrap 数据源包装对象

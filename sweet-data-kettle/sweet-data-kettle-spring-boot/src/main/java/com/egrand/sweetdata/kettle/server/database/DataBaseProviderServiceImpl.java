@@ -2,7 +2,7 @@ package com.egrand.sweetdata.kettle.server.database;
 
 import com.egrand.sweetdata.core.interceptor.ResultBody;
 import com.egrand.sweetdata.core.provider.database.DataSourceWrap;
-import com.egrand.sweetdata.core.provider.database.service.DataBaseService;
+import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.vo.CreateTableVO;
 import com.egrand.sweetdata.core.provider.database.vo.ExecuteDDLVO;
 import com.egrand.sweetdata.core.provider.database.vo.FieldsInfoVO;
@@ -22,12 +22,12 @@ import java.util.Arrays;
 import java.util.List;
 
 @Slf4j
-public class DataBaseServiceImpl implements DataBaseService {
+public class DataBaseProviderServiceImpl implements DataBaseProviderService {
     @Override
     public ResultBody<String> getCreateTableDDL(DataSourceWrap dataSourceWrap, CreateTableVO createTableVO) {
         Database database = null;
         try {
-            database = generateDataBase(dataSourceWrap, createTableVO.getDataSourceId());
+            database = generateDataBase(dataSourceWrap, createTableVO.getDatabaseName());
             List<FieldsInfoVO> fieldsInfoVOS = createTableVO.getFieldsInfos();
             RowMetaInterface rowMetaInterface = new RowMeta();
             for (FieldsInfoVO fieldsInfoVO : fieldsInfoVOS) {
@@ -153,7 +153,7 @@ public class DataBaseServiceImpl implements DataBaseService {
         Database database = null;
         PreparedStatement preparedStatement = null;
         try {
-            database = generateDataBase(dataSourceWrap, executeDDLVO.getDataSourceId());
+            database = generateDataBase(dataSourceWrap, executeDDLVO.getDatabaseName());
             //有多行sql同时执行的话，一条一条执行
             List<String> sqlList = Arrays.asList(executeDDLVO.getDdl().trim().replaceAll("\n", " ").split(";"));
             if (!sqlList.isEmpty()) {
