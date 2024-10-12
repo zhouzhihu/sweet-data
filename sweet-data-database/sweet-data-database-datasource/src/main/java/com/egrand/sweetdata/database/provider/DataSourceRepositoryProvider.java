@@ -4,6 +4,7 @@ import com.egrand.sweetapi.starter.db.DynamicRoutingDataSource;
 import com.egrand.sweetapi.starter.db.provider.AbstractJdbcDataSourceProvider;
 import com.egrand.sweetapi.starter.db.provider.DynamicDataSourceProvider;
 import com.egrand.sweetapi.starter.db.spring.boot.autoconfigure.DataSourceProperty;
+import com.egrand.sweetapi.starter.db.support.DdConstants;
 import lombok.extern.slf4j.Slf4j;
 import javax.sql.DataSource;
 import java.sql.ResultSet;
@@ -28,13 +29,14 @@ public class DataSourceRepositoryProvider extends AbstractJdbcDataSourceProvider
         ResultSet st = statement.executeQuery("select t.code, t.url, t.driver_class_name, t.user_name as username, t.password from egd_data_database t");
         Map<String, DataSourceProperty> maps = new HashMap<>();
         while(st.next()){
+            String code = st.getString("code") + "_" + DdConstants.MASTER;
             DataSourceProperty dataSourceProperty = new DataSourceProperty();
-            dataSourceProperty.setPoolName(st.getString("code"));
+            dataSourceProperty.setPoolName(code);
             dataSourceProperty.setUrl(st.getString("url"));
             dataSourceProperty.setUsername(st.getString("username"));
             dataSourceProperty.setPassword(st.getString("password"));
             dataSourceProperty.setDriverClassName(st.getString("driver_class_name"));
-            maps.put(st.getString("code"), dataSourceProperty);
+            maps.put(code, dataSourceProperty);
         }
         return maps;
     }
