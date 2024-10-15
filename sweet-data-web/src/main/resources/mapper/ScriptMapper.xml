@@ -10,7 +10,6 @@
         <result column="execute_type" jdbcType="VARCHAR" property="executeType"/>
         <result column="script_path" jdbcType="VARCHAR" property="scriptPath"/>
         <result column="script_repository_id" jdbcType="VARCHAR" property="scriptRepositoryId"/>
-        <result column="script_quartz" jdbcType="VARCHAR" property="scriptQuartz"/>
         <result column="sync_strategy" jdbcType="VARCHAR" property="syncStrategy"/>
         <result column="script_log_level" jdbcType="VARCHAR" property="scriptLogLevel"/>
         <result column="script_status" jdbcType="VARCHAR" property="scriptStatus"/>
@@ -26,7 +25,7 @@
         <result column="fail_retry_type" jdbcType="INTEGER" property="failRetryType" />
         <result column="fail_retry_script_name" jdbcType="VARCHAR" property="failRetryScriptName" />
         <association property="categoryName" select="selectCategoryBycid" column="CATEGORY_ID"/>
-        <association property="quartzDescription" select="selectQuatzByid" column="SCRIPT_QUARTZ"/>
+        <association property="quartzDescription" select="selectQuartzById" column="ID"/>
     </resultMap>
 
     <resultMap id="TackCount" type="com.egrand.sweetdata.web.model.entity.Script">
@@ -36,7 +35,7 @@
     <sql id="Base_Column_List">
         id
         ,category_id,script_name,script_description,script_type,execute_type,script_path,script_repository_id,
-        script_quartz,sync_strategy,script_log_level,script_status,script_params,add_time,add_user,edit_time,edit_user
+        sync_strategy,script_log_level,script_status,script_params,add_time,add_user,edit_time,edit_user
     </sql>
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.Script" resultMap="BaseResultMap">
         select
@@ -58,10 +57,17 @@
         from egd_data_category
         where id = #{id}
     </select>
-    <select id="selectQuatzByid" parameterType="java.lang.String" resultType="java.lang.String">
-        select quartz_description
-        from egd_data_quartz
-        where id = #{id}
+    <select id="selectQuartzById" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT
+	        quartz_description
+        FROM egd_data_quartz
+        WHERE id = (
+	        SELECT
+		        t.script_quartz
+	        FROM
+		        egd_data_script_run_policy t
+            WHERE t.script_id = #{id}
+        )
     </select>
     <select id="selectBySid" parameterType="java.lang.String" resultType="com.egrand.sweetdata.web.model.entity.Script">
         select *

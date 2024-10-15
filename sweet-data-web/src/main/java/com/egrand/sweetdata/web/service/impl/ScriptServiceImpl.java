@@ -16,6 +16,8 @@ import com.egrand.sweetdata.web.model.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Quartz;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
+import com.egrand.sweetdata.web.model.entity.ScriptRunPolicy;
+import com.egrand.sweetdata.web.service.ScriptRunPolicyService;
 import com.egrand.sweetdata.web.service.ScriptService;
 import com.egrand.sweetdata.web.service.schedule.ScriptSchedulerFactory;
 import com.github.pagehelper.PageHelper;
@@ -52,6 +54,9 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     @Autowired
     ScriptSchedulerFactory scriptSchedulerFactory;
 
+    @Autowired
+    ScriptRunPolicyService scriptRunPolicyService;
+
     @Override
     public PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows) {
         if (script.getCategoryId().equals("")) {
@@ -81,11 +86,14 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         List<Script> list = this.list(qw);
         list.forEach(script -> {
             // 查询定时策略
-            Quartz quartz = quartzMapper.selectById(script.getScriptQuartz());
-            if (quartz != null) {
-                if (StringUtil.hasText(quartz.getQuartzCron())) {
-                    // 添加定时任务
-                    this.scriptSchedulerFactory.addCronJob(script, quartz.getQuartzCron());
+            ScriptRunPolicy scriptRunPolicy = this.scriptRunPolicyService.loadByScriptId(script.getId());
+            if (null != scriptRunPolicy) {
+                Quartz quartz = quartzMapper.selectById(scriptRunPolicy.getScriptQuartz());
+                if (scriptRunPolicy != null) {
+                    if (StringUtil.hasText(quartz.getQuartzCron())) {
+                        // 添加定时任务
+                        this.scriptSchedulerFactory.addCronJob(script, quartz.getQuartzCron());
+                    }
                 }
             }
         });
@@ -140,9 +148,12 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         }
         // 查询定时策略
         String cron = "";
-        Quartz kQuartz = quartzMapper.selectById(script.getScriptQuartz());
-        if (kQuartz != null) {
-            cron = kQuartz.getQuartzCron();
+        ScriptRunPolicy scriptRunPolicy = this.scriptRunPolicyService.loadByScriptId(script.getId());
+        if (null != scriptRunPolicy) {
+            Quartz kQuartz = quartzMapper.selectById(scriptRunPolicy.getScriptQuartz());
+            if (kQuartz != null) {
+                cron = kQuartz.getQuartzCron();
+            }
         }
         // 修改监控状态
         updateScriptMonitorStatus(egdUser, script.getId(), RunStatusEnum.RUN);
