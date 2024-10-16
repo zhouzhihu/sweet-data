@@ -1,6 +1,6 @@
-package com.egrand.sweetdata.kettle.server.repository.service;
+package com.egrand.sweetdata.core.provider.repository.service;
 
-import com.egrand.sweetdata.kettle.server.repository.entity.SweetRepository;
+import com.egrand.sweetdata.core.provider.repository.entity.SweetRepository;
 
 import java.util.List;
 

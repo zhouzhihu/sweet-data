@@ -2,7 +2,7 @@ package com.egrand.sweetdata.web.model.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.egrand.sweetdata.kettle.server.repository.entity.SweetRepository;
+import com.egrand.sweetdata.core.provider.repository.entity.SweetRepository;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
@@ -18,6 +18,9 @@ public class Repository extends SweetRepository {
 
     @TableField("id")
     private String id;
+
+    @TableField("project_id")
+    private String projectId;
 
     @TableField("rep_name")
     private String repName;
