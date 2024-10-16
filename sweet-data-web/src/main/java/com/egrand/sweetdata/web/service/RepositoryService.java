@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 资源库Service
  */
-public interface RepositoryService extends IService<Repository>, SweetRepositoryService, ProjectRepositoryService {
+public interface RepositoryService extends IService<Repository>, SweetRepositoryService {
 
     /**
      * 加载资源库信息
