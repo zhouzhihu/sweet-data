@@ -17,7 +17,7 @@ import com.egrand.sweetdata.core.utils.BeanUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
-import com.egrand.sweetdata.web.model.EgdUser;
+import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.service.RepositoryService;

@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.web.model;
+package com.egrand.sweetdata.core.web;
 
 import lombok.Data;
 

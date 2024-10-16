@@ -8,7 +8,7 @@ import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.page.QueryHelper;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.annotation.EgdCurUser;
-import com.egrand.sweetdata.web.model.EgdUser;
+import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.service.RepositoryService;

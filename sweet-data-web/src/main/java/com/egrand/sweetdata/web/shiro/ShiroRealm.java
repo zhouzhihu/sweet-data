@@ -3,7 +3,7 @@ package com.egrand.sweetdata.web.shiro;
 import cn.hutool.core.bean.BeanUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.config.SweetDataProperties;
-import com.egrand.sweetdata.web.model.EgdUser;
+import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.User;
 import com.egrand.sweetdata.web.service.UserService;
 import org.apache.shiro.authc.*;

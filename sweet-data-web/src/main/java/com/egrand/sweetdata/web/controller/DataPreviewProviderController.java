@@ -7,7 +7,7 @@ import com.egrand.sweetdata.core.provider.database.vo.PreviewDataVO;
 import com.egrand.sweetdata.core.provider.database.vo.PreviewDownloadVO;
 import com.egrand.sweetdata.database.service.DataSourceRepositoryService;
 import com.egrand.sweetdata.web.annotation.EgdCurUser;
-import com.egrand.sweetdata.web.model.EgdUser;
+import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Database;
 import com.egrand.sweetdata.web.service.DatabaseService;
 import io.swagger.annotations.Api;
@@ -17,7 +17,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
-import javax.sql.DataSource;
 import java.util.List;
 import java.util.Map;
 

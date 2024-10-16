@@ -1,6 +1,6 @@
 package com.egrand.sweetdata.web.service;
 
-import com.egrand.sweetdata.web.model.EgdUser;
+import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.User;
 import com.github.pagehelper.PageInfo;
 

@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.egrand.sweetdata.web.model.EgdUser;
+import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.github.pagehelper.PageInfo;
 import java.util.List;

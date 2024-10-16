@@ -1,6 +1,6 @@
 package com.egrand.sweetdata.web.annotation;
 
-import com.egrand.sweetdata.web.model.EgdUser;
+import com.egrand.sweetdata.core.web.EgdUser;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 import org.springframework.core.MethodParameter;
