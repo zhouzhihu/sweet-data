@@ -110,7 +110,7 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
             String schema = createTableVO.getSchema();
             String tableName = schema != null && !schema.equals("") ? schema + "." + createTableVO.getTableName() : createTableVO.getTableName();
             String tk = createTableVO.getTk();
-            Boolean use_autoinc = createTableVO.isUse_autoinc();
+            Boolean use_autoinc = createTableVO.isUseAutoinc();
             String pk = createTableVO.getPk();
             boolean semicolon = createTableVO.isSemicolon();
             String createSql;

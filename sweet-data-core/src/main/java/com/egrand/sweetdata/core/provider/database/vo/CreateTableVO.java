@@ -42,7 +42,7 @@ public class CreateTableVO {
      * 如果需要对主键使用自动递增字段，则为true
      */
     @NotBlank
-    private boolean use_autoinc;
+    private boolean useAutoinc;
 
     /**
      * 在语句中附加分号
