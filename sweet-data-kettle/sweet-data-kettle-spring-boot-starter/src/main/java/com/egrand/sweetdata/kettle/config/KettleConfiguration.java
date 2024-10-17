@@ -3,6 +3,7 @@ package com.egrand.sweetdata.kettle.config;
 import com.egrand.sweetdata.core.provider.Initializer;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DataPreviewProviderService;
+import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
 import com.egrand.sweetdata.kettle.server.KettleInitializerImpl;
 import com.egrand.sweetdata.kettle.server.database.DataBaseProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.database.DataPreviewProviderServiceImpl;
@@ -12,6 +13,7 @@ import com.egrand.sweetdata.kettle.server.properties.SweetKettleExecutePoolPrope
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.kettle.server.properties.SweetRepositoryPoolProperties;
 import com.egrand.sweetdata.kettle.server.properties.SystemVariableProperties;
+import com.egrand.sweetdata.kettle.server.repository.service.KettleRepositoryProviderServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -27,6 +29,15 @@ import org.springframework.context.annotation.Import;
         SweetKettleExecutePoolProperties.class, SystemVariableProperties.class})
 @Import({KettleExecutePoolConfiguration.class, SweetRepositoryPoolAutoConfiguration.class})
 public class KettleConfiguration {
+
+    /**
+     * Kettle提供的资源库接口Service实现
+     * @return
+     */
+    @Bean
+    public RepositoryProviderService repositoryProviderService() {
+        return new KettleRepositoryProviderServiceImpl();
+    }
 
     /**
      * 执行工厂，kettle执行入口
