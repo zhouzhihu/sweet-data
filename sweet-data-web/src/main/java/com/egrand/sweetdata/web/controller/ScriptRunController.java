@@ -1,7 +1,7 @@
 package com.egrand.sweetdata.web.controller;
 
 import com.egrand.sweetdata.core.interceptor.Result;
-import com.egrand.sweetdata.web.annotation.EgdCurUser;
+import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.service.ScriptService;
 import io.swagger.annotations.Api;

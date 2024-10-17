@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.web.annotation;
+package com.egrand.sweetdata.core.web;
 
 import java.lang.annotation.*;
 

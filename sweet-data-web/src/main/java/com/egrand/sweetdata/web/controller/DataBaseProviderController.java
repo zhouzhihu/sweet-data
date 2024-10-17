@@ -6,7 +6,7 @@ import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderServi
 import com.egrand.sweetdata.core.provider.database.vo.CreateTableVO;
 import com.egrand.sweetdata.core.provider.database.vo.ExecuteDDLVO;
 import com.egrand.sweetdata.database.service.DataSourceRepositoryService;
-import com.egrand.sweetdata.web.annotation.EgdCurUser;
+import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Database;
 import com.egrand.sweetdata.web.service.DatabaseService;
