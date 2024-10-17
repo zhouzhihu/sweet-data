@@ -13,7 +13,7 @@ public interface SweetRepositoryService {
      * @param id 资源ID
      * @return
      */
-    SweetRepository loadById(String id);
+    SweetRepository loadRepositoryById(String id);
 
     /**
      * 查询所有资源库信息ID集合

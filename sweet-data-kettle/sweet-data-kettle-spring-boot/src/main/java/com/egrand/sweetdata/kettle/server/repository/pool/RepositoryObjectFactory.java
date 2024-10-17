@@ -15,7 +15,7 @@ public class RepositoryObjectFactory implements KeyedPooledObjectFactory<String,
     @Override
     public PooledObject<RepositoryObject> makeObject(String key) throws Exception {
         SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
-        SweetRepository repositoryDetail = sweetRepositoryService.loadById(String.valueOf(key));
+        SweetRepository repositoryDetail = sweetRepositoryService.loadRepositoryById(String.valueOf(key));
         AbstractRepository repository = RepositoryUtil.connection(repositoryDetail);
         if (repository == null) {
             return null;

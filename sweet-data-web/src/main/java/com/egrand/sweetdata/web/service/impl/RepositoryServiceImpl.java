@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.core.provider.repository.entity.SweetRepository;
 import com.egrand.sweetdata.core.provider.repository.vo.RepositoryVO;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
@@ -44,6 +45,11 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     private SweetKettleProperties sweetKettleProperties;
 
     public Repository loadById(String id) {
+        return repRepository.selectById(id);
+    }
+
+    @Override
+    public SweetRepository loadRepositoryById(String id) {
         return repRepository.selectById(id);
     }
 

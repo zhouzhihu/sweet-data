@@ -92,7 +92,7 @@ public class RepositoryUtil {
         com.egrand.sweetdata.kettle.server.repository.pool.RepositoryObject repositoryObject = repositoryObjectPool.borrowObject(repId);
         AbstractRepository abstractRepository = repositoryObject.getRepository();
         SweetRepositoryService sweetRepositoryService = SpringContextHolder.getBean(SweetRepositoryService.class);
-        SweetRepository sweetRepository = sweetRepositoryService.loadById(repId);
+        SweetRepository sweetRepository = sweetRepositoryService.loadRepositoryById(repId);
         if (abstractRepository instanceof KettleFileRepository) {
             KettleFileRepository fileRepository = (KettleFileRepository) abstractRepository;
             if (!fileRepository.isConnected()) {
