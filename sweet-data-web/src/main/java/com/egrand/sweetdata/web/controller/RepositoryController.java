@@ -16,8 +16,6 @@ import com.github.pagehelper.PageInfo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.pentaho.di.core.exception.KettleException;
-import org.pentaho.di.repository.RepositoryObjectType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -136,13 +134,7 @@ public class RepositoryController {
     @ApiOperation("根据资源库id查询资源库中job作业内容树")
     public Result<TreeDTO<String>> findJobRepTreeById(@RequestParam("id") String id, @RequestParam(value = "type", required = false) String type) throws Exception {
         TreeDTO<String> treeDTO = null;
-        if ("0".equals(type)) {
-            treeDTO = repositoryService.findRepTreeById(id, RepositoryObjectType.JOB);
-        } else if ("1".equals(type)) {
-            treeDTO = repositoryService.findRepTreeById(id, RepositoryObjectType.TRANSFORMATION);
-        } else {
-            treeDTO = repositoryService.findRepTreeById(id, null);
-        }
+        treeDTO = repositoryService.findRepTreeById(id, type);
         return Result.ok(treeDTO);
     }
 
@@ -199,7 +191,7 @@ public class RepositoryController {
      *
      * @param repId 资源库ID
      * @return
-     * @throws KettleException
+     * @throws
      */
     @ApiOperation(value = "根据资源库id获取资源库下数据库连接")
     @GetMapping("/getDatabasesByRepId")

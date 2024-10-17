@@ -26,7 +26,6 @@ import com.github.pagehelper.PageInfo;
 import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.repository.LongObjectId;
 import org.pentaho.di.repository.RepositoryDirectoryInterface;
-import org.pentaho.di.repository.RepositoryObjectType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -198,14 +197,14 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         return repRepository.selectList(new QueryWrapper<>());
     }
 
-    public TreeDTO<String> findRepTreeById(String id, RepositoryObjectType objectType) throws Exception {
+    public TreeDTO<String> findRepTreeById(String id, String type) throws Exception {
         Repository kRepository = repRepository.selectById(id);
         TreeDTO<String> treeDTO = new TreeDTO<>();
         if (kRepository != null) {
             // 连接资源库
             AbstractRepository repository = RepositoryUtil.getAbstractRepository(id);
             // 遍历获取资源库信息
-            treeDTO = RepositoryUtil.getRepTreeList(treeDTO, repository, repository.loadRepositoryDirectoryTree().findDirectory("/"), objectType);
+            treeDTO = RepositoryUtil.getRepTreeList(treeDTO, repository, repository.loadRepositoryDirectoryTree().findDirectory("/"), type);
         }
         return treeDTO;
     }

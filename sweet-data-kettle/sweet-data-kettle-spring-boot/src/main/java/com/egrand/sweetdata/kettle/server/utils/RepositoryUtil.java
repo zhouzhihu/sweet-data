@@ -391,14 +391,20 @@ public class RepositoryUtil {
      * @param objectType 脚本类型
      * @return
      */
-    public static TreeDTO<String> getRepTreeList(TreeDTO<String> treeDTO, Repository repository, RepositoryDirectoryInterface rdi, RepositoryObjectType objectType) {
+    public static TreeDTO<String> getRepTreeList(TreeDTO<String> treeDTO, Repository repository, RepositoryDirectoryInterface rdi, String objectType) {
         if (!repository.isConnected()) {
             log.info("连接已断开");
         }
         treeDTO = transTree((RepositoryDirectory) rdi);
         //获取子集并添加到父级对象中
         try {
-            treeDTO.setChildren(getElementTree(repository, rdi, objectType));
+            if ("0".equals(objectType)) {
+                treeDTO.setChildren(getElementTree(repository, rdi, RepositoryObjectType.JOB));
+            } else if ("1".equals(objectType)) {
+                treeDTO.setChildren(getElementTree(repository, rdi, RepositoryObjectType.TRANSFORMATION));
+            } else {
+                treeDTO.setChildren(getElementTree(repository, rdi, null));
+            }
         } catch (KettleException e) {
             throw new RuntimeException(e);
         }

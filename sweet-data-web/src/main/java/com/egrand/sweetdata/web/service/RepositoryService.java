@@ -10,7 +10,6 @@ import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.github.pagehelper.PageInfo;
-import org.pentaho.di.repository.RepositoryObjectType;
 
 import java.util.List;
 
@@ -112,11 +111,11 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
     /**
      * 根据资源库id查询资源库中job作业内容树
      * @param id 资源库ID
-     * @param objectType 对象类型(作业/转换)
+     * @param type 对象类型(作业/转换)
      * @return
      * @throws Exception
      */
-    TreeDTO<String> findRepTreeById(String id, RepositoryObjectType objectType) throws Exception;
+    TreeDTO<String> findRepTreeById(String id, String type) throws Exception;
 
     /**
      * 测试连接
