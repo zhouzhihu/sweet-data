@@ -49,6 +49,28 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
+    public List<String> listIds() {
+        return repRepository.listIds();
+    }
+
+    @Override
+    public List<RepositoryVO> getProjectRepository(EgdUser egdUser, String projectId) {
+        LambdaQueryWrapper<Repository> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.orderByDesc(Repository::getEditTime);
+        queryWrapper.eq(Repository::getProjectId, projectId);
+        List<Repository> repositoryList = repRepository.selectList(queryWrapper);
+        if (null == repositoryList || repositoryList.size() == 0)
+            return null;
+        List<RepositoryVO> repositoryVOList = new ArrayList<>();
+        for (Repository repository : repositoryList) {
+            RepositoryVO repositoryVO = new RepositoryVO();
+            BeanUtil.copyProperties(repository, repositoryVO);
+            repositoryVOList.add(repositoryVO);
+        }
+        return repositoryVOList;
+    }
+
+    @Override
     public RepositoryUrlInfo getRepositoryUrlInfoById(String id) {
         Repository kRepository = repRepository.selectById(id);
         RepositoryUrlInfo repDto = null;
@@ -57,6 +79,40 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         }
         repDto.setUrl(sweetKettleProperties.getSpoonUrl());
         return repDto;
+    }
+
+    public void add(EgdUser egdUser, Repository repository) {
+        repository.setId(StringUtil.generateUniqueId());
+        repository.setAddTime(new Date());
+        repository.setAddUser(egdUser.getId());
+        repository.setEditTime(new Date());
+        repository.setEditUser(egdUser.getId());
+        // 添加资源库
+        repository.setRepBasePath(FileUtil.replaceSeparator(repository.getRepBasePath()));
+        repRepository.insert(repository);
+    }
+
+    public void delete(String id) {
+        repRepository.deleteById(id);
+    }
+
+    public void update(Repository repository) {
+        repRepository.updateById(repository);
+    }
+
+    public PageInfo<Repository> findRepListByPage(Repository repository, Integer page, Integer rows) {
+        LambdaQueryWrapper<Repository> queryWrapper = new LambdaQueryWrapper<>();
+        if (repository != null) {
+            queryWrapper.orderByDesc(Repository::getEditTime);
+            queryWrapper.eq(Repository::getRepName, repository.getRepName());
+        }
+        List<Repository> kRepositories = repRepository.selectList(queryWrapper);
+        PageInfo<Repository> pageInfo = new PageInfo<>(kRepositories);
+        return pageInfo;
+    }
+
+    public List<Repository> findRepList() {
+        return repRepository.selectList(new QueryWrapper<>());
     }
 
     @Override
@@ -116,40 +172,6 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         this.repositoryProviderService.updateCategory(json);
     }
 
-    public void add(EgdUser egdUser, Repository repository) {
-        repository.setId(StringUtil.generateUniqueId());
-        repository.setAddTime(new Date());
-        repository.setAddUser(egdUser.getId());
-        repository.setEditTime(new Date());
-        repository.setEditUser(egdUser.getId());
-        // 添加资源库
-        repository.setRepBasePath(FileUtil.replaceSeparator(repository.getRepBasePath()));
-        repRepository.insert(repository);
-    }
-
-    public void delete(String id) {
-        repRepository.deleteById(id);
-    }
-
-    public void update(Repository repository) {
-        repRepository.updateById(repository);
-    }
-
-    public PageInfo<Repository> findRepListByPage(Repository repository, Integer page, Integer rows) {
-        LambdaQueryWrapper<Repository> queryWrapper = new LambdaQueryWrapper<>();
-        if (repository != null) {
-            queryWrapper.orderByDesc(Repository::getEditTime);
-            queryWrapper.eq(Repository::getRepName, repository.getRepName());
-        }
-        List<Repository> kRepositories = repRepository.selectList(queryWrapper);
-        PageInfo<Repository> pageInfo = new PageInfo<>(kRepositories);
-        return pageInfo;
-    }
-
-    public List<Repository> findRepList() {
-        return repRepository.selectList(new QueryWrapper<>());
-    }
-
     public TreeDTO<String> findRepTreeById(String id, String type) throws Exception {
         Repository kRepository = repRepository.selectById(id);
         if (kRepository != null) {
@@ -165,28 +187,6 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     @Override
     public JSONArray getDatabasesByRepId(String id) throws Exception {
         return this.repositoryProviderService.getDatabasesByRepId(id);
-    }
-
-    @Override
-    public List<String> listIds() {
-        return repRepository.listIds();
-    }
-
-    @Override
-    public List<RepositoryVO> getProjectRepository(EgdUser egdUser, String projectId) {
-        LambdaQueryWrapper<Repository> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.orderByDesc(Repository::getEditTime);
-        queryWrapper.eq(Repository::getProjectId, projectId);
-        List<Repository> repositoryList = repRepository.selectList(queryWrapper);
-        if (null == repositoryList || repositoryList.size() == 0)
-            return null;
-        List<RepositoryVO> repositoryVOList = new ArrayList<>();
-        for (Repository repository : repositoryList) {
-            RepositoryVO repositoryVO = new RepositoryVO();
-            BeanUtil.copyProperties(repository, repositoryVO);
-            repositoryVOList.add(repositoryVO);
-        }
-        return repositoryVOList;
     }
 
     @Override

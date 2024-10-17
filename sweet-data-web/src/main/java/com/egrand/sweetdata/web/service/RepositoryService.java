@@ -27,6 +27,14 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
     Repository loadById(String id);
 
     /**
+     * 获取项目资源库信息
+     * @param egdUser 当前用户
+     * @param projectId 项目ID
+     * @return 资源库列表
+     */
+    List<RepositoryVO> getProjectRepository(EgdUser egdUser, String projectId);
+
+    /**
      * 加载资源库连接信息
      * @param id 资源ID
      * @return
@@ -34,12 +42,38 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
     RepositoryUrlInfo getRepositoryUrlInfoById(String id);
 
     /**
-     * 获取项目资源库信息
+     * 添加资源库
      * @param egdUser 当前用户
-     * @param projectId 项目ID
-     * @return 资源库列表
+     * @param repository 资源库信息
      */
-    List<RepositoryVO> getProjectRepository(EgdUser egdUser, String projectId);
+    void add(EgdUser egdUser, Repository repository);
+
+    /**
+     * 删除资源库
+     * @param id 资源库ID
+     */
+    void delete(String id);
+
+    /**
+     * 更新资源库
+     * @param repository 资源库信息
+     */
+    void update(Repository repository);
+
+    /**
+     * 根据条件查询资源库列表
+     * @param repository 搜索条件
+     * @param page 页码
+     * @param rows 每页记录数
+     * @return
+     */
+    PageInfo<Repository> findRepListByPage(Repository repository, Integer page, Integer rows);
+
+    /**
+     * 资源库列表
+     * @return
+     */
+    List<Repository> findRepList();
 
     /**
      * 获取资源库跳转连接
@@ -82,40 +116,6 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @throws Exception 如果更新目录名称时发生异常
      */
     void updateCategory(JSONObject json) throws Exception;
-
-    /**
-     * 添加资源库
-     * @param egdUser 当前用户
-     * @param repository 资源库信息
-     */
-    void add(EgdUser egdUser, Repository repository);
-
-    /**
-     * 删除资源库
-     * @param id 资源库ID
-     */
-    void delete(String id);
-
-    /**
-     * 更新资源库
-     * @param repository 资源库信息
-     */
-    void update(Repository repository);
-
-    /**
-     * 根据条件查询资源库列表
-     * @param repository 搜索条件
-     * @param page 页码
-     * @param rows 每页记录数
-     * @return
-     */
-    PageInfo<Repository> findRepListByPage(Repository repository, Integer page, Integer rows);
-
-    /**
-     * 资源库列表
-     * @return
-     */
-    List<Repository> findRepList();
 
     /**
      * 根据资源库id查询资源库中job作业内容树
