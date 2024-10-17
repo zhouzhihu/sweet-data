@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.provider.repository.service.SweetRepositoryService;
+import com.egrand.sweetdata.web.model.vo.RepositoryVO;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;
@@ -31,6 +32,14 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @return
      */
     RepositoryUrlInfo getRepositoryUrlInfoById(String id);
+
+    /**
+     * 获取项目资源库信息
+     * @param egdUser 当前用户
+     * @param projectId 项目ID
+     * @return 资源库列表
+     */
+    List<RepositoryVO> getProjectRepository(EgdUser egdUser, String projectId);
 
     /**
      * 获取资源库跳转连接
