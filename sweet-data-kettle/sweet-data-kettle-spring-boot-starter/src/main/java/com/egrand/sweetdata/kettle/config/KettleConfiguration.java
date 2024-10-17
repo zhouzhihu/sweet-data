@@ -4,6 +4,7 @@ import com.egrand.sweetdata.core.provider.Initializer;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DataPreviewProviderService;
 import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
+import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.kettle.server.KettleInitializerImpl;
 import com.egrand.sweetdata.kettle.server.database.DataBaseProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.database.DataPreviewProviderServiceImpl;
@@ -14,6 +15,7 @@ import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.kettle.server.properties.SweetRepositoryPoolProperties;
 import com.egrand.sweetdata.kettle.server.properties.SystemVariableProperties;
 import com.egrand.sweetdata.kettle.server.repository.service.KettleRepositoryProviderServiceImpl;
+import com.egrand.sweetdata.kettle.server.script.KettleScriptProviderServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -37,6 +39,15 @@ public class KettleConfiguration {
     @Bean
     public RepositoryProviderService repositoryProviderService() {
         return new KettleRepositoryProviderServiceImpl();
+    }
+
+    /**
+     * Kettle提供的脚本接口Service实现
+     * @return
+     */
+    @Bean
+    public ScriptProviderService scriptProviderService() {
+        return new KettleScriptProviderServiceImpl();
     }
 
     /**
