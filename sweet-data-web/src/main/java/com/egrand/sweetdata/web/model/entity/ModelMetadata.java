@@ -1,0 +1,43 @@
+package com.egrand.sweetdata.web.model.entity;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
+/**
+ * SQL模型实体
+ */
+@TableName("egd_data_model_metadata")
+@Data
+public class ModelMetadata {
+
+    @TableField("id")
+    private String id;
+
+    @TableField("model_id")
+    private String modelId;
+
+    @TableField("column_name")
+    private String columnName;
+
+    @TableField("column_chinese_name")
+    private String columnChineseName;
+
+    @TableField("column_type")
+    private String columnType;
+
+    @TableField("column_length")
+    private Integer columnLength;
+
+    @TableField("column_precision")
+    private Integer columnPrecision;
+
+    @TableField("column_description")
+    private String columnDescription;
+
+    @TableField("is_pk")
+    private Integer isPk;
+
+    @TableField("use_autoinc")
+    private Integer useAutoinc;
+}
