@@ -26,6 +26,9 @@ public class Model {
     @TableField("model_type")
     private String modelType;
 
+    @TableField("model_status")
+    private Integer modelStatus;
+
     @TableField("table_schema")
     private String tableSchema;
 
