@@ -38,6 +38,12 @@ public class ModelMetadata {
     @TableField("is_pk")
     private Integer isPk;
 
+    @TableField("is_not_null")
+    private Integer isNotNull;
+
     @TableField("use_autoinc")
     private Integer useAutoinc;
+
+    @TableField("order_no")
+    private Integer orderNo;
 }
