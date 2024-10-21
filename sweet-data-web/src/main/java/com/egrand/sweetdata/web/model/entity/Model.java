@@ -20,6 +20,9 @@ public class Model {
     @TableField("project_category_id")
     private String projectCategoryId;
 
+    @TableField("database_code")
+    private String databaseCode;
+
     @TableField("model_name")
     private String modelName;
 
