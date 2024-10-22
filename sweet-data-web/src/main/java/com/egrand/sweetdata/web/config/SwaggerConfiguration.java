@@ -40,7 +40,7 @@ public class SwaggerConfiguration {
 	@Bean
 	public Docket createRestApi() {
 		String basePackage = "com.egrand";
-		String ignoredParameterTypes = "";
+		String ignoredParameterTypes = "com.egrand.sweetdata.core.web.EgdUser";
 		List<Class> ignoreList = new ArrayList<>();
 		if(StrUtil.isNotEmpty(ignoredParameterTypes)){
 			StrUtil.split(ignoredParameterTypes, ',').forEach((ignore) -> {
