@@ -6,8 +6,10 @@ import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.dto.ProjectSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ProjectUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Project;
+import com.egrand.sweetdata.web.model.vo.ProjectCategoryVO;
 import com.egrand.sweetdata.web.model.vo.ProjectDatabaseVO;
 import com.egrand.sweetdata.web.model.vo.RepositoryVO;
+import com.egrand.sweetdata.web.service.ProjectCategoryService;
 import com.egrand.sweetdata.web.service.ProjectService;
 import com.egrand.sweetdata.web.service.RepositoryService;
 import io.swagger.annotations.Api;
@@ -30,6 +32,9 @@ public class ProjectController {
 
     @Autowired
     private RepositoryService repositoryService;
+
+    @Autowired
+    private ProjectCategoryService projectCategoryService;
 
     @ApiOperation(value = "保存实体", notes = "保存实体")
     @ResponseBody
@@ -65,14 +70,20 @@ public class ProjectController {
     }
 
     @ApiOperation(value = "获取项目关联的数据连接", notes = "获取项目关联的数据连接")
-    @GetMapping(value = "/database/{id}")
+    @GetMapping(value = "/{id}/database")
     public Result<List<ProjectDatabaseVO>> listDatabase(@EgdCurUser EgdUser egdUser, @PathVariable String id){
         return Result.ok(this.projectService.listDatabase(egdUser, id));
     }
 
     @ApiOperation(value = "获取项目关联的资源库", notes = "获取项目关联的资源库")
-    @GetMapping(value = "/repository/{id}")
+    @GetMapping(value = "/{id}/repository")
     public Result<List<RepositoryVO>> listRepository(@EgdCurUser EgdUser egdUser, @PathVariable String id){
         return Result.ok(this.repositoryService.getProjectRepository(egdUser, id));
+    }
+
+    @ApiOperation(value = "获取项目第一层子分类列表", notes = "获取项目第一层子分类列表")
+    @GetMapping(value = "/{id}/category")
+    public Result<List<ProjectCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+        return Result.ok(this.projectCategoryService.listFirstLevelByProject(egdUser, id));
     }
 }
