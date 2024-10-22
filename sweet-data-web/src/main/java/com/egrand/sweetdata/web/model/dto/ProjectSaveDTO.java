@@ -4,9 +4,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-/**
- * 项目VO
- */
 @Data
 @ApiModel(description = "项目保存DTO")
 public class ProjectSaveDTO {

@@ -30,13 +30,13 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
     }
 
     @Override
-    public Boolean update(EgdUser egdUser, ProjectUpdateDTO projectUpdateDTO) {
-        Project project = super.getById(projectUpdateDTO.getId());
-        project.setEditTime(new Date());
-        project.setEditUser(egdUser.getId());
+    public Boolean update(EgdUser egdUser, String id, ProjectUpdateDTO projectUpdateDTO) {
+        Project project = super.getById(id);
         if (project == null) {
             throw new SweetMessageException("当前项目不存在");
         }
+        project.setEditTime(new Date());
+        project.setEditUser(egdUser.getId());
         BeanUtil.copyProperties(projectUpdateDTO, project, new CopyOptions().setIgnoreNullValue(true));
         return super.updateById(project);
     }

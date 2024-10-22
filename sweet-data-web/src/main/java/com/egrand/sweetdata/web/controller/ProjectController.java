@@ -31,7 +31,7 @@ public class ProjectController {
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")
     @ResponseBody
     @PutMapping("/{id}")
-    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @RequestBody @Validated ProjectUpdateDTO projectUpdateDTO){
-        return Result.ok(this.projectService.update(egdUser, projectUpdateDTO));
+    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, String id, @RequestBody @Validated ProjectUpdateDTO projectUpdateDTO){
+        return Result.ok(this.projectService.update(egdUser, id, projectUpdateDTO));
     }
 }

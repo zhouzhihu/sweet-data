@@ -20,8 +20,9 @@ public interface ProjectService {
     /**
      * 更新项目
      * @param egdUser 当前用户
+     * @param id 更新实体ID
      * @param projectUpdateDTO 项目信息
-     * @return 项目
+     * @return 是否更新成功
      */
-    Boolean update(EgdUser egdUser, ProjectUpdateDTO projectUpdateDTO);
+    Boolean update(EgdUser egdUser, String id, ProjectUpdateDTO projectUpdateDTO);
 }
