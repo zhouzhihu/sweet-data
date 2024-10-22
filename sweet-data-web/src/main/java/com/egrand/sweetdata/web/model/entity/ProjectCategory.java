@@ -29,8 +29,8 @@ public class ProjectCategory {
     @TableField("code")
     private String code;
 
-    @TableField("category_type")
-    private String categoryType;
+    @TableField("order_no")
+    private Integer orderNo;
 
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     @TableField("add_time")
