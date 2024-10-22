@@ -43,6 +43,22 @@ public class ProjectController {
         return Result.ok(this.projectService.save(egdUser, projectSaveDTO));
     }
 
+    @ApiOperation(value = "根据ID查找数据", notes = "根据ID查找数据")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}")
+    public Result<Project> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        Project entity = this.projectService.getById(id);
+        if(null == entity)
+            return Result.error("您查询的实体不存在！");
+        return Result.ok(entity);
+    }
+
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")
     @ResponseBody
     @PutMapping("/{id}")

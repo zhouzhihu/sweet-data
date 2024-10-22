@@ -2,6 +2,7 @@ package com.egrand.sweetdata.web.controller;
 
 import com.egrand.sweetdata.core.enums.*;
 import com.egrand.sweetdata.core.interceptor.Result;
+import com.egrand.sweetdata.core.utils.DatabaseUtil;
 import com.egrand.sweetdata.core.utils.EnumUtil;
 import com.egrand.sweetdata.core.provider.execute.enums.RunTypeEnum;
 import com.egrand.sweetdata.web.model.entity.DatabaseAccessType;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -71,6 +73,35 @@ public class EnumsController {
     @GetMapping("/repositoryType")
     Result<List<EnumInfoDTO>> repositoryType() {
         return Result.ok(EnumUtil.getEnumInfo(RepTypeEnum.values()));
+    }
+
+    /**
+     * 数据模型类型枚举
+     *
+     * @return {@link Result}
+     */
+    @ApiOperation(value = "数据模型类型枚举")
+    @GetMapping("/modelType")
+    Result<List<EnumInfoDTO>> modelType() {
+        return Result.ok(EnumUtil.getEnumInfo(ModelTypeEnum.values()));
+    }
+
+    /**
+     * 数据库字段类型枚举
+     *
+     * @return {@link Result}
+     */
+    @ApiOperation(value = "数据库字段类型枚举")
+    @GetMapping("/databaseFieldType")
+    Result<List<EnumInfoDTO>> databaseFieldType() {
+        List<EnumInfoDTO> enumInfoDTOList = new ArrayList<>();
+        for (String fieldTypeCode : DatabaseUtil.fieldTypeCodes) {
+            EnumInfoDTO enumInfoDTO = new EnumInfoDTO();
+            enumInfoDTO.setCode(fieldTypeCode);
+            enumInfoDTO.setValue(fieldTypeCode);
+            enumInfoDTOList.add(enumInfoDTO);
+        }
+        return Result.ok(enumInfoDTOList);
     }
 
     /**

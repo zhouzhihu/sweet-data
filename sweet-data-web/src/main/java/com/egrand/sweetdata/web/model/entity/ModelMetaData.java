@@ -5,11 +5,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * SQL模型实体
+ * 模型结构实体
  */
 @TableName("egd_data_model_metadata")
 @Data
-public class ModelMetadata {
+public class ModelMetaData {
 
     @TableField("id")
     private String id;

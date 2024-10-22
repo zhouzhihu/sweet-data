@@ -2,6 +2,7 @@ package com.egrand.sweetdata.web.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.dto.ProjectCategorySaveDTO;
 import com.egrand.sweetdata.web.model.dto.ProjectCategoryUpdateDTO;
@@ -13,7 +14,7 @@ import java.util.List;
 /**
  * 项目分类Service
  */
-public interface ProjectCategoryService {
+public interface ProjectCategoryService extends IService<ProjectCategory> {
     /**
      * 保存项目分类
      * @param egdUser 当前用户

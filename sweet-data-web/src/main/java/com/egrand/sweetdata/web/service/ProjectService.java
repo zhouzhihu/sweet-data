@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.dto.ProjectUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Project;
@@ -11,7 +12,7 @@ import java.util.List;
 /**
  * 项目Service接口
  */
-public interface ProjectService {
+public interface ProjectService extends IService<Project> {
     /**
      * 保存项目
      * @param egdUser 当前用户
