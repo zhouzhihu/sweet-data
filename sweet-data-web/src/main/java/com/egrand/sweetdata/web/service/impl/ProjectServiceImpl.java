@@ -10,12 +10,18 @@ import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.dto.ProjectUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Project;
 import com.egrand.sweetdata.web.model.dto.ProjectSaveDTO;
+import com.egrand.sweetdata.web.model.vo.ProjectDatabaseVO;
 import com.egrand.sweetdata.web.service.ProjectService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> implements ProjectService {
+
+    @Autowired
+    private ProjectMapper projectMapper;
 
     @Override
     public Project save(EgdUser egdUser, ProjectSaveDTO projectSaveDTO) {
@@ -39,5 +45,20 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
         project.setEditUser(egdUser.getId());
         BeanUtil.copyProperties(projectUpdateDTO, project, new CopyOptions().setIgnoreNullValue(true));
         return super.updateById(project);
+    }
+
+    @Override
+    public Boolean delete(EgdUser egdUser, List<String> ids) {
+        return super.removeByIds(ids);
+    }
+
+    @Override
+    public List<Project> list(EgdUser egdUser) {
+        return super.list();
+    }
+
+    @Override
+    public List<ProjectDatabaseVO> listDatabase(EgdUser egdUser, String id) {
+        return this.projectMapper.listDatabase(id);
     }
 }

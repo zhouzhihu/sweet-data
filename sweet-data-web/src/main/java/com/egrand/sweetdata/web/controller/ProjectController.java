@@ -6,12 +6,19 @@ import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.dto.ProjectSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ProjectUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Project;
+import com.egrand.sweetdata.web.model.vo.ProjectDatabaseVO;
+import com.egrand.sweetdata.web.model.vo.RepositoryVO;
 import com.egrand.sweetdata.web.service.ProjectService;
+import com.egrand.sweetdata.web.service.RepositoryService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Api(tags = "项目管理API")
 @RequestMapping("/sweetData/project")
@@ -20,6 +27,9 @@ public class ProjectController {
 
     @Autowired
     private ProjectService projectService;
+
+    @Autowired
+    private RepositoryService repositoryService;
 
     @ApiOperation(value = "保存实体", notes = "保存实体")
     @ResponseBody
@@ -31,7 +41,38 @@ public class ProjectController {
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")
     @ResponseBody
     @PutMapping("/{id}")
-    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, String id, @RequestBody @Validated ProjectUpdateDTO projectUpdateDTO){
+    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated ProjectUpdateDTO projectUpdateDTO){
         return Result.ok(this.projectService.update(egdUser, id, projectUpdateDTO));
+    }
+
+    @ApiOperation(value = "批量删除数据", notes = "批量删除数据")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "ids",
+            value = "主键id，多个用逗号隔开",
+            required = true,
+            dataType = "array",
+            paramType = "form")
+    })
+    @DeleteMapping
+    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<String> ids) {
+        return Result.ok(this.projectService.delete(egdUser, ids));
+    }
+
+    @ApiOperation(value = "获取所有列表数据", notes = "获取所有列表数据")
+    @GetMapping(value = "/list")
+    public Result<List<Project>> list(@EgdCurUser EgdUser egdUser){
+        return Result.ok(this.projectService.list(egdUser));
+    }
+
+    @ApiOperation(value = "获取项目关联的数据连接", notes = "获取项目关联的数据连接")
+    @GetMapping(value = "/database/{id}")
+    public Result<List<ProjectDatabaseVO>> listDatabase(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+        return Result.ok(this.projectService.listDatabase(egdUser, id));
+    }
+
+    @ApiOperation(value = "获取项目关联的资源库", notes = "获取项目关联的资源库")
+    @GetMapping(value = "/repository/{id}")
+    public Result<List<RepositoryVO>> listRepository(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+        return Result.ok(this.repositoryService.getProjectRepository(egdUser, id));
     }
 }
