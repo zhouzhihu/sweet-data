@@ -111,6 +111,15 @@ public class ProjectCategoryServiceImpl extends ServiceImpl<ProjectCategoryMappe
     }
 
     @Override
+    public IPage<ProjectCategory> listFirstLevelPageByProject(EgdUser egdUser, Page<ProjectCategory> page, String projectId) {
+        LambdaQueryWrapper<ProjectCategory> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.orderByAsc(ProjectCategory::getOrderNo);
+        queryWrapper.eq(ProjectCategory::getProjectId, projectId);
+        queryWrapper.isNull(ProjectCategory::getParentId);
+        return this.baseMapper.selectPage(page, queryWrapper);
+    }
+
+    @Override
     public IPage<ProjectCategory> page(EgdUser egdUser, Page<ProjectCategory> page, String id) {
         LambdaQueryWrapper<ProjectCategory> queryWrapper;
         if (!"-1".equals(id)) {

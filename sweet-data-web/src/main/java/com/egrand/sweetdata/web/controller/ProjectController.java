@@ -1,8 +1,10 @@
 package com.egrand.sweetdata.web.controller;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
+import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.ProjectSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ProjectUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Project;
@@ -101,5 +103,12 @@ public class ProjectController {
     @GetMapping(value = "/{id}/category")
     public Result<List<ProjectCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable String id){
         return Result.ok(this.projectCategoryService.listFirstLevelByProject(egdUser, id));
+    }
+
+    @ApiOperation(value = "获取项目第一层分类分页", notes = "获取项目第一层分类分页")
+    @PostMapping(value = "/{id}/category/page")
+    public Result<IPage> listChildrenPage(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+                                          @RequestBody @Validated PageParams pageParams){
+        return Result.ok(this.projectCategoryService.listFirstLevelPageByProject(egdUser, pageParams.toPage(), id));
     }
 }
