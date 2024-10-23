@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.egrand.sweetdata.web.mapper.ModelMapper">
+    <!-- 获取资源库所有ID集合 -->
+    <select id="getPageByProject" resultType="com.egrand.sweetdata.web.model.entity.Model">
+        SELECT
+	        *
+        FROM
+	        egd_data_model t
+        WHERE
+	        t.project_category_id IN
+	        (
+	            SELECT
+	                t1.id
+                FROM
+                    egd_data_project_category t1
+                WHERE
+                    project_id = #{projectId,jdbcType=VARCHAR}
+            )
+    </select>
+</mapper>

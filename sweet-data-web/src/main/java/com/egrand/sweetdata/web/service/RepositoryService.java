@@ -32,7 +32,7 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @param projectId 项目ID
      * @return 资源库列表
      */
-    List<RepositoryVO> getProjectRepository(EgdUser egdUser, String projectId);
+    List<Repository> getProjectRepository(EgdUser egdUser, String projectId);
 
     /**
      * 加载资源库连接信息

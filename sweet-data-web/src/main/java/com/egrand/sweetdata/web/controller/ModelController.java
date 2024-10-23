@@ -1,8 +1,10 @@
 package com.egrand.sweetdata.web.controller;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
+import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Model;
@@ -66,5 +68,11 @@ public class ModelController {
     @DeleteMapping
     public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<String> ids) {
         return Result.ok(this.modelService.delete(egdUser, ids));
+    }
+
+    @ApiOperation(value = "根据项目分类获取数据模型分页数据", notes = "根据项目分类获取数据模型分页数据")
+    @PostMapping(value = "/category/{categoryId}/page")
+    public Result<IPage> page(@EgdCurUser EgdUser egdUser, @PathVariable String categoryId, @RequestBody @Validated PageParams pageParams){
+        return Result.ok(this.modelService.getPageByCategory(egdUser, pageParams.toPage(), categoryId));
     }
 }

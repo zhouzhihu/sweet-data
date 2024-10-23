@@ -3,6 +3,7 @@ package com.egrand.sweetdata.web.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -26,6 +27,9 @@ import java.util.List;
 
 @Service
 public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements ModelService {
+
+    @Autowired
+    private ModelMapper modelMapper;
 
     @Autowired
     private ModelMetaDataService modelMetaDataService;
@@ -120,7 +124,14 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public IPage<Model> page(EgdUser egdUser, Page<Model> page) {
-        return null;
+    public IPage<Model> getPageByCategory(EgdUser egdUser, Page<Model> page, String categoryId) {
+        LambdaQueryWrapper<Model> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Model::getProjectCategoryId, categoryId);
+        return this.baseMapper.selectPage(page, queryWrapper);
+    }
+
+    @Override
+    public IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, String projectId) {
+        return this.modelMapper.getPageByProject(page, projectId);
     }
 }

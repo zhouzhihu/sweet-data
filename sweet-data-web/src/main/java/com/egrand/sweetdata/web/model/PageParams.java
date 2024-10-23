@@ -26,7 +26,6 @@ public class PageParams {
     @ApiModelProperty(value = "降序字段，多个用逗号隔开")
     private String descs;
 
-
     public Page toPage() {
         Page page = new Page<>();
         page.setCurrent(this.getPage());

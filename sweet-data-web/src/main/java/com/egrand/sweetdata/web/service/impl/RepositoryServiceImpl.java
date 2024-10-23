@@ -54,20 +54,11 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
-    public List<RepositoryVO> getProjectRepository(EgdUser egdUser, String projectId) {
+    public List<Repository> getProjectRepository(EgdUser egdUser, String projectId) {
         LambdaQueryWrapper<Repository> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.orderByDesc(Repository::getEditTime);
         queryWrapper.eq(Repository::getProjectId, projectId);
-        List<Repository> repositoryList = repRepository.selectList(queryWrapper);
-        if (null == repositoryList || repositoryList.size() == 0)
-            return null;
-        List<RepositoryVO> repositoryVOList = new ArrayList<>();
-        for (Repository repository : repositoryList) {
-            RepositoryVO repositoryVO = new RepositoryVO();
-            BeanUtil.copyProperties(repository, repositoryVO);
-            repositoryVOList.add(repositoryVO);
-        }
-        return repositoryVOList;
+        return repRepository.selectList(queryWrapper);
     }
 
     @Override

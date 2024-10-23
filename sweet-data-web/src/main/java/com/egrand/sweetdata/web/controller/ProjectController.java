@@ -8,9 +8,11 @@ import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.ProjectSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ProjectUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Project;
+import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.model.vo.ProjectCategoryVO;
 import com.egrand.sweetdata.web.model.vo.ProjectDatabaseVO;
 import com.egrand.sweetdata.web.model.vo.RepositoryVO;
+import com.egrand.sweetdata.web.service.ModelService;
 import com.egrand.sweetdata.web.service.ProjectCategoryService;
 import com.egrand.sweetdata.web.service.ProjectService;
 import com.egrand.sweetdata.web.service.RepositoryService;
@@ -37,6 +39,9 @@ public class ProjectController {
 
     @Autowired
     private ProjectCategoryService projectCategoryService;
+
+    @Autowired
+    private ModelService modelService;
 
     @ApiOperation(value = "保存实体", notes = "保存实体")
     @ResponseBody
@@ -95,7 +100,7 @@ public class ProjectController {
 
     @ApiOperation(value = "获取项目关联的资源库", notes = "获取项目关联的资源库")
     @GetMapping(value = "/{id}/repository")
-    public Result<List<RepositoryVO>> listRepository(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+    public Result<List<Repository>> listRepository(@EgdCurUser EgdUser egdUser, @PathVariable String id){
         return Result.ok(this.repositoryService.getProjectRepository(egdUser, id));
     }
 
@@ -110,5 +115,12 @@ public class ProjectController {
     public Result<IPage> listChildrenPage(@EgdCurUser EgdUser egdUser, @PathVariable String id,
                                           @RequestBody @Validated PageParams pageParams){
         return Result.ok(this.projectCategoryService.listFirstLevelPageByProject(egdUser, pageParams.toPage(), id));
+    }
+
+    @ApiOperation(value = "获取项目数据模型分页", notes = "获取项目数据模型分页")
+    @PostMapping(value = "/{id}/model/page")
+    public Result<IPage> listModelPage(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+                                          @RequestBody @Validated PageParams pageParams){
+        return Result.ok(this.modelService.getPageByProject(egdUser, pageParams.toPage(), id));
     }
 }

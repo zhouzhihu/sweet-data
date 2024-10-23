@@ -47,10 +47,20 @@ public interface ModelService extends IService<Model> {
     List<Model> list(EgdUser egdUser);
 
     /**
-     * 获取数据模型分页信息
+     * 根据项目分类获取数据模型分页数据
      * @param egdUser 当前用户
      * @param page 分页信息
+     * @param categoryId 分类ID
      * @return 分页信息
      */
-    IPage<Model> page(EgdUser egdUser, Page<Model> page);
+    IPage<Model> getPageByCategory(EgdUser egdUser, Page<Model> page, String categoryId);
+
+    /**
+     * 根据项目获取数据模型分页数据
+     * @param egdUser 当前用户
+     * @param page 分页信息
+     * @param projectId 项目ID
+     * @return 分页信息
+     */
+    IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, String projectId);
 }
