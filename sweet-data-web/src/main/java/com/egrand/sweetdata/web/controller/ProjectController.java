@@ -11,7 +11,6 @@ import com.egrand.sweetdata.web.model.entity.Project;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.model.vo.ProjectCategoryVO;
 import com.egrand.sweetdata.web.model.vo.ProjectDatabaseVO;
-import com.egrand.sweetdata.web.model.vo.RepositoryVO;
 import com.egrand.sweetdata.web.service.ModelService;
 import com.egrand.sweetdata.web.service.ProjectCategoryService;
 import com.egrand.sweetdata.web.service.ProjectService;
@@ -90,6 +89,18 @@ public class ProjectController {
     @GetMapping(value = "/list")
     public Result<List<Project>> list(@EgdCurUser EgdUser egdUser){
         return Result.ok(this.projectService.list(egdUser));
+    }
+
+    @ApiOperation(value = "添加数据连接", notes = "添加数据连接")
+    @GetMapping(value = "/{id}/database/{databaseId}/add")
+    public Result<Boolean> addDatabase(@EgdCurUser EgdUser egdUser, @PathVariable String id, @PathVariable String databaseId) {
+        return Result.ok(this.projectService.addDatabase(egdUser, id, databaseId));
+    }
+
+    @ApiOperation(value = "删除数据连接", notes = "删除数据连接")
+    @GetMapping(value = "/{id}/database/{databaseId}/remove")
+    public Result<Boolean> removeDatabase(@EgdCurUser EgdUser egdUser, @PathVariable String id, @PathVariable String databaseId) {
+        return Result.ok(this.projectService.removeDatabase(egdUser, id, databaseId));
     }
 
     @ApiOperation(value = "获取项目关联的数据连接", notes = "获取项目关联的数据连接")

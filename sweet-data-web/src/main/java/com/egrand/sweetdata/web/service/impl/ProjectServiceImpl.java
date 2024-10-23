@@ -2,14 +2,17 @@ package com.egrand.sweetdata.web.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.utils.StringUtil;
+import com.egrand.sweetdata.web.mapper.ProjectDatabaseMapper;
 import com.egrand.sweetdata.web.mapper.ProjectMapper;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.dto.ProjectUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Project;
 import com.egrand.sweetdata.web.model.dto.ProjectSaveDTO;
+import com.egrand.sweetdata.web.model.entity.ProjectDatabase;
 import com.egrand.sweetdata.web.model.vo.ProjectDatabaseVO;
 import com.egrand.sweetdata.web.service.ProjectService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +25,9 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
 
     @Autowired
     private ProjectMapper projectMapper;
+
+    @Autowired
+    private ProjectDatabaseMapper projectDatabaseMapper;
 
     @Override
     public Project save(EgdUser egdUser, ProjectSaveDTO projectSaveDTO) {
@@ -55,6 +61,22 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
     @Override
     public List<Project> list(EgdUser egdUser) {
         return super.list();
+    }
+
+    @Override
+    public Boolean addDatabase(EgdUser egdUser, String id, String databaseId) {
+        ProjectDatabase projectDatabase = new ProjectDatabase();
+        projectDatabase.setProjectId(id);
+        projectDatabase.setDatabaseId(databaseId);
+        return this.projectDatabaseMapper.insert(projectDatabase) > 0;
+    }
+
+    @Override
+    public Boolean removeDatabase(EgdUser egdUser, String id, String databaseId) {
+        LambdaQueryWrapper<ProjectDatabase> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(ProjectDatabase::getProjectId, id);
+        queryWrapper.eq(ProjectDatabase::getDatabaseId, databaseId);
+        return this.projectDatabaseMapper.delete(queryWrapper) > 0;
     }
 
     @Override

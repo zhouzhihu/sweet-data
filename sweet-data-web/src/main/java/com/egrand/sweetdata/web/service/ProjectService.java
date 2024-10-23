@@ -46,6 +46,24 @@ public interface ProjectService extends IService<Project> {
     List<Project> list(EgdUser egdUser);
 
     /**
+     * 添加项目数据连接
+     * @param egdUser 当前用户
+     * @param id 项目ID
+     * @param databaseId 数据连接ID
+     * @return 是否成功
+     */
+    Boolean addDatabase(EgdUser egdUser, String id, String databaseId);
+
+    /**
+     * 删除项目数据连接
+     * @param egdUser 当前用户
+     * @param id 项目ID
+     * @param databaseId 数据连接ID
+     * @return 是否成功
+     */
+    Boolean removeDatabase(EgdUser egdUser, String id, String databaseId);
+
+    /**
      * 获取项目关联数据源信息
      * @param egdUser 当前用户
      * @param id 项目ID
