@@ -1,0 +1,126 @@
+package com.egrand.sweetdata.web.service.impl;
+
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.utils.StringUtil;
+import com.egrand.sweetdata.core.web.EgdUser;
+import com.egrand.sweetdata.web.mapper.ModelMapper;
+import com.egrand.sweetdata.web.model.dto.ModelMetaDataSaveDTO;
+import com.egrand.sweetdata.web.model.dto.ModelMetaDataUpdateDTO;
+import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
+import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
+import com.egrand.sweetdata.web.model.entity.Model;
+import com.egrand.sweetdata.web.model.entity.ModelMetaData;
+import com.egrand.sweetdata.web.service.ModelMetaDataService;
+import com.egrand.sweetdata.web.service.ModelService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+@Service
+public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements ModelService {
+
+    @Autowired
+    private ModelMetaDataService modelMetaDataService;
+
+    @Override
+    public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
+        Model model = BeanUtil.toBean(modelSaveDTO, Model.class);
+        String modelId = StringUtil.generateUniqueId();
+        model.setId(modelId);
+        model.setAddTime(new Date());
+        model.setAddUser(egdUser.getId());
+        model.setEditTime(new Date());
+        model.setEditUser(egdUser.getId());
+        super.save(model);
+        List<ModelMetaDataSaveDTO> modelMetaDataSaveDTOList = modelSaveDTO.getModelMetaDataSaveDTOList();
+        if (null != modelMetaDataSaveDTOList && modelMetaDataSaveDTOList.size() != 0) {
+            List<ModelMetaData> modelMetaDataList = new ArrayList<>();
+            modelMetaDataSaveDTOList.forEach(modelMetaDataSaveDTO -> {
+                ModelMetaData modelMetaData = BeanUtil.toBean(modelMetaDataSaveDTO, ModelMetaData.class);
+                modelMetaData.setId(StringUtil.generateUniqueId());
+                modelMetaData.setModelId(modelId);
+                modelMetaDataList.add(modelMetaData);
+            });
+            this.modelMetaDataService.saveBatch(modelMetaDataList);
+        }
+
+        return model;
+    }
+
+    @Override
+    public Boolean update(EgdUser egdUser, String id, ModelUpdateDTO modelUpdateDTO) {
+        Model model = super.getById(id);
+        if (model == null) {
+            throw new SweetMessageException("数据模型不存在");
+        }
+        model.setEditTime(new Date());
+        model.setEditUser(egdUser.getId());
+        BeanUtil.copyProperties(modelUpdateDTO, model, new CopyOptions().setIgnoreNullValue(true));
+        super.updateById(model);
+        List<ModelMetaDataUpdateDTO> modelMetaDataUpdateDTOList = modelUpdateDTO.getModelMetaDataUpdateDTOList();
+        if (null != modelMetaDataUpdateDTOList && modelMetaDataUpdateDTOList.size() != 0) {
+            // 计算需要删除数据模型结构
+            List<String> delModelMetaDataIdList = new ArrayList<>();
+            List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
+            modelMetaDataList.forEach(modelMetaData -> {
+                boolean isHave = false;
+                for (int i = 0; i < modelMetaDataUpdateDTOList.size(); i++) {
+                    ModelMetaDataUpdateDTO modelMetaDataUpdateDTO = modelMetaDataUpdateDTOList.get(i);
+                    if (modelMetaData.getId().equals(modelMetaDataUpdateDTO.getId()))
+                        isHave = true;
+                }
+                if (!isHave) {
+                    delModelMetaDataIdList.add(modelMetaData.getId());
+                }
+            });
+            this.modelMetaDataService.removeByIds(delModelMetaDataIdList);
+            // 计算需要更新和增加的数据模型结构
+            List<ModelMetaData> addModelMetaDataList = new ArrayList<>();
+            modelMetaDataUpdateDTOList.forEach(modelMetaDataUpdateDTO -> {
+                if (StrUtil.isNotEmpty(modelMetaDataUpdateDTO.getId())) {
+                    // 存在则更新数据模型结构
+                    ModelMetaData modelMetaData = this.modelMetaDataService.getById(modelMetaDataUpdateDTO.getId());
+                    if (null != modelMetaData) {
+                        BeanUtil.copyProperties(modelMetaDataUpdateDTO, modelMetaData, new CopyOptions().setIgnoreNullValue(true));
+                        this.modelMetaDataService.updateById(modelMetaData);
+                    }
+                } else {
+                    // 不存在则增加数据模型结构
+                    ModelMetaData modelMetaData = BeanUtil.toBean(modelMetaDataUpdateDTO, ModelMetaData.class);
+                    modelMetaData.setId(StringUtil.generateUniqueId());
+                    modelMetaData.setModelId(id);
+                    addModelMetaDataList.add(modelMetaData);
+                }
+            });
+            this.modelMetaDataService.saveBatch(addModelMetaDataList);
+        } else {
+            this.modelMetaDataService.deleteByModelId(egdUser, id);
+        }
+        return true;
+    }
+
+    @Override
+    public Boolean delete(EgdUser egdUser, List<String> ids) {
+        super.removeByIds(ids);
+        ids.forEach(id -> this.modelMetaDataService.deleteByModelId(egdUser, id));
+        return true;
+    }
+
+    @Override
+    public List<Model> list(EgdUser egdUser) {
+        return super.list();
+    }
+
+    @Override
+    public IPage<Model> page(EgdUser egdUser, Page<Model> page) {
+        return null;
+    }
+}

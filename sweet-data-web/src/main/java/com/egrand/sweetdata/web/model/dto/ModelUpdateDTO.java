@@ -1,0 +1,36 @@
+package com.egrand.sweetdata.web.model.dto;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@ApiModel(description = "模型更新DTO")
+public class ModelUpdateDTO {
+
+    @ApiModelProperty(value = "所属项目ID")
+    private String projectCategoryId;
+
+    @ApiModelProperty(value = "数据源编码")
+    private String databaseCode;
+
+    @ApiModelProperty(value = "模型名称")
+    private String modelName;
+
+    @ApiModelProperty(value = "模型类型")
+    private String modelType;
+
+    @ApiModelProperty(value = "表模式")
+    private String tableSchema;
+
+    @ApiModelProperty(value = "表名")
+    private String tableName;
+
+    @ApiModelProperty(value = "表描述")
+    private String tableDescription;
+
+    @ApiModelProperty(value = "表结构列表")
+    private List<ModelMetaDataUpdateDTO> modelMetaDataUpdateDTOList;
+}

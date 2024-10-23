@@ -1,0 +1,56 @@
+package com.egrand.sweetdata.web.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.egrand.sweetdata.core.web.EgdUser;
+import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
+import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
+import com.egrand.sweetdata.web.model.entity.Model;
+
+import java.util.List;
+
+/**
+ * 模型Service接口
+ */
+public interface ModelService extends IService<Model> {
+    /**
+     * 保存数据模型
+     * @param egdUser 当前用户
+     * @param modelSaveDTO 数据模型信息
+     * @return 数据连接
+     */
+    Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO);
+
+    /**
+     * 更新数据模型
+     * @param egdUser 当前用户
+     * @param id 更新实体ID
+     * @param modelUpdateDTO 数据模型信息
+     * @return 是否更新成功
+     */
+    Boolean update(EgdUser egdUser, String id, ModelUpdateDTO modelUpdateDTO);
+
+    /**
+     * 删除数据模型
+     * @param egdUser 当前用户
+     * @param ids 数据模型ID集合
+     * @return 是否成功
+     */
+    Boolean delete(EgdUser egdUser, List<String> ids);
+
+    /**
+     * 获取所有数据模型
+     * @param egdUser 当前用户
+     * @return 数据模型列表
+     */
+    List<Model> list(EgdUser egdUser);
+
+    /**
+     * 获取数据模型分页信息
+     * @param egdUser 当前用户
+     * @param page 分页信息
+     * @return 分页信息
+     */
+    IPage<Model> page(EgdUser egdUser, Page<Model> page);
+}
