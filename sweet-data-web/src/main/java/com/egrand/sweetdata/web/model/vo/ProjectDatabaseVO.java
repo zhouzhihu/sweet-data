@@ -9,6 +9,9 @@ import lombok.Data;
 @ApiModel(description = "项目关联数据连接信息")
 public class ProjectDatabaseVO extends DatabaseSaveDTO {
 
+    @ApiModelProperty(value = "数据连接ID")
+    private String id;
+
     @ApiModelProperty(value = "项目ID")
     private String projectId;
 
