@@ -5,7 +5,7 @@ import com.egrand.sweetdata.core.http.HttpModule;
 import com.egrand.sweetdata.kettle.server.utils.KettleLogUtil;
 import com.egrand.sweetdata.core.utils.CollectionUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
-import com.egrand.sweetdata.core.utils.JsonUtil;
+import com.egrand.sweetdata.core.utils.JsonUtils;
 import com.egrand.sweetdata.core.utils.SpringContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.ProgressNullMonitorListener;
@@ -91,7 +91,7 @@ public class TransExecute {
         }
         // 传入ktr需要的变量
         if (CollectionUtil.isNotEmpty(params)) {
-            log.info("传入kettle的参数：{}", JsonUtil.toJsonString(params));
+            log.info("传入kettle的参数：{}", JsonUtils.toString(params));
             params.forEach((String k, Object v) -> {
                 try {
                     trans.setParameterValue(k, v.toString());
