@@ -26,19 +26,19 @@ public class SweetMessageException extends RuntimeException {
     }
 
     public SweetMessageException(BaseEnum errorEnum, String errorMsg) {
-        super(MessageFormat.format("errorCode:{0}, errorMsg:{1}---->{2}", errorEnum.getCode(), errorEnum.getDesc(), errorMsg));
+        super(MessageFormat.format("{0}-{1}-{2}", errorEnum.getCode(), errorEnum.getDesc(), errorMsg));
         this.errorCode = errorEnum.getCode().toString();
         this.errorMsg = errorMsg;
     }
 
     public SweetMessageException(String errorCode, String errorMsg) {
-        super(MessageFormat.format("errorCode:{0}, errorMsg:{1}", errorCode, errorMsg));
+        super(MessageFormat.format("{0}-{1}", errorCode, errorMsg));
         this.errorCode = errorCode;
         this.errorMsg = errorMsg;
     }
 
     public SweetMessageException(String errorCode, String errorMsg, Throwable cause) {
-        super(MessageFormat.format("errorCode:{0}, errorMsg:{1}", errorCode, errorMsg), cause);
+        super(MessageFormat.format("{0}-{1}", errorCode, errorMsg), cause);
         this.errorCode = errorCode;
         this.errorMsg = errorMsg;
     }
