@@ -19,4 +19,7 @@ public class ModelSql {
 
     @TableField("sql")
     private String sql;
+
+    @TableField("sql_args")
+    private String sqlArgs;
 }

@@ -3,6 +3,7 @@ package com.egrand.sweetdata.web.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -16,10 +17,8 @@ import com.egrand.sweetdata.web.model.dto.ModelMetaDataSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelMetaDataUpdateDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
-import com.egrand.sweetdata.web.model.entity.Model;
-import com.egrand.sweetdata.web.model.entity.ModelMetaData;
-import com.egrand.sweetdata.web.service.ModelMetaDataService;
-import com.egrand.sweetdata.web.service.ModelService;
+import com.egrand.sweetdata.web.model.entity.*;
+import com.egrand.sweetdata.web.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -34,6 +33,18 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Autowired
     private ModelMetaDataService modelMetaDataService;
+
+    @Autowired
+    private ModelTableService modelTableService;
+
+    @Autowired
+    private ModelSqlService modelSqlService;
+
+    @Autowired
+    private ModelFileService modelFileService;
+
+    @Autowired
+    private ModelInterfaceService modelInterfaceService;
 
     @Override
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
@@ -60,10 +71,19 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         if (modelTypeEnum != null) {
             switch (modelTypeEnum) {
                 case TABLE:
+                    ModelTable modelTable = JSONUtil.toBean(modelSaveDTO.getExtendParams(), ModelTable.class);
+                    modelTable.setModelId(model.getId());
+                    this.modelTableService.save(modelTable);
                     break;
                 case SQL:
+                    ModelSql modelSql = JSONUtil.toBean(modelSaveDTO.getExtendParams(), ModelSql.class);
+                    modelSql.setModelId(model.getId());
+                    this.modelSqlService.save(modelSql);
                     break;
                 case FILE:
+                    ModelFile modelFile = JSONUtil.toBean(modelSaveDTO.getExtendParams(), ModelFile.class);
+                    modelFile.setModelId(model.getId());
+                    this.modelFileService.save(modelFile);
                     break;
                 case INTERFACE:
                     break;

@@ -1,0 +1,14 @@
+package com.egrand.sweetdata.web.service.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.web.mapper.ModelFileMapper;
+import com.egrand.sweetdata.web.model.entity.ModelFile;
+import com.egrand.sweetdata.web.service.ModelFileService;
+import org.springframework.stereotype.Service;
+
+/**
+ * 文件模型Service实现
+ */
+@Service
+public class ModelFileServiceImpl extends ServiceImpl<ModelFileMapper, ModelFile> implements ModelFileService {
+}
