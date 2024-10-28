@@ -8,6 +8,8 @@ import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Model;
+import com.egrand.sweetdata.web.model.entity.ModelMetaData;
+import com.egrand.sweetdata.web.service.ModelMetaDataService;
 import com.egrand.sweetdata.web.service.ModelService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -26,6 +28,9 @@ public class ModelController {
 
     @Autowired
     private ModelService modelService;
+
+    @Autowired
+    private ModelMetaDataService modelMetaDataService;
 
     @ApiOperation(value = "保存实体", notes = "保存实体")
     @ResponseBody
@@ -74,5 +79,18 @@ public class ModelController {
     @PostMapping(value = "/category/{categoryId}/page")
     public Result<IPage> page(@EgdCurUser EgdUser egdUser, @PathVariable String categoryId, @RequestBody @Validated PageParams pageParams){
         return Result.ok(this.modelService.getPageByCategory(egdUser, pageParams.toPage(), categoryId));
+    }
+
+    @ApiOperation(value = "根据模型ID查找模型结构数据", notes = "根据模型ID查找模型结构数据")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/modelMetaData")
+    public Result<List<ModelMetaData>> listModelMetaData(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelMetaDataService.listByModelId(egdUser, id));
     }
 }
