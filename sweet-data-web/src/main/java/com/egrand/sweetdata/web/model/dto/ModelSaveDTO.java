@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.model.dto;
 
+import com.alibaba.fastjson.JSONObject;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -32,4 +33,7 @@ public class ModelSaveDTO {
 
     @ApiModelProperty(value = "表结构列表")
     private List<ModelMetaDataSaveDTO> modelMetaDataSaveDTOList;
+
+    @ApiModelProperty(value = "扩展参数，用于存储不同模型类型的扩展参数")
+    private JSONObject extendParams;
 }

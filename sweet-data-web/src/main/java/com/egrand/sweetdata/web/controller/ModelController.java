@@ -39,6 +39,13 @@ public class ModelController {
         return Result.ok(this.modelService.save(egdUser, modelSaveDTO));
     }
 
+    @ApiOperation(value = "批量保存实体", notes = "批量保存实体")
+    @ResponseBody
+    @PostMapping("/batchSave")
+    public Result<List<Model>> batchSave(@EgdCurUser EgdUser egdUser, @RequestBody @Validated List<ModelSaveDTO> modelSaveDTOList) {
+        return Result.ok(this.modelService.save(egdUser, modelSaveDTOList));
+    }
+
     @ApiOperation(value = "根据ID查找数据", notes = "根据ID查找数据")
     @ApiImplicitParams({@ApiImplicitParam(
             name = "id",

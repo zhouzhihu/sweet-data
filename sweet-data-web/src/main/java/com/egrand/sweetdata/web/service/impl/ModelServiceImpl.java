@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
@@ -55,8 +56,29 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             });
             this.modelMetaDataService.saveBatch(modelMetaDataList);
         }
-
+        ModelTypeEnum modelTypeEnum = ModelTypeEnum.getEnum(model.getModelType());
+        if (modelTypeEnum != null) {
+            switch (modelTypeEnum) {
+                case TABLE:
+                    break;
+                case SQL:
+                    break;
+                case FILE:
+                    break;
+                case INTERFACE:
+                    break;
+            }
+        }
         return model;
+    }
+
+    @Override
+    public List<Model> save(EgdUser egdUser, List<ModelSaveDTO> modelSaveDTOList) {
+        List<Model> modelList = new ArrayList<>();
+        for (ModelSaveDTO modelSaveDTO : modelSaveDTOList) {
+            modelList.add(this.save(egdUser, modelSaveDTO));
+        }
+        return modelList;
     }
 
     @Override

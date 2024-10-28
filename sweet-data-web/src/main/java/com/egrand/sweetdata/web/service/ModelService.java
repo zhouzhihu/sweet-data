@@ -23,6 +23,14 @@ public interface ModelService extends IService<Model> {
     Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO);
 
     /**
+     * 批量保存数据模型
+     * @param egdUser 当前用户
+     * @param modelSaveDTOList 数据模型信息列表
+     * @return 数据连接
+     */
+    List<Model> save(EgdUser egdUser, List<ModelSaveDTO> modelSaveDTOList);
+
+    /**
      * 更新数据模型
      * @param egdUser 当前用户
      * @param id 更新实体ID
