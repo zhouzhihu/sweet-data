@@ -3,6 +3,7 @@ package com.egrand.sweetdata.web.model.entity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.egrand.sweetdata.core.provider.database.DataSourceWrap;
+import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
@@ -60,6 +61,9 @@ public class Database {
     @TableField("index_tbs")
     private String indexTbs;
 
+    @TableField("connector_setting")
+    private String connectorSetting;
+
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     @TableField("add_time")
     private Date addTime;
@@ -83,5 +87,23 @@ public class Database {
         dataSourceWrap.setUser(this.getUserName());
         dataSourceWrap.setPass(this.getPassword());
         return dataSourceWrap;
+    }
+
+    public DatasourceDTO toDatasourceDTO() {
+        DatasourceDTO datasourceDTO = new DatasourceDTO();
+        datasourceDTO.setDsName(this.getName());
+        datasourceDTO.setDescribe(this.getName());
+        datasourceDTO.setDsType(this.getDbType());
+        datasourceDTO.setDsUrl(this.getUrl());
+        datasourceDTO.setPort(this.getPort());
+        datasourceDTO.setDatabase(this.getDatabaseName());
+        datasourceDTO.setDbhost(this.getHostName());
+        datasourceDTO.setDriverClassName(this.getDriverClassName());
+        datasourceDTO.setDsUsername(this.getUserName());
+        datasourceDTO.setDsPassword(this.getPassword());
+        datasourceDTO.setDatasourceId(this.getCode());
+        datasourceDTO.setAccess(this.getDbAccess());
+        datasourceDTO.setDsConectorSetting(this.getConnectorSetting());
+        return datasourceDTO;
     }
 }

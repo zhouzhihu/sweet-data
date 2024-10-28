@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.model.dto;
 
+import com.egrand.sweetdata.core.provider.database.dto.AdvancedParametersDTO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -40,4 +41,13 @@ public class DatabaseSaveDTO {
 
     @ApiModelProperty(value = "索引表空间")
     private String indexTbs;
+
+    @ApiModelProperty(value = "自定义URL")
+    private String customUrl;
+
+    @ApiModelProperty(value = "自定义驱动")
+    private String customDriverClass;
+
+    @ApiModelProperty(value = "高级参数")
+    private AdvancedParametersDTO dsConnectorSetting;
 }
