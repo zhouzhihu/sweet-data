@@ -55,6 +55,31 @@ public interface ModelService extends IService<Model> {
     List<Model> list(EgdUser egdUser);
 
     /**
+     * 获取创建表语句
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return
+     */
+    String getCreateTableDDL(EgdUser egdUser, String id);
+
+    /**
+     * 执行创建表语句
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return
+     */
+    Boolean executeCreateDDL(EgdUser egdUser, String id);
+
+    /**
+     * 执行创建表语句
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @param ddl 创建表语句
+     * @return
+     */
+    Boolean executeCreateDDL(EgdUser egdUser, String id, String ddl);
+
+    /**
      * 根据项目分类获取数据模型分页数据
      * @param egdUser 当前用户
      * @param page 分页信息

@@ -20,11 +20,11 @@ import java.util.Map;
 public interface DatabaseService extends IService<Database> {
 
     /**
-     * 根据数据源ID查找数据库连接信息
-     * @param name 数据源名称
+     * 根据数据源编码查找数据库连接信息
+     * @param code 数据源编码
      * @return
      */
-    Database loadByDataSourceId(String name);
+    Database loadByDataSourceCode(String code);
 
     /**
      * 保存数据连接

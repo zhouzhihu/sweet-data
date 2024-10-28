@@ -4,16 +4,13 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.egrand.sweetdata.core.enums.DimensionMetricEnum;
 import com.egrand.sweetdata.core.provider.database.dto.*;
-import com.egrand.sweetdata.core.provider.database.vo.ModelFilterVO;
 import com.egrand.sweetdata.core.utils.JsonUtils;
-import com.egrand.sweetdata.kettle.server.database.dto.DatasourceExplainDTO;
 import com.egrand.sweetdata.kettle.server.database.vo.ConnectionDetailVO;
 import com.egrand.sweetdata.kettle.server.utils.json.JSONLinkedObject;
 import com.egrand.sweetdata.kettle.server.utils.json.XML;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.pentaho.di.core.database.Database;
 import org.pentaho.di.core.database.DatabaseMeta;
-import org.pentaho.di.core.encryption.KettleTwoWayPasswordEncoder;
 import org.pentaho.di.core.exception.KettleDatabaseException;
 import org.pentaho.di.core.exception.KettleXMLException;
 import org.pentaho.di.core.row.RowMetaInterface;
@@ -23,13 +20,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class JdbcUtils {
-    private static final Pattern URL_PATTERN = Pattern.compile("([\\w.]+):(\\d+)[:/]?([\\w.]+)?");
-    private static final Pattern TD_URL_PATTERN = Pattern.compile("([\\w.]+)/DATABASE=(\\w+).*DBS_PORT=(\\d+)");
-    private static final KettleTwoWayPasswordEncoder PASSWORD_ENCODER = new KettleTwoWayPasswordEncoder();
 
     /**
      * 获取数据源的schema
@@ -418,7 +410,7 @@ public class JdbcUtils {
      * @return
      * @throws KettleDatabaseException
      */
-    private static Database getDatabaseConnect(DatasourceDTO datasourceDTO) {
+    public static Database getDatabaseConnect(DatasourceDTO datasourceDTO) {
         ConnectionDetailVO connectionDetailVO = new ConnectionDetailVO();
         ConnectionDetailVO.ConnectionBean connectionBean = new ConnectionDetailVO.ConnectionBean();
         if (StrUtil.isNotEmpty(datasourceDTO.getDsConectorSetting())) {

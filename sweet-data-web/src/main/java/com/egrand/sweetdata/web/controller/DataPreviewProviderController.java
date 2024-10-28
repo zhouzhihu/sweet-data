@@ -41,7 +41,7 @@ public class DataPreviewProviderController {
     @PostMapping(value = "/previewData")
     public ResultBody<List<Map<String, Object>>> previewData(@EgdCurUser EgdUser egdUser,
                                                              @Validated @RequestBody PreviewDataVO previewDataVO) {
-        Database database = this.databaseService.loadByDataSourceId(previewDataVO.getDatabaseName());
+        Database database = this.databaseService.loadByDataSourceCode(previewDataVO.getDatabaseName());
         DataSourceWrap dataSourceWrap = database.toDataSourceWrap();
         dataSourceWrap.setDataSource(dataSourceRepositoryService.getDataSource(database.getCode()));
         return ResultBody.<List<Map<String, Object>>>ok().data(this.dataPreviewProviderService.previewData(dataSourceWrap, previewDataVO));
@@ -51,7 +51,7 @@ public class DataPreviewProviderController {
     @PostMapping(value = "/excelDownload")
     public void excelDownload(@EgdCurUser EgdUser egdUser, @Validated @RequestBody PreviewDownloadVO previewDownloadVO,
                               HttpServletResponse response) {
-        Database database = this.databaseService.loadByDataSourceId(previewDownloadVO.getDatabaseName());
+        Database database = this.databaseService.loadByDataSourceCode(previewDownloadVO.getDatabaseName());
         DataSourceWrap dataSourceWrap = database.toDataSourceWrap();
         dataSourceWrap.setDataSource(dataSourceRepositoryService.getDataSource(database.getCode()));
         dataPreviewProviderService.excelDownload(dataSourceWrap, previewDownloadVO, response);
@@ -61,7 +61,7 @@ public class DataPreviewProviderController {
     @PostMapping(value = "/excelDownloadByNativeSql")
     public void excelDownloadByNativeSql(@EgdCurUser EgdUser egdUser, @Validated @RequestBody PreviewDownloadVO previewDownloadVO,
                                          HttpServletResponse response) {
-        Database database = this.databaseService.loadByDataSourceId(previewDownloadVO.getDatabaseName());
+        Database database = this.databaseService.loadByDataSourceCode(previewDownloadVO.getDatabaseName());
         DataSourceWrap dataSourceWrap = database.toDataSourceWrap();
         dataSourceWrap.setDataSource(dataSourceRepositoryService.getDataSource(database.getCode()));
         dataPreviewProviderService.excelDownloadByNativeSql(dataSourceWrap, previewDownloadVO, response);

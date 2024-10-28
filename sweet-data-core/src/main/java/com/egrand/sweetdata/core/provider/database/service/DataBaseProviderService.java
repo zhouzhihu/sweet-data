@@ -1,12 +1,9 @@
 package com.egrand.sweetdata.core.provider.database.service;
 
 import com.egrand.sweetdata.core.interceptor.ResultBody;
-import com.egrand.sweetdata.core.provider.database.DataSourceWrap;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
-import com.egrand.sweetdata.core.provider.database.vo.CreateTableVO;
-import com.egrand.sweetdata.core.provider.database.vo.ExecuteDDLVO;
 
 import java.util.List;
 import java.util.Map;
@@ -17,19 +14,19 @@ import java.util.Map;
 public interface DataBaseProviderService {
     /**
      * 建表语句生成
-     * @param dataSourceWrap 数据源包装对象
-     * @param createTableVO 建表实体类
+     * @param datasourceDTO 数据源实体
+     * @param basicModelDTO 建表模型类
      * @return
      */
-    ResultBody<String> getCreateTableDDL(DataSourceWrap dataSourceWrap, CreateTableVO createTableVO);
+    String getCreateTableDDL(DatasourceDTO datasourceDTO, BasicModelDTO basicModelDTO) throws Exception;
 
     /**
      *
-     * @param dataSourceWrap 数据源包装对象
-     * @param executeDDLVO 执行建表语句实体
+     * @param datasourceDTO 数据源实体
+     * @param ddl 执行建表语句
      * @return
      */
-    ResultBody<Boolean> executeCreateDDL(DataSourceWrap dataSourceWrap, ExecuteDDLVO executeDDLVO);
+    Boolean executeCreateDDL(DatasourceDTO datasourceDTO, String ddl) throws Exception;
 
     /**
      * 获取数据库的URL连接字符串

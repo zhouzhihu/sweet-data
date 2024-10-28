@@ -2,13 +2,11 @@ package com.egrand.sweetdata.kettle.server.database;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
+import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.ResultBody;
 import com.egrand.sweetdata.core.provider.database.DataSourceWrap;
 import com.egrand.sweetdata.core.provider.database.dto.*;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
-import com.egrand.sweetdata.core.provider.database.vo.CreateTableVO;
-import com.egrand.sweetdata.core.provider.database.vo.ExecuteDDLVO;
-import com.egrand.sweetdata.core.provider.database.vo.FieldsInfoVO;
 import com.egrand.sweetdata.core.utils.JsonUtils;
 import com.egrand.sweetdata.kettle.server.database.vo.ConnectionDetailVO;
 import com.egrand.sweetdata.kettle.server.utils.JdbcUtils;
@@ -20,7 +18,6 @@ import org.apache.commons.lang.StringUtils;
 import org.pentaho.di.core.database.Database;
 import org.pentaho.di.core.database.DatabaseMeta;
 import org.pentaho.di.core.database.DatabaseTestResults;
-import org.pentaho.di.core.exception.KettleDatabaseException;
 import org.pentaho.di.core.row.RowMeta;
 import org.pentaho.di.core.row.RowMetaInterface;
 import org.pentaho.di.core.row.ValueMetaInterface;
@@ -36,138 +33,133 @@ import java.util.Map;
 @Slf4j
 public class DataBaseProviderServiceImpl implements DataBaseProviderService {
     @Override
-    public ResultBody<String> getCreateTableDDL(DataSourceWrap dataSourceWrap, CreateTableVO createTableVO) {
-        Database database = null;
+    public String getCreateTableDDL(DatasourceDTO datasourceDTO, BasicModelDTO basicModelDTO) throws Exception {
+        final Database database = JdbcUtils.getDatabaseConnect(datasourceDTO);
         try {
-            database = generateDataBase(dataSourceWrap, createTableVO.getDatabaseName());
-            List<FieldsInfoVO> fieldsInfoVOS = createTableVO.getFieldsInfos();
+            List<BasicModelMetaDataDTO> modelMetaDataList = basicModelDTO.getModelMetaDataList();
             RowMetaInterface rowMetaInterface = new RowMeta();
-            for (FieldsInfoVO fieldsInfoVO : fieldsInfoVOS) {
-                String name = removeSelfQuoteStr(fieldsInfoVO.getName());
+            for (BasicModelMetaDataDTO basicModelMetaDataDTO : modelMetaDataList) {
+                String name = removeSelfQuoteStr(basicModelMetaDataDTO.getColumnName());
                 ValueMetaInterface valueMetaInterface;
-                switch (ValueMetaInterface.getTypeCode(fieldsInfoVO.getType())) {
+                switch (ValueMetaInterface.getTypeCode(basicModelMetaDataDTO.getColumnType())) {
                     case ValueMetaInterface.TYPE_NONE:
                         valueMetaInterface = new ValueMetaNone();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_NUMBER:
                         valueMetaInterface = new ValueMetaNumber();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision() < 0 ? 0 : fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision() < 0 ? 0 : basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_STRING:
                         valueMetaInterface = new ValueMetaString();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_DATE:
                         valueMetaInterface = new ValueMetaDate();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_BOOLEAN:
                         valueMetaInterface = new ValueMetaBoolean();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_INTEGER:
                         valueMetaInterface = new ValueMetaInteger();
                         valueMetaInterface.setName(name);
 
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_BIGNUMBER:
                         valueMetaInterface = new ValueMetaBigNumber();
                         valueMetaInterface.setName(name);
 
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision() < 0 ? 0 : fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision() < 0 ? 0 : basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_SERIALIZABLE:
                         valueMetaInterface = new ValueMetaSerializable();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_BINARY:
                         valueMetaInterface = new ValueMetaBinary();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_TIMESTAMP:
                         valueMetaInterface = new ValueMetaTimestamp();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     case ValueMetaInterface.TYPE_INET:
                         valueMetaInterface = new ValueMetaInternetAddress();
                         valueMetaInterface.setName(name);
-                        valueMetaInterface.setLength(fieldsInfoVO.getLength());
-                        valueMetaInterface.setPrecision(fieldsInfoVO.getPrecision());
+                        valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
+                        valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
                         break;
                     default:
-                        return ResultBody.<String>failed().data("").msg("不支持的数据类型：" + fieldsInfoVO.getType());
+                        throw new SweetMessageException("不支持的数据类型：" + basicModelMetaDataDTO.getColumnType());
                 }
                 rowMetaInterface.addValueMeta(valueMetaInterface);
             }
-            String schema = createTableVO.getSchema();
-            String tableName = schema != null && !schema.equals("") ? schema + "." + createTableVO.getTableName() : createTableVO.getTableName();
-            String tk = createTableVO.getTk();
-            Boolean use_autoinc = createTableVO.isUseAutoinc();
-            String pk = createTableVO.getPk();
-            boolean semicolon = createTableVO.isSemicolon();
+            String schema = basicModelDTO.getTableSchema();
+            String tableName = schema != null && !schema.equals("") ? schema + "." + basicModelDTO.getTableName() : basicModelDTO.getTableName();
+            String pk = "";
+            Boolean use_autoinc = false;
+            for (BasicModelMetaDataDTO basicModelMetaDataDTO : modelMetaDataList) {
+                if (1 == basicModelMetaDataDTO.getIsPk()) {
+                    pk = basicModelMetaDataDTO.getColumnName();
+                    if (1 == basicModelMetaDataDTO.getUseAutoinc())
+                        use_autoinc = true;
+                }
+            }
+            boolean semicolon = false;
             String createSql;
             DatabaseMeta databaseMeta = database.getDatabaseMeta();
             databaseMeta.quoteReservedWords(rowMetaInterface);
-            String quotedTk = tk != null ? databaseMeta.quoteField(tk) : null;
-            if (database.checkTableExists(createTableVO.getSchema(), createTableVO.getTableName())) {
-                createSql = database.getAlterTableStatement(tableName, rowMetaInterface, quotedTk, use_autoinc, pk, semicolon);
-
+            if (database.checkTableExists(basicModelDTO.getTableSchema(), basicModelDTO.getTableName())) {
+                createSql = database.getAlterTableStatement(tableName, rowMetaInterface, null, use_autoinc, pk, semicolon);
                 //没有变化
                 if (StringUtil.isEmpty(createSql)) {
-                    return ResultBody.<String>failed().data("").msg("无执行SQL");
-
+                    throw new SweetMessageException("无执行SQL！");
                 }
-                return ResultBody.successDef(createSql);
+                return createSql;
 
             } else {
-                createSql = database.getCreateTableStatement(tableName, rowMetaInterface, quotedTk, use_autoinc, pk, semicolon);
+                createSql = database.getCreateTableStatement(tableName, rowMetaInterface, null, use_autoinc, pk, semicolon);
                 log.info("create sql is :{}", createSql);
                 if (createSql != null && !createSql.equals("")) {
-                    return ResultBody.successDef(createSql);
+                    return createSql;
                 } else {
-                    return ResultBody.<String>failed().data("").msg("建表语句生成失败！");
+                    throw new SweetMessageException("建表语句生成失败！");
 
                 }
             }
-
-        } catch (Exception e) {
-            log.error(e.getMessage(), e);
-            return ResultBody.<String>failed().data("").msg(e.getMessage());
         } finally {
-            if (database != null) {
-                database.disconnect();
-            }
+            database.disconnect();
         }
     }
 
     @Override
-    public ResultBody<Boolean> executeCreateDDL(DataSourceWrap dataSourceWrap, ExecuteDDLVO executeDDLVO) {
-        Database database = null;
+    public Boolean executeCreateDDL(DatasourceDTO datasourceDTO, String ddl) throws Exception {
+        final Database database = JdbcUtils.getDatabaseConnect(datasourceDTO);
         PreparedStatement preparedStatement = null;
         try {
-            database = generateDataBase(dataSourceWrap, executeDDLVO.getDatabaseName());
             //有多行sql同时执行的话，一条一条执行
-            List<String> sqlList = Arrays.asList(executeDDLVO.getDdl().trim().replaceAll("\n", " ").split(";"));
+            List<String> sqlList = Arrays.asList(ddl.trim().replaceAll("\n", " ").split(";"));
             if (!sqlList.isEmpty()) {
                 for (int i = 0; i < sqlList.size(); i++) {
                     if (StringUtils.isNotBlank(sqlList.get(i))) {
@@ -176,9 +168,7 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
                     }
                 }
             }
-            return ResultBody.ok();
-        } catch (SQLException | KettleDatabaseException e) {
-            return ResultBody.<Boolean>failed().msg(e.getMessage());
+            return true;
         } finally {
             if (preparedStatement != null) {
                 try {

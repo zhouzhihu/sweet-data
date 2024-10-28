@@ -10,6 +10,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
+import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
+import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelMapper;
@@ -45,6 +48,12 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Autowired
     private ModelInterfaceService modelInterfaceService;
+
+    @Autowired
+    private DataBaseProviderService dataBaseProviderService;
+
+    @Autowired
+    private DatabaseService databaseService;
 
     @Override
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
@@ -166,6 +175,54 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
+    public String getCreateTableDDL(EgdUser egdUser, String id) {
+        Model model = super.getById(id);
+        List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
+        if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        BasicModelDTO basicModelDTO = this.parseModelToBasicModel(model, modelMetaDataList);
+        Database database = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
+        if (database == null)
+            throw new SweetMessageException("数据连接不存在");
+        try {
+            return this.dataBaseProviderService.getCreateTableDDL(database.toDatasourceDTO(), basicModelDTO);
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
+    }
+
+    @Override
+    public Boolean executeCreateDDL(EgdUser egdUser, String id) {
+        Model model = super.getById(id);
+        if (null == model)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        Database database = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
+        if (database == null)
+            throw new SweetMessageException("数据连接不存在");
+        String ddl = this.getCreateTableDDL(egdUser, id);
+        try {
+            return this.dataBaseProviderService.executeCreateDDL(database.toDatasourceDTO(), ddl);
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
+    }
+
+    @Override
+    public Boolean executeCreateDDL(EgdUser egdUser, String id, String ddl) {
+        Model model = super.getById(id);
+        if (null == model)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        Database database = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
+        if (database == null)
+            throw new SweetMessageException("数据连接不存在");
+        try {
+            return this.dataBaseProviderService.executeCreateDDL(database.toDatasourceDTO(), ddl);
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
+    }
+
+    @Override
     public IPage<Model> getPageByCategory(EgdUser egdUser, Page<Model> page, String categoryId) {
         LambdaQueryWrapper<Model> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Model::getProjectCategoryId, categoryId);
@@ -175,5 +232,26 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     @Override
     public IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, String projectId) {
         return this.modelMapper.getPageByProject(page, projectId);
+    }
+
+    private BasicModelDTO parseModelToBasicModel(Model model, List<ModelMetaData> modelMetaDataList) {
+        BasicModelDTO basicModelDTO = new BasicModelDTO();
+        basicModelDTO.setTableSchema(model.getTableSchema());
+        basicModelDTO.setTableName(model.getTableName());
+        List<BasicModelMetaDataDTO> basicModelMetaDataDTOList = new ArrayList<>();
+        for (ModelMetaData modelMetaData : modelMetaDataList) {
+            BasicModelMetaDataDTO basicModelMetaDataDTO = new BasicModelMetaDataDTO();
+            basicModelMetaDataDTO.setColumnName(modelMetaData.getColumnName());
+            basicModelMetaDataDTO.setColumnChineseName(modelMetaData.getColumnChineseName());
+            basicModelMetaDataDTO.setColumnType(modelMetaData.getColumnType());
+            basicModelMetaDataDTO.setColumnLength(modelMetaData.getColumnLength());
+            basicModelMetaDataDTO.setColumnPrecision(modelMetaData.getColumnPrecision());
+            basicModelMetaDataDTO.setColumnDescription(modelMetaData.getColumnDescription());
+            basicModelMetaDataDTO.setIsPk(modelMetaData.getIsPk());
+            basicModelMetaDataDTO.setUseAutoinc(modelMetaData.getUseAutoinc());
+            basicModelMetaDataDTOList.add(basicModelMetaDataDTO);
+        }
+        basicModelDTO.setModelMetaDataList(basicModelMetaDataDTOList);
+        return basicModelDTO;
     }
 }

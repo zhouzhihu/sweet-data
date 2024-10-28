@@ -38,9 +38,9 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     private DataBaseProviderService dataBaseProviderService;
 
     @Override
-    public Database loadByDataSourceId(String name) {
+    public Database loadByDataSourceCode(String code) {
         QueryWrapper<Database> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("name", name);
+        queryWrapper.eq("code", code);
         return this.databaseMapper.selectOne(queryWrapper);
     }
 

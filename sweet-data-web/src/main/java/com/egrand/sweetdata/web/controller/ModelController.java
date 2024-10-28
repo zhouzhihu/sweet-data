@@ -100,4 +100,30 @@ public class ModelController {
     public Result<List<ModelMetaData>> listModelMetaData(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
         return Result.ok(this.modelMetaDataService.listByModelId(egdUser, id));
     }
+
+    @ApiOperation(value = "获取模型创建表DDL", notes = "获取模型创建表DDL")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/ddl")
+    public Result<String> getCreateTableDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.getCreateTableDDL(egdUser, id));
+    }
+
+    @ApiOperation(value = "执行创建表模型DDL", notes = "执行创建表模型DDL")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/createDDL")
+    public Result<Boolean> executeCreateDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody String ddl) {
+        return Result.ok(this.modelService.executeCreateDDL(egdUser, id, ddl));
+    }
 }
