@@ -89,6 +89,14 @@ public interface ModelService extends IService<Model> {
     IPage<Model> getPageByCategory(EgdUser egdUser, Page<Model> page, String categoryId);
 
     /**
+     * 根据项目分类获取数据模型列表数据
+     * @param egdUser 当前用户
+     * @param categoryId 分类ID
+     * @return 模型列表
+     */
+    List<Model> listByCategory(EgdUser egdUser, String categoryId);
+
+    /**
      * 根据项目获取数据模型分页数据
      * @param egdUser 当前用户
      * @param page 分页信息

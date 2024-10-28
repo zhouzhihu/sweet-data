@@ -88,6 +88,12 @@ public class ModelController {
         return Result.ok(this.modelService.getPageByCategory(egdUser, pageParams.toPage(), categoryId));
     }
 
+    @ApiOperation(value = "根据项目分类获取数据模型列表数据", notes = "根据项目分类获取数据模型列表数据")
+    @PostMapping(value = "/category/{categoryId}/list")
+    public Result<List<Model>> listByCategory(@EgdCurUser EgdUser egdUser, @PathVariable String categoryId, @RequestBody @Validated PageParams pageParams){
+        return Result.ok(this.modelService.listByCategory(egdUser, categoryId));
+    }
+
     @ApiOperation(value = "根据模型ID查找模型结构数据", notes = "根据模型ID查找模型结构数据")
     @ApiImplicitParams({@ApiImplicitParam(
             name = "id",
