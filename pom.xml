@@ -57,6 +57,7 @@
         <module>sweet-data-websocket</module>
         <module>sweet-data-kettle</module>
         <module>sweet-data-database</module>
+        <module>sweet-data-api</module>
     </modules>
 
     <dependencyManagement>
