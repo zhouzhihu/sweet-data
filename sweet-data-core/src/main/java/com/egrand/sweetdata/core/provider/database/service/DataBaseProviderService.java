@@ -1,6 +1,5 @@
 package com.egrand.sweetdata.core.provider.database.service;
 
-import com.egrand.sweetdata.core.interceptor.ResultBody;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
