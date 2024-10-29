@@ -8,14 +8,17 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetapi.core.model.PageResult;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
+import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelMapper;
+import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.ModelMetaDataSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelMetaDataUpdateDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
@@ -24,9 +27,9 @@ import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import org.springframework.util.StringUtils;
+
+import java.util.*;
 
 @Service
 public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements ModelService {
@@ -51,6 +54,9 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Autowired
     private DataBaseProviderService dataBaseProviderService;
+
+    @Autowired
+    private DatabaseQueryProviderService databaseQueryProviderService;
 
     @Autowired
     private DatabaseService databaseService;
@@ -241,6 +247,69 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         return this.modelMapper.getPageByProject(page, projectId);
     }
 
+    @Override
+    public List<Map<String, Object>> listModelData(EgdUser egdUser, String id) {
+        Model model = super.getById(id);
+        List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
+        if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        String sql = this.getModelSelectSQL(model, modelMetaDataList);
+        try {
+            return databaseQueryProviderService.preViewList(model.getDatabaseCode(), sql);
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
+    }
+
+    @Override
+    public PageResult getModelDataPage(EgdUser egdUser, String id, PageParams pageParams) {
+        Model model = super.getById(id);
+        List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
+        if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        String sql = this.getModelSelectSQL(model, modelMetaDataList);
+        try {
+            PageResult pageResult = (PageResult) databaseQueryProviderService.preViewPage(model.getDatabaseCode(), sql,
+                    pageParams.getPage(), pageParams.getLimit());
+            Map<String, Object> colMapping = new HashMap<>();
+            modelMetaDataList.forEach(modelMetaData -> {
+                colMapping.put(modelMetaData.getColumnName(), modelMetaData.getColumnChineseName());
+            });
+            pageResult.setExtra(colMapping);
+            return pageResult;
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
+    }
+
+    /**
+     * 获取模型
+     * @param model
+     * @param modelMetaDataList
+     * @return
+     */
+    private String getModelSelectSQL(Model model, List<ModelMetaData> modelMetaDataList) {
+        String schema = model.getTableSchema();
+        String tableName = model.getTableName();
+        StringBuilder stringBuilder = new StringBuilder("select ");
+        for (int i = 0, size = modelMetaDataList.size(); i < size; i++) {
+            stringBuilder.append(modelMetaDataList.get(i).getColumnName() + ",");
+        }
+        stringBuilder.deleteCharAt(stringBuilder.length() - 1);
+        if (StringUtils.isEmpty(schema)) {
+            stringBuilder.append(" from  " + tableName);
+        } else {
+            stringBuilder.append(" from  " + schema + "." + tableName);
+        }
+        return stringBuilder.toString();
+    }
+
+    /**
+     * 模型转换为BasicModelDTO
+     * @param model 模型实体
+     * @param modelMetaDataList 模型结构
+     * @return
+     */
     private BasicModelDTO parseModelToBasicModel(Model model, List<ModelMetaData> modelMetaDataList) {
         BasicModelDTO basicModelDTO = new BasicModelDTO();
         basicModelDTO.setTableSchema(model.getTableSchema());

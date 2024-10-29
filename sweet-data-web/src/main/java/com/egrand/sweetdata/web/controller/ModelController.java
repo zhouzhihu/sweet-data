@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.web.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.egrand.sweetapi.core.model.PageResult;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
@@ -20,6 +21,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Api(tags = "数据模型API")
 @RequestMapping("/sweetData/model")
@@ -131,5 +133,44 @@ public class ModelController {
     @PostMapping("/{id}/createDDL")
     public Result<Boolean> executeCreateDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody String ddl) {
         return Result.ok(this.modelService.executeCreateDDL(egdUser, id, ddl));
+    }
+
+    @ApiOperation(value = "执行模型物理化", notes = "执行模型物理化")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/createModelDDL")
+    public Result<Boolean> executeCreateModelDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.executeCreateDDL(egdUser, id));
+    }
+
+    @ApiOperation(value = "预览模型数据列表", notes = "预览模型数据列表")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/list")
+    public Result<List<Map<String, Object>>> listModelData(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.listModelData(egdUser, id));
+    }
+
+    @ApiOperation(value = "预览模型数据分页", notes = "预览模型数据分页")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/page")
+    public Result<PageResult> getModelDataPage(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated PageParams pageParams) {
+        return Result.ok(this.modelService.getModelDataPage(egdUser, id, pageParams));
     }
 }

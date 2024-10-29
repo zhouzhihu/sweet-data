@@ -3,12 +3,15 @@ package com.egrand.sweetdata.web.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.egrand.sweetapi.core.model.PageResult;
 import com.egrand.sweetdata.core.web.EgdUser;
+import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Model;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 模型Service接口
@@ -104,4 +107,21 @@ public interface ModelService extends IService<Model> {
      * @return 分页信息
      */
     IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, String projectId);
+
+    /**
+     * 获取预览模型数据列表
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 模型数据列表
+     */
+    List<Map<String, Object>> listModelData(EgdUser egdUser, String id);
+
+    /**
+     * 获取预览模型数据分页信息
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @param pageParams 分页参数
+     * @return
+     */
+    PageResult getModelDataPage(EgdUser egdUser, String id, PageParams pageParams);
 }
