@@ -6,6 +6,7 @@ import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.web.model.dto.ModelInterfaceRunDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Model;
@@ -172,5 +173,25 @@ public class ModelController {
     @PostMapping("/{id}/page")
     public Result<PageResult> getModelDataPage(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated PageParams pageParams) {
         return Result.ok(this.modelService.getModelDataPage(egdUser, id, pageParams));
+    }
+
+    @ApiOperation(value = "运行接口模型脚本获取列名", notes = "运行接口模型脚本获取列名")
+    @ResponseBody
+    @PostMapping("/runScript")
+    public Result<List<String>> runScript(@EgdCurUser EgdUser egdUser, @RequestBody @Validated ModelInterfaceRunDTO modelInterfaceRunDTO) {
+        return Result.ok(this.modelService.runScript(egdUser, modelInterfaceRunDTO));
+    }
+
+    @ApiOperation(value = "根据模型ID运行接口模型脚本获取列名", notes = "根据模型ID运行接口模型脚本获取列名")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/runScript")
+    public Result<List<String>> runScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.runScript(egdUser, id));
     }
 }

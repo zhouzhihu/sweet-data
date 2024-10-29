@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetapi.core.model.PageResult;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.web.model.dto.ModelInterfaceRunDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Model;
@@ -124,4 +125,20 @@ public interface ModelService extends IService<Model> {
      * @return
      */
     PageResult getModelDataPage(EgdUser egdUser, String id, PageParams pageParams);
+
+    /**
+     * 运行接口类数据模型脚本
+     * @param egdUser 当前用户
+     * @param modelInterfaceRunDTO 接口模型运行参数
+     * @return 执行后列名集合
+     */
+    List<String> runScript(EgdUser egdUser, ModelInterfaceRunDTO modelInterfaceRunDTO);
+
+    /**
+     * 运行接口类数据模型脚本
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 执行后列名集合
+     */
+    List<String> runScript(EgdUser egdUser, String id);
 }

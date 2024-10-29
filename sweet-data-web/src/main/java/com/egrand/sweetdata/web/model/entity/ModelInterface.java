@@ -14,18 +14,9 @@ public class ModelInterface {
     @TableField("model_id")
     private String modelId;
 
-    @TableField("request_method")
-    private String requestMethod;
+    @TableField("script")
+    private String script;
 
-    @TableField("request_url")
-    private String requestUrl;
-
-    @TableField("request_params")
-    private String requestParams;
-
-    @TableField("request_headers")
-    private String requestHeaders;
-
-    @TableField("request_body")
-    private String requestBody;
+    @TableField("run_args")
+    private String runArgs;
 }

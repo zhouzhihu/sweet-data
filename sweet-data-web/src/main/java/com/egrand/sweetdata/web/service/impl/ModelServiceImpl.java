@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetapi.core.model.PageResult;
+import com.egrand.sweetdata.api.service.SweetApiExecutor;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
@@ -19,10 +20,7 @@ import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelMapper;
 import com.egrand.sweetdata.web.model.PageParams;
-import com.egrand.sweetdata.web.model.dto.ModelMetaDataSaveDTO;
-import com.egrand.sweetdata.web.model.dto.ModelMetaDataUpdateDTO;
-import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
-import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
+import com.egrand.sweetdata.web.model.dto.*;
 import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +58,9 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Autowired
     private DatabaseService databaseService;
+
+    @Autowired
+    private SweetApiExecutor sweetApiExecutor;
 
     @Override
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
@@ -101,6 +102,9 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                     this.modelFileService.save(modelFile);
                     break;
                 case INTERFACE:
+                    ModelInterface modelInterface = JSONUtil.toBean(modelSaveDTO.getExtendParams(), ModelInterface.class);
+                    modelInterface.setModelId(model.getId());
+                    this.modelInterfaceService.save(modelInterface);
                     break;
             }
         }
@@ -280,6 +284,38 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         } catch (Exception e) {
             throw new SweetMessageException(e.getMessage());
         }
+    }
+
+    @Override
+    public List<String> runScript(EgdUser egdUser, ModelInterfaceRunDTO modelInterfaceRunDTO) {
+        String script = modelInterfaceRunDTO.getScript();
+        String runArgs = modelInterfaceRunDTO.getRunArgs();
+        if (StrUtil.isEmpty(script))
+            throw new SweetMessageException("模型脚本为空，执行失败！");
+        try {
+            PageResult pageResult;
+            if (StrUtil.isEmpty(runArgs))
+                pageResult = (PageResult) this.sweetApiExecutor.execute(script);
+            else
+                pageResult = (PageResult) this.sweetApiExecutor.execute(modelInterfaceRunDTO.getScript(), JSONUtil.toBean(JSONUtil.parseObj(modelInterfaceRunDTO.getRunArgs()), Map.class));
+            if (null == pageResult || null == pageResult.getRecords() || pageResult.getRecords().size() == 0)
+                return new ArrayList<>();
+            List<Map<String, Object>> result = pageResult.getRecords();
+            return new ArrayList<>(result.get(0).keySet());
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
+    }
+
+    @Override
+    public List<String> runScript(EgdUser egdUser, String id) {
+        ModelInterface modelInterface = this.modelInterfaceService.loadByModelId(egdUser, id);
+        if (null == modelInterface)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        ModelInterfaceRunDTO modelInterfaceRunDTO = new ModelInterfaceRunDTO();
+        modelInterfaceRunDTO.setScript(modelInterface.getScript());
+        modelInterfaceRunDTO.setRunArgs(modelInterface.getRunArgs());
+        return this.runScript(egdUser, modelInterfaceRunDTO);
     }
 
     /**
