@@ -1,9 +1,11 @@
 package com.egrand.sweetdata.database.config;
 
 import com.egrand.sweetdata.core.provider.Initializer;
+import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import com.egrand.sweetdata.database.DatabaseInitializerImpl;
 import com.egrand.sweetdata.database.configure.DataSourceRepositoryProperties;
 import com.egrand.sweetdata.database.service.DataSourceRepositoryService;
+import com.egrand.sweetdata.database.service.DatabaseQueryProviderServiceImpl;
 import com.egrand.sweetdata.database.service.impl.DataSourceRepositoryServiceImpl;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -29,5 +31,14 @@ public class DataBaseAdapterConfiguration {
     @Bean
     public DataSourceRepositoryService dataSourceRepositoryService() {
         return new DataSourceRepositoryServiceImpl();
+    }
+
+    /**
+     * 数据库查询服务
+     * @return
+     */
+    @Bean
+    public DatabaseQueryProviderService databaseQueryProviderService() {
+        return new DatabaseQueryProviderServiceImpl();
     }
 }
