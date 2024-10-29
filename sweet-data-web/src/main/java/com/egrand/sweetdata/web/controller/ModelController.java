@@ -90,7 +90,7 @@ public class ModelController {
 
     @ApiOperation(value = "根据项目分类获取数据模型列表数据", notes = "根据项目分类获取数据模型列表数据")
     @PostMapping(value = "/category/{categoryId}/list")
-    public Result<List<Model>> listByCategory(@EgdCurUser EgdUser egdUser, @PathVariable String categoryId, @RequestBody @Validated PageParams pageParams){
+    public Result<List<Model>> listByCategory(@EgdCurUser EgdUser egdUser, @PathVariable String categoryId){
         return Result.ok(this.modelService.listByCategory(egdUser, categoryId));
     }
 
