@@ -1,9 +1,10 @@
 package com.egrand.sweetdata.web.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
-import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptMoveDTO;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptSaveDTO;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptUpdateDTO;
 import com.egrand.sweetdata.web.service.DiScriptService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,8 +20,18 @@ public class DiScriptServiceImpl implements DiScriptService {
     private ScriptProviderService scriptProviderService;
 
     @Override
-    public Result add(JSONObject json) throws Exception {
-        return this.scriptProviderService.add(json);
+    public String add(DiScriptSaveDTO diScriptSaveDTO) throws Exception {
+        return this.scriptProviderService.add(diScriptSaveDTO);
+    }
+
+    @Override
+    public void update(DiScriptUpdateDTO diScriptUpdateDTO) throws Exception {
+        this.scriptProviderService.update(diScriptUpdateDTO);
+    }
+
+    @Override
+    public Boolean move(DiScriptMoveDTO diScriptMoveDTO) throws Exception {
+        return this.scriptProviderService.move(diScriptMoveDTO);
     }
 
     @Override
@@ -29,17 +40,7 @@ public class DiScriptServiceImpl implements DiScriptService {
     }
 
     @Override
-    public void update(JSONObject jsonObject) throws Exception {
-        this.scriptProviderService.update(jsonObject);
-    }
-
-    @Override
-    public Result moveScript(JSONObject json) throws Exception {
-        return this.scriptProviderService.moveScript(json);
-    }
-
-    @Override
-    public List<TreeDTO<String>> findDiScriptByCatagoryId(String id, String repId, Integer pageNum, Integer pageSize) {
-        return this.scriptProviderService.findDiScriptByCatagoryId(id, repId, pageNum, pageSize);
+    public List<TreeDTO<String>> findDiScriptByCategoryId(String repId, String categoryId) {
+        return this.scriptProviderService.findDiScriptByCategoryId(repId, categoryId);
     }
 }

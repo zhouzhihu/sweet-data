@@ -1,8 +1,10 @@
 package com.egrand.sweetdata.web.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptMoveDTO;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptSaveDTO;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptUpdateDTO;
 import com.egrand.sweetdata.web.service.DiScriptService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -19,66 +21,36 @@ public class DiScriptController {
     @Autowired
     private DiScriptService diScriptService;
 
-    /**
-     * 添加脚本
-     *
-     * @param json {@link }
-     * @return
-     */
     @ApiOperation(value = "添加脚本")
     @PostMapping("/add")
-    public Result add(@RequestBody JSONObject json) throws Exception {
-        return diScriptService.add(json);
+    public Result<String> add(@RequestBody DiScriptSaveDTO diScriptSaveDTO) throws Exception {
+        return Result.ok(diScriptService.add(diScriptSaveDTO));
     }
 
-    /**
-     * 删除转换
-     *
-     * @param id
-     * @return
-     */
+    @ApiOperation(value = "更新资源库脚本")
+    @PutMapping("/update")
+    public Result update(@RequestBody DiScriptUpdateDTO diScriptUpdateDTO) throws Exception {
+        diScriptService.update(diScriptUpdateDTO);
+        return Result.ok();
+    }
+
+    @ApiOperation(value = "移动资源库目录下的脚本到其他目录")
+    @PostMapping("/move")
+    public Result<Boolean> moveScript(@RequestBody DiScriptMoveDTO diScriptMoveDTO) throws Exception {
+        return Result.ok(diScriptService.move(diScriptMoveDTO));
+    }
+
     @ApiOperation(value = "通过id删除资源库脚本")
     @DeleteMapping("/delete")
-    public Result delete(String repId, String id, String type) throws Exception {
+    public Result delete(@RequestParam("repId") String repId, @RequestParam("id") String id, @RequestParam("type") String type) throws Exception {
         diScriptService.delete(repId, id, type);
         return Result.ok();
     }
 
-    /**
-     * 更新资源库
-     *
-     * @param jsonObject
-     * @return {@link Result}
-     */
-    @ApiOperation(value = "更新资源库脚本")
-    @PutMapping("/update")
-    public Result update(@RequestBody JSONObject jsonObject) throws Exception {
-        // 修改
-        diScriptService.update(jsonObject);
-        return Result.ok();
-    }
-
-    /**
-     * @param jsonObject
-     * @return
-     */
-    @ApiOperation(value = "移动资源库目录下的脚本到其他目录")
-    @PostMapping("/moveScript")
-    public Result moveScript(@RequestBody JSONObject jsonObject) throws Exception {
-        return diScriptService.moveScript(jsonObject);
-    }
-
-    /**
-     * @param id
-     * @return
-     */
     @ApiOperation(value = "查询资源库目录下的脚本")
     @GetMapping("/findDiScriptById")
-    public Result findDiScriptByCatagoryId(@RequestParam("id") String id,
-                                           @RequestParam("repId") String repId,
-                                           @RequestParam("page") Integer pageNum,
-                                           @RequestParam("pageSize") Integer pageSize) {
-        List<TreeDTO<String>> subdirectories = diScriptService.findDiScriptByCatagoryId(id, repId, pageNum, pageSize);
+    public Result findDiScriptByCategoryId(@RequestParam("repId") String repId, @RequestParam("categoryId") String categoryId) {
+        List<TreeDTO<String>> subdirectories = diScriptService.findDiScriptByCategoryId(repId, categoryId);
         return Result.ok(subdirectories, subdirectories == null ? 0 : subdirectories.size());
     }
 }
