@@ -5,13 +5,13 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
-import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryOperateDTO;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
 import com.egrand.sweetdata.core.provider.repository.entity.SweetRepository;
 import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
 import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
 import org.pentaho.di.repository.AbstractRepository;
-import org.pentaho.di.repository.LongObjectId;
 import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,9 +22,9 @@ import java.util.List;
 public class KettleRepositoryProviderServiceImpl implements RepositoryProviderService {
 
     @Override
-    public List<TreeDTO<String>> findDiCateryByRep(String id) throws Exception {
+    public List<TreeDTO<String>> findCategoryByRepId(String repId) throws Exception {
         List<TreeDTO<String>> treeList = new ArrayList<>();
-        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(id);
+        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(repId);
         // 获取当前的路径信息
         RepositoryDirectoryInterface rdi = abstractRepository.loadRepositoryDirectoryTree().findDirectory("");
         List<TreeDTO<String>> subdirectories = RepositoryUtil.getSubdirectories(new ArrayList<>(), rdi);
@@ -33,57 +33,45 @@ public class KettleRepositoryProviderServiceImpl implements RepositoryProviderSe
     }
 
     @Override
-    public Result addCategory(JSONObject json) throws Exception {
-        Result result = new Result();
-        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(json.getString("repId"));
+    public Boolean addCategory(RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception {
+        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(repositoryCategoryOperateDTO.getRepId());
         RepositoryDirectoryInterface directory;
-        if (json.containsKey("dirId") && !StrUtil.isEmpty(json.getString("dirId"))) {
+        if (!StrUtil.isEmpty(repositoryCategoryOperateDTO.getDirId())) {
             directory = abstractRepository.loadRepositoryDirectoryTree().
-                    findDirectory(RepositoryUtil.getObjectId(abstractRepository, json.get("dirId")));
+                    findDirectory(RepositoryUtil.getObjectId(abstractRepository, repositoryCategoryOperateDTO.getDirId()));
         } else {
             directory = abstractRepository.getUserHomeDirectory();
         }
-        RepositoryDirectoryInterface directoryChild = directory.findChild(json.getString("name"));
-        if (directoryChild == null) {
-            abstractRepository.createRepositoryDirectory(directory, json.getString("name"));
-            result.setCode("0000");
-            result.setMessage("创建成功！");
-        } else {
-            result.setCode("9999");
-            result.setMessage("目录已存在！");
-        }
-
-        return result;
+        RepositoryDirectoryInterface directoryChild = directory.findChild(repositoryCategoryOperateDTO.getName());
+        if (null != directoryChild)
+            throw new SweetMessageException("目录已存在！");
+        abstractRepository.createRepositoryDirectory(directory, repositoryCategoryOperateDTO.getName());
+        return true;
     }
 
     @Override
-    public Result<Object> deleteCategory(String dirId, String repId) throws Exception {
-        Result result = new Result();
-        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(repId);
+    public Boolean deleteCategory(RepositoryCategoryBaseDTO repositoryCategoryBaseDTO) throws Exception {
+        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(repositoryCategoryBaseDTO.getRepId());
         RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree().
-                findDirectory(RepositoryUtil.getObjectId(abstractRepository, dirId));
+                findDirectory(RepositoryUtil.getObjectId(abstractRepository, repositoryCategoryBaseDTO.getDirId()));
         List<RepositoryDirectoryInterface> children = directory.getChildren();
-        if (children.size() == 0) {
-            abstractRepository.deleteRepositoryDirectory(directory);
-            result.setCode("0000");
-            result.setMessage("删除成功！");
-        } else {
-            result.setCode("9999");
-            result.setMessage("当前目录存在下级目录或脚本，不允许删除！");
-        }
-        return result;
+        if (null != children && children.size() != 0)
+            throw new SweetMessageException("当前目录存在下级目录或脚本，不允许删除！");
+        abstractRepository.deleteRepositoryDirectory(directory);
+        return true;
     }
 
     @Override
-    public void updateCategory(JSONObject json) throws Exception {
+    public Boolean updateCategory(RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception {
         // 获取AbstractRepository实例
-        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(json.getString("repId"));
+        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(repositoryCategoryOperateDTO.getRepId());
         // 加载仓库目录树并找到指定的目录
         RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree().
-                findDirectory(RepositoryUtil.getObjectId(abstractRepository, json.getLong("dirId")));
+                findDirectory(RepositoryUtil.getObjectId(abstractRepository, repositoryCategoryOperateDTO.getDirId()));
         // 使用新名称重命名目录
-        abstractRepository.renameRepositoryDirectory(new LongObjectId(json.getLong("dirId")),
-                directory.getParent(), json.getString("name"));
+        abstractRepository.renameRepositoryDirectory(RepositoryUtil.getObjectId(abstractRepository, repositoryCategoryOperateDTO.getDirId()),
+                directory.getParent(), repositoryCategoryOperateDTO.getName());
+        return true;
     }
 
     @Override

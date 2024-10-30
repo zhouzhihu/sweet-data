@@ -1,14 +1,14 @@
 package com.egrand.sweetdata.web.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryOperateDTO;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
 import com.egrand.sweetdata.web.service.RepositoryService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @Api(tags = "资源库目录管理API")
@@ -19,53 +19,29 @@ public class RepositoryCategoryController {
     @Autowired
     private RepositoryService repositoryService;
 
-    /**
-     * @param repId
-     * @return
-     */
     @ApiOperation(value = "查询资源库目录树")
-    @GetMapping("/findDiCateryByRep")
-    public Result findDiCateryByRep(@RequestParam("repId") String repId) throws Exception {
-        // 查询
-        return Result.ok(repositoryService.findDiCateryByRep(repId));
+    @GetMapping("/listByRepId")
+    public Result<List<TreeDTO<String>>> findCategoryByRepId(@RequestParam("repId") String repId) throws Exception {
+        return Result.ok(repositoryService.findCategoryByRepId(repId));
     }
 
-    /**
-     * 添加目录
-     *
-     * @param json
-     * @return 添加结果
-     */
     @ApiOperation(value = "添加目录")
     @PostMapping("/add")
-    public Result add(@RequestBody JSONObject json) throws Exception {
-        return repositoryService.addCategory(json);
+    public Result<Boolean> add(@RequestBody RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception {
+        return Result.ok(repositoryService.addCategory(repositoryCategoryOperateDTO));
     }
 
-    /**
-     * 删除资源库目录并删除存在oracle的数据
-     *
-     * @param dirId
-     * @param repId
-     * @return {@link Result}
-     */
     @ApiOperation(value = "通过id删除资源库目录")
     @GetMapping("/delete")
-    public Result delete(@RequestParam("dirId") String dirId, String repId) throws Exception {
-        return repositoryService.deleteCategory(dirId, repId);
+    public Result<Boolean> delete(@RequestBody RepositoryCategoryBaseDTO repositoryCategoryBaseDTO) throws Exception {
+        return Result.ok(repositoryService.deleteCategory(repositoryCategoryBaseDTO));
     }
 
-    /**
-     * 更新资源库目录
-     *
-     * @param jsonObject
-     * @return {@link Result}
-     */
     @ApiOperation(value = "更新资源库目录")
     @PostMapping("/update")
-    public Result update(@RequestBody JSONObject jsonObject) throws Exception {
+    public Result update(@RequestBody RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception {
         // 修改
-        repositoryService.updateCategory(jsonObject);
+        repositoryService.updateCategory(repositoryCategoryOperateDTO);
         return Result.ok();
     }
 }

@@ -3,10 +3,10 @@ package com.egrand.sweetdata.web.service;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryOperateDTO;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
 import com.egrand.sweetdata.core.provider.repository.service.SweetRepositoryService;
-import com.egrand.sweetdata.web.model.vo.RepositoryVO;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.entity.Repository;
@@ -86,36 +86,35 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
 
     /**
      * 查询资源库目录树
-     * @param id 资源库ID
-     * @return
-     * @throws Exception
-     */
-    List<TreeDTO<String>> findDiCateryByRep(String id) throws Exception;
-
-    /**
-     * 添加目录
-     * @param json 目录信息
-     * @return
-     * @throws Exception
-     */
-    Result addCategory(JSONObject json) throws Exception;
-
-    /**
-     * 通过id删除资源库目录
-     * @param dirId 目录ID
      * @param repId 资源库ID
      * @return
      * @throws Exception
      */
-    Result<Object> deleteCategory(String dirId, String repId) throws Exception;
+    List<TreeDTO<String>> findCategoryByRepId(String repId) throws Exception;
+
+    /**
+     * 添加目录
+     * @param repositoryCategoryOperateDTO 资源库目录操作信息DTO
+     * @return 是否成功
+     * @throws Exception
+     */
+    Boolean addCategory(RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception;
+
+    /**
+     * 通过id删除资源库目录
+     * @param repositoryCategoryBaseDTO 资源库目录基础信息DTO
+     * @return
+     * @throws Exception
+     */
+    Boolean deleteCategory(RepositoryCategoryBaseDTO repositoryCategoryBaseDTO) throws Exception;
 
     /**
      * 更新目录名称
      *
-     * @param json JSON对象，包含目录的repId、dirId和新名称
-     * @throws Exception 如果更新目录名称时发生异常
+     * @param repositoryCategoryOperateDTO 资源库目录操作信息DTO
+     * @throws Exception
      */
-    void updateCategory(JSONObject json) throws Exception;
+    Boolean updateCategory(RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception;
 
     /**
      * 根据资源库id查询资源库中job作业内容树

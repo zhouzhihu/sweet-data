@@ -5,11 +5,11 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryOperateDTO;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
 import com.egrand.sweetdata.core.provider.repository.entity.SweetRepository;
 import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
-import com.egrand.sweetdata.web.model.vo.RepositoryVO;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
-import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.utils.BeanUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
@@ -144,23 +144,23 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
-    public List<TreeDTO<String>> findDiCateryByRep(String id) throws Exception {
-        return this.repositoryProviderService.findDiCateryByRep(id);
+    public List<TreeDTO<String>> findCategoryByRepId(String repId) throws Exception {
+        return this.repositoryProviderService.findCategoryByRepId(repId);
     }
 
     @Override
-    public Result addCategory(JSONObject json) throws Exception {
-        return this.repositoryProviderService.addCategory(json);
+    public Boolean addCategory(RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception {
+        return this.repositoryProviderService.addCategory(repositoryCategoryOperateDTO);
     }
 
     @Override
-    public Result<Object> deleteCategory(String dirId, String repId) throws Exception {
-        return this.repositoryProviderService.deleteCategory(dirId, repId);
+    public Boolean deleteCategory(RepositoryCategoryBaseDTO repositoryCategoryBaseDTO) throws Exception {
+        return this.repositoryProviderService.deleteCategory(repositoryCategoryBaseDTO);
     }
 
     @Override
-    public void updateCategory(JSONObject json) throws Exception {
-        this.repositoryProviderService.updateCategory(json);
+    public Boolean updateCategory(RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception {
+        return this.repositoryProviderService.updateCategory(repositoryCategoryOperateDTO);
     }
 
     public TreeDTO<String> findRepTreeById(String id, String type) throws Exception {
