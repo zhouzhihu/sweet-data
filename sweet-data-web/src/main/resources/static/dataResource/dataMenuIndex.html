@@ -164,7 +164,7 @@
          *  渲染数据整合目录树
          */
         function renderMenuTree(id) {
-            var url = "/sweetData/repository/category/findDiCateryByRep?repId=" + id;
+            var url = "/sweetData/repository/category/listByRepId?repId=" + id;
             $.ajax({
                 type: "get",
                 contentType: "application/json;charset=UTF-8",
@@ -391,7 +391,7 @@
                 elem: '#menuIndexTable',
                 // skin: 'row',
                 method: 'get',
-                url: '/sweetData/discript/findDiScriptById?id=' + modelId + '&repId=' + repId,
+                url: '/sweetData/discript/findDiScriptById?categoryId=' + modelId + '&repId=' + repId,
                 parseData: function (res) {
                     return {
                         code: '0',
@@ -895,7 +895,7 @@
                             }
                             $.ajax({
                                 type: "post",
-                                url: "/sweetData/discript/moveScript",
+                                url: "/sweetData/discript/move",
                                 dataType: 'json',
                                 cache: false,
                                 contentType: "application/json",

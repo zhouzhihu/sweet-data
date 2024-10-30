@@ -62,7 +62,7 @@
             $.ajax({
                 type: "get",
                 contentType: "application/json;charset=UTF-8",
-                url: '/sweetData/repository/category/findDiCateryByRep?repId=' + repId,
+                url: '/sweetData/repository/category/listByRepId?repId=' + repId,
                 success: function (result) {
                     var data = transData(result.result, 'id', 'pid', 'children');
                     var chooseAsset = xmSelect.render({
