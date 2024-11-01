@@ -24,6 +24,7 @@ public class ModelMetaDataServiceImpl extends ServiceImpl<ModelMetaDataMapper, M
     public List<ModelMetaData> listByModelId(EgdUser egdUser, String modelId) {
         LambdaQueryWrapper<ModelMetaData> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(ModelMetaData::getModelId, modelId);
+        queryWrapper.orderByAsc(ModelMetaData::getOrderNo);
         return super.list(queryWrapper);
     }
 }
