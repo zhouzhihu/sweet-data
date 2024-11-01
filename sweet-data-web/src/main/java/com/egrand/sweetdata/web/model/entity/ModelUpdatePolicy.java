@@ -1,0 +1,93 @@
+package com.egrand.sweetdata.web.model.entity;
+
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
+/**
+ * 模型更新策略实体
+ */
+@TableName("egd_data_model_update_policy")
+@Data
+public class ModelUpdatePolicy {
+
+    /**
+     * 手工更新
+     */
+    public static final String RUN_POLICY_MANUAL = "manual";
+
+    /**
+     * 周期更新
+     */
+    public static final String RUN_POLICY_CYCLE = "cycle";
+
+    /**
+     * 全量更新
+     */
+    public static final String UPDATE_METHOD_FULL = "full";
+
+    /**
+     * 增量更新
+     */
+    public static final String UPDATE_METHOD_INCREMENT = "increment";
+
+    /**
+     * 同步增量数据
+     */
+    public static final String UPDATE_RANGE_INCREMENT = "increment";
+
+    /**
+     * 同步修改数据
+     */
+    public static final String UPDATE_RANGE_MODIFY = "modify";
+
+    /**
+     * 同步删除数据
+     */
+    public static final String UPDATE_RANGE_DELETE = "delete";
+
+    /**
+     * 字段对比
+     */
+    public static final String INCREMENT_METHOD_FIELD = "field";
+
+    /**
+     * 全表对比
+     */
+    public static final String INCREMENT_METHOD_TABLE = "table";
+
+    @TableField("model_id")
+    private String modelId;
+
+    @TableField("repository_id")
+    private String repositoryId;
+
+    @TableField("dir_id")
+    private String dirId;
+
+    @TableField("run_policy")
+    private String runPolicy;
+
+    @TableField("update_method")
+    private String updateMethod;
+
+    @TableField("update_range")
+    private String updateRange;
+
+    @TableField("increment_method")
+    private String incrementMethod;
+
+    @TableField("compare_field")
+    private String compareField;
+
+    /**
+     * 获取是否同步
+     * @param range 同步范围标识
+     * @return
+     */
+    public Boolean syncStatus(String range) {
+        return StrUtil.isNotEmpty(this.updateRange) && this.updateRange.indexOf(range) != -1;
+    }
+
+}
