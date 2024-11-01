@@ -32,7 +32,7 @@ public class RepositoryCategoryController {
     }
 
     @ApiOperation(value = "通过id删除资源库目录")
-    @GetMapping("/delete")
+    @PostMapping("/delete")
     public Result<Boolean> delete(@RequestBody RepositoryCategoryBaseDTO repositoryCategoryBaseDTO) throws Exception {
         return Result.ok(repositoryService.deleteCategory(repositoryCategoryBaseDTO));
     }
