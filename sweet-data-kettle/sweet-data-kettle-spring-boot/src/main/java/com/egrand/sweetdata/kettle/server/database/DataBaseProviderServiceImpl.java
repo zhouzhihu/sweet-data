@@ -203,7 +203,7 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
             attributesBean.setAttribute(attributeBeanLis);
             connectionBean.setAttributes(attributesBean);
         }
-
+        connectionBean.setName(datasourceDTO.getDsName());
         connectionBean.setUsername(datasourceDTO.getDsUsername());
         connectionBean.setAccess(datasourceDTO.getAccess());
         connectionBean.setType(datasourceDTO.getDsType());
@@ -223,6 +223,41 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
 
         }
         return databaseMeta.getURL();
+    }
+
+    @Override
+    public String getDataBaseXml(DatasourceDTO datasourceDTO) {
+        ConnectionDetailVO connectionDetailVO = new ConnectionDetailVO();
+        ConnectionDetailVO.ConnectionBean connectionBean = new ConnectionDetailVO.ConnectionBean();
+        if (StrUtil.isNotEmpty(datasourceDTO.getDsConectorSetting())) {
+            ConnectionDetailVO.ConnectionBean.AttributesBean attributesBean = new ConnectionDetailVO.ConnectionBean.AttributesBean();
+            AdvancedParametersDTO advancedParametersDTO = JSONUtil.toBean(datasourceDTO.getDsConectorSetting(), AdvancedParametersDTO.class);
+            List<ParameterDTO> optionsParameterVo = advancedParametersDTO.getOptionsParameter();
+            List<ConnectionDetailVO.ConnectionBean.AttributesBean.AttributeBean> attributeBeanLis = new ArrayList<>();
+            if (null != optionsParameterVo && optionsParameterVo.size() != 0) {
+                for (ParameterDTO parameterVo : optionsParameterVo) {
+                    ConnectionDetailVO.ConnectionBean.AttributesBean.AttributeBean attributeBean = new ConnectionDetailVO.ConnectionBean.AttributesBean.AttributeBean();
+                    attributeBean.setCode(parameterVo.getCode());
+                    attributeBean.setAttribute(parameterVo.getAttribute());
+                    attributeBeanLis.add(attributeBean);
+                }
+            }
+            attributesBean.setAttribute(attributeBeanLis);
+            connectionBean.setAttributes(attributesBean);
+        }
+        connectionBean.setName(datasourceDTO.getDsName());
+        connectionBean.setUsername(datasourceDTO.getDsUsername());
+        connectionBean.setAccess(datasourceDTO.getAccess());
+        connectionBean.setType(datasourceDTO.getDsType());
+        connectionBean.setServer(datasourceDTO.getDbhost());
+        connectionBean.setDatabase(datasourceDTO.getDatabase());
+        connectionBean.setPassword(datasourceDTO.getDsPassword());
+        connectionBean.setPort(datasourceDTO.getPort());
+        connectionDetailVO.setConnection(connectionBean);
+        String xml = StringEscapeUtils.unescapeXml(JsonUtils.toString(connectionDetailVO));
+        xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                + XML.toString(new JSONLinkedObject(xml));
+        return xml;
     }
 
     @Override

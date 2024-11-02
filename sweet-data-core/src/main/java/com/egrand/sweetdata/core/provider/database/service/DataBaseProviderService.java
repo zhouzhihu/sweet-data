@@ -35,6 +35,13 @@ public interface DataBaseProviderService {
     String getDataBaseUrl(DatasourceDTO datasourceDTO) throws Exception;
 
     /**
+     * 获取数据库的URL连接字符串
+     * @param datasourceDTO 数据源实体
+     * @return 返回数据连接URL
+     */
+    String getDataBaseXml(DatasourceDTO datasourceDTO);
+
+    /**
      * 查询所有schema
      * @param datasourceDTO 数据源实体
      * @return 所有schema
