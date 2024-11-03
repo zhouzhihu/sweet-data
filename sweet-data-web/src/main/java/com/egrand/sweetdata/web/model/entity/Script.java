@@ -16,6 +16,7 @@ import java.util.Date;
 public class Script extends SweetScript {
 
     private String id;
+    private String modelId;
     private String categoryId;
     @TableField(exist = false)
     private String categoryName;
