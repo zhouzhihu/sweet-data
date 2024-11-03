@@ -5,6 +5,7 @@ import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -14,8 +15,11 @@ import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
+import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
+import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelMapper;
@@ -62,6 +66,12 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     @Autowired
     private SweetApiExecutor sweetApiExecutor;
 
+    @Autowired
+    private ScriptProviderService scriptProviderService;
+
+    @Autowired
+    private ModelUpdatePolicyService modelUpdatePolicyService;
+
     @Override
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
         Model model = BeanUtil.toBean(modelSaveDTO, Model.class);
@@ -83,6 +93,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             });
             this.modelMetaDataService.saveBatch(modelMetaDataList);
         }
+        // 根据模型类型保存扩展表信息
         ModelTypeEnum modelTypeEnum = ModelTypeEnum.getEnum(model.getModelType());
         if (modelTypeEnum != null) {
             switch (modelTypeEnum) {
@@ -108,6 +119,16 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                     break;
             }
         }
+        // 保存模型更新策略
+        ModelUpdatePolicy modelUpdatePolicy = new ModelUpdatePolicy();
+        modelUpdatePolicy.setModelId(model.getId());
+        modelUpdatePolicy.setRunPolicy(ModelUpdatePolicy.RUN_POLICY_MANUAL);
+        modelUpdatePolicy.setUpdateMethod(ModelUpdatePolicy.UPDATE_METHOD_INCREMENT);
+        modelUpdatePolicy.setUpdateRange(ModelUpdatePolicy.UPDATE_RANGE_DELETE + ","
+                + ModelUpdatePolicy.UPDATE_RANGE_INCREMENT + ","
+                + ModelUpdatePolicy.UPDATE_RANGE_MODIFY);
+        modelUpdatePolicy.setIncrementMethod(ModelUpdatePolicy.INCREMENT_METHOD_FIELD);
+        this.modelUpdatePolicyService.save(modelUpdatePolicy);
         return model;
     }
 
@@ -316,6 +337,92 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         modelInterfaceRunDTO.setScript(modelInterface.getScript());
         modelInterfaceRunDTO.setRunArgs(modelInterface.getRunArgs());
         return this.runScript(egdUser, modelInterfaceRunDTO);
+    }
+
+    @Override
+    public Boolean updateModelUpdatePolicy(EgdUser egdUser, String id, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
+        ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
+        BeanUtil.copyProperties(modelUpdatePolicyUpdateDTO, modelUpdatePolicy, new CopyOptions().setIgnoreNullValue(true));
+        UpdateWrapper<ModelUpdatePolicy> updateWrapper = new UpdateWrapper<>();
+        updateWrapper.eq("model_id",id);
+        return this.modelUpdatePolicyService.update(modelUpdatePolicy, updateWrapper);
+    }
+
+    @Override
+    public String generateScript(EgdUser egdUser, String id) {
+        Model model = super.getById(id);
+        List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
+        if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        ModelTypeEnum modelTypeEnum = ModelTypeEnum.getEnum(model.getModelType());
+        if (null == modelTypeEnum)
+            throw new SweetMessageException("模型类型错误，请检查模型类型是否配置正确！");
+        ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
+        if (null == modelUpdatePolicy)
+            throw new SweetMessageException("模型更新策略不存在，执行失败！");
+        String compareField = modelUpdatePolicy.getCompareField();
+        if (StrUtil.isEmpty(compareField))
+            throw new SweetMessageException("模型更新策略匹配列未设置，执行失败！");
+        //******************************************************************
+        // 设置基础信息
+        DiScriptGenerationDTO diScriptGenerationDTO = new DiScriptGenerationDTO();
+        diScriptGenerationDTO.setRepId(modelUpdatePolicy.getRepositoryId());
+        diScriptGenerationDTO.setDirId(modelUpdatePolicy.getDirId());
+        diScriptGenerationDTO.setSyncIncrementData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_INCREMENT));
+        diScriptGenerationDTO.setSyncModifyData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_MODIFY));
+        diScriptGenerationDTO.setSyncDeleteData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_DELETE));
+        diScriptGenerationDTO.setName(model.getModelName() + "[数据同步脚本]");
+        diScriptGenerationDTO.setModelType(model.getModelType());
+        // 设置字段列
+        List<String> fieldList = new ArrayList<>();
+        modelMetaDataList.forEach(modelMetaData -> fieldList.add(modelMetaData.getColumnName()));
+        diScriptGenerationDTO.setFieldList(fieldList);
+        // 设置匹配字段列
+        diScriptGenerationDTO.setMatchFieldList(Arrays.asList(StrUtil.split(compareField, ",")));
+        // 设置EtlSQL
+        // TODO 要根据SQL变量填充SQL语句，例如：最后更新时间等
+        diScriptGenerationDTO.setSourceEtlSql(model.getColumnEtlSql());
+        //******************************************************************
+
+        //******************************************************************
+        // 查找目标数据连接
+        Map<String, DatasourceDTO> datasourceDTOMap = new HashMap<>();
+        Database targetDatabase = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
+        if (null == targetDatabase)
+            throw new SweetMessageException("模型目标数据库配置错误！");
+        diScriptGenerationDTO.setTargetDatabaseCode(targetDatabase.getName());
+        diScriptGenerationDTO.setTargetTableSchema(model.getTableSchema());
+        diScriptGenerationDTO.setTargetTableName(model.getTableName());
+        datasourceDTOMap.put("target", targetDatabase.toDatasourceDTO());
+        //******************************************************************
+
+        //******************************************************************
+        // 查找源数据连接
+        String sourceDatabaseCode = "";
+        switch (modelTypeEnum) {
+            case TABLE:
+                ModelTable modelTable = this.modelTableService.loadByModelId(egdUser, id);
+                sourceDatabaseCode = modelTable.getDataSourceName();
+                break;
+            case SQL:
+                ModelSql modelSql = this.modelSqlService.loadByModelId(egdUser, id);
+                sourceDatabaseCode = modelSql.getDataSourceName();
+                break;
+        }
+        Database sourceDatabase = this.databaseService.loadByDataSourceCode(sourceDatabaseCode);
+        if (null == sourceDatabase)
+            throw new SweetMessageException("模型源数据库配置错误！");
+        diScriptGenerationDTO.setSourceDatabaseCode(sourceDatabase.getName());
+        datasourceDTOMap.put("source", sourceDatabase.toDatasourceDTO());
+        // 设置所有数据连接
+        diScriptGenerationDTO.setDatasourceDTOList(datasourceDTOMap);
+        //******************************************************************
+
+        try {
+            return this.scriptProviderService.generation(diScriptGenerationDTO);
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
     }
 
     /**

@@ -16,6 +16,10 @@ import com.egrand.sweetdata.kettle.server.properties.SweetRepositoryPoolProperti
 import com.egrand.sweetdata.kettle.server.properties.SystemVariableProperties;
 import com.egrand.sweetdata.kettle.server.repository.service.KettleRepositoryProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.script.KettleScriptProviderServiceImpl;
+import com.egrand.sweetdata.kettle.server.script.SyncScriptServiceFactory;
+import com.egrand.sweetdata.kettle.server.script.generate.FileSyncScriptServiceImpl;
+import com.egrand.sweetdata.kettle.server.script.generate.InterfaceSyncScriptServiceImpl;
+import com.egrand.sweetdata.kettle.server.script.generate.TableSyncScriptServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -84,5 +88,41 @@ public class KettleConfiguration {
     @Bean
     public DataPreviewProviderService dataPreviewService() {
         return new DataPreviewProviderServiceImpl();
+    }
+
+    /**
+     * 同步脚本工厂
+     * @return
+     */
+    @Bean
+    public SyncScriptServiceFactory syncScriptServiceFactory() {
+        return new SyncScriptServiceFactory();
+    }
+
+    /**
+     * 表格同步脚本服务
+     * @return
+     */
+    @Bean
+    public TableSyncScriptServiceImpl tableSyncScriptService() {
+        return new TableSyncScriptServiceImpl();
+    }
+
+    /**
+     * 接口同步脚本服务
+     * @return
+     */
+    @Bean
+    public InterfaceSyncScriptServiceImpl interfaceSyncScriptService() {
+        return new InterfaceSyncScriptServiceImpl();
+    }
+
+    /**
+     * 文件同步脚本服务
+     * @return
+     */
+    @Bean
+    public FileSyncScriptServiceImpl fileSyncScriptService() {
+        return new FileSyncScriptServiceImpl();
     }
 }

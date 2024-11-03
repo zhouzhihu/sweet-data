@@ -1,0 +1,89 @@
+package com.egrand.sweetdata.core.provider.script.dto;
+
+import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
+import lombok.Data;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 脚本保存DTO
+ */
+@Data
+public class DiScriptGenerationDTO {
+
+    /**
+     * 资源库ID
+     */
+    private String repId;
+
+    /**
+     * 目录ID
+     */
+    private String dirId;
+
+    /**
+     * 脚本名称
+     */
+    private String name;
+
+    /**
+     * 脚本
+     */
+    private String modelType;
+
+    /**
+     * 需要的数据连接
+     */
+    private Map<String, DatasourceDTO> datasourceDTOList;
+
+    /**
+     * 源数据连接编码
+     */
+    private String sourceDatabaseCode;
+
+    /**
+     * 源数据同步SQL语句
+     */
+    private String sourceEtlSql;
+
+    /**
+     * 目标数据连接编码
+     */
+    private String targetDatabaseCode;
+
+    /**
+     * 目标表schema
+     */
+    private String targetTableSchema;
+
+    /**
+     * 目标表名
+     */
+    private String targetTableName;
+
+    /**
+     * 字段列表
+     */
+    private List<String> fieldList;
+
+    /**
+     * 匹配字段列表
+     */
+    private List<String> matchFieldList;
+
+    /**
+     * 是否同步增量数据
+     */
+    private Boolean syncIncrementData;
+
+    /**
+     * 是否同步修改数据
+     */
+    private Boolean syncModifyData;
+
+    /**
+     * 是否同步删除数据
+     */
+    private Boolean syncDeleteData;
+}

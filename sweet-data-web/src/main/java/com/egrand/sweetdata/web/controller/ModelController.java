@@ -9,6 +9,7 @@ import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.ModelInterfaceRunDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
+import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Model;
 import com.egrand.sweetdata.web.model.entity.ModelMetaData;
 import com.egrand.sweetdata.web.service.ModelMetaDataService;
@@ -193,5 +194,32 @@ public class ModelController {
     @PostMapping("/{id}/runScript")
     public Result<List<String>> runScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
         return Result.ok(this.modelService.runScript(egdUser, id));
+    }
+
+    @ApiOperation(value = "更新模型更新策略", notes = "更新模型更新策略")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/updatePolicy/update")
+    public Result<Boolean> updateModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+                                                      @RequestBody @Validated ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
+        return Result.ok(this.modelService.updateModelUpdatePolicy(egdUser, id, modelUpdatePolicyUpdateDTO));
+    }
+
+    @ApiOperation(value = "根据模型ID生成kettle执行脚本", notes = "根据模型ID生成kettle执行脚本")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/generate")
+    public Result<String> generateScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.generateScript(egdUser, id));
     }
 }

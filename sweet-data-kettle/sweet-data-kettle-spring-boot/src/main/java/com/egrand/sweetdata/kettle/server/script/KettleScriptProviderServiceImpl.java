@@ -3,6 +3,7 @@ package com.egrand.sweetdata.kettle.server.script;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptMoveDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptSaveDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptUpdateDTO;
@@ -21,6 +22,7 @@ import org.pentaho.di.trans.TransMeta;
 import org.pentaho.di.trans.step.StepMeta;
 import org.pentaho.di.trans.steps.insertupdate.InsertUpdateMeta;
 import org.pentaho.di.trans.steps.tableinput.TableInputMeta;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -29,6 +31,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * Kettle提供的脚本接口Service实现
  */
 public class KettleScriptProviderServiceImpl implements ScriptProviderService {
+
+    @Autowired
+    private SyncScriptServiceFactory syncScriptServiceFactory;
 
     @Override
     public String add(DiScriptSaveDTO diScriptSaveDTO) throws Exception {
@@ -142,6 +147,25 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
             e.printStackTrace();
         }
         return subdirectories;
+    }
+
+    @Override
+    public String generation(DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
+        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(diScriptGenerationDTO.getRepId());
+        RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree()
+                .findDirectory(RepositoryUtil.getObjectId(abstractRepository, diScriptGenerationDTO.getDirId()));
+        ObjectId id = abstractRepository.getTransformationID(diScriptGenerationDTO.getName(), directory);
+        if (null != id)
+            throw new SweetMessageException("当前转换已存在！");
+        SyncScriptService syncScriptService = syncScriptServiceFactory.getDatasourceEntity(diScriptGenerationDTO.getModelType());
+        if (null == syncScriptService)
+            throw new SweetMessageException("转换脚本实现不存在，转换错误！");
+        TransMeta a = syncScriptService.generate(diScriptGenerationDTO);
+        a.setRepositoryDirectory(directory);
+        a.setName(diScriptGenerationDTO.getName());
+        abstractRepository.save(a, diScriptGenerationDTO.getName(), null);
+        id = abstractRepository.getTransformationID(diScriptGenerationDTO.getName(), directory);
+        return id.getId();
     }
 
     /**

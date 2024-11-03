@@ -9,6 +9,7 @@ import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.ModelInterfaceRunDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
+import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Model;
 
 import java.util.List;
@@ -141,4 +142,21 @@ public interface ModelService extends IService<Model> {
      * @return 执行后列名集合
      */
     List<String> runScript(EgdUser egdUser, String id);
+
+    /**
+     * 保存模型更新策略
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @param modelUpdatePolicyUpdateDTO 模型更新DTO
+     * @return 是否成功
+     */
+    Boolean updateModelUpdatePolicy(EgdUser egdUser, String id, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO);
+
+    /**
+     * 自动生成脚本
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 脚本ID
+     */
+    String generateScript(EgdUser egdUser, String id);
 }

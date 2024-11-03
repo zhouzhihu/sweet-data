@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.core.provider.script;
 
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptMoveDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptSaveDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptUpdateDTO;
@@ -51,4 +52,12 @@ public interface ScriptProviderService {
      * @return
      */
     List<TreeDTO<String>> findDiScriptByCategoryId(String repId, String categoryId);
+
+    /**
+     * 生成脚本
+     * @param diScriptGenerationDTO 脚本自动生成DTO
+     * @return 返回保存实体的ID
+     * @throws Exception
+     */
+    String generation(DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
 }
