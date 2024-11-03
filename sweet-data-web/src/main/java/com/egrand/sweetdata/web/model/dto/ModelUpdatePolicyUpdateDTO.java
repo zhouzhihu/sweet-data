@@ -17,6 +17,9 @@ public class ModelUpdatePolicyUpdateDTO {
     @ApiModelProperty(value = "执行策略")
     private String runPolicy;
 
+    @ApiModelProperty(value = "执行日志级别")
+    private String runLogLevel;
+
     @ApiModelProperty(value = "更新方式")
     private String updateMethod;
 

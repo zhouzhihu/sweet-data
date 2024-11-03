@@ -69,6 +69,9 @@ public class ModelUpdatePolicy {
     @TableField("run_policy")
     private String runPolicy;
 
+    @TableField("run_log_level")
+    private String runLogLevel;
+
     @TableField("update_method")
     private String updateMethod;
 

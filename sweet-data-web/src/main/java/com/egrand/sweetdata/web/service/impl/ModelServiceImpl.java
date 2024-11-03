@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetapi.core.model.PageResult;
 import com.egrand.sweetdata.api.service.SweetApiExecutor;
+import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
@@ -123,6 +124,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         ModelUpdatePolicy modelUpdatePolicy = new ModelUpdatePolicy();
         modelUpdatePolicy.setModelId(model.getId());
         modelUpdatePolicy.setRunPolicy(ModelUpdatePolicy.RUN_POLICY_MANUAL);
+        modelUpdatePolicy.setRunLogLevel(LogLevelEnum.DETAILED.getCode());
         modelUpdatePolicy.setUpdateMethod(ModelUpdatePolicy.UPDATE_METHOD_INCREMENT);
         modelUpdatePolicy.setUpdateRange(ModelUpdatePolicy.UPDATE_RANGE_DELETE + ","
                 + ModelUpdatePolicy.UPDATE_RANGE_INCREMENT + ","
@@ -318,7 +320,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             if (StrUtil.isEmpty(runArgs))
                 pageResult = (PageResult) this.sweetApiExecutor.execute(script);
             else
-                pageResult = (PageResult) this.sweetApiExecutor.execute(modelInterfaceRunDTO.getScript(), JSONUtil.toBean(JSONUtil.parseObj(modelInterfaceRunDTO.getRunArgs()), Map.class));
+                pageResult = (PageResult) this.sweetApiExecutor.execute(modelInterfaceRunDTO.getScript(), JSONUtil.toBean(JSONUtil.parseObj(runArgs), Map.class));
             if (null == pageResult || null == pageResult.getRecords() || pageResult.getRecords().size() == 0)
                 return new ArrayList<>();
             List<Map<String, Object>> result = pageResult.getRecords();
