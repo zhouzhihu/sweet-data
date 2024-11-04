@@ -7,7 +7,9 @@ import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptMoveDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptSaveDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptUpdateDTO;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.DiCanstant;
+import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
 import org.pentaho.di.core.database.DatabaseMeta;
 import org.pentaho.di.core.exception.KettleXMLException;
@@ -150,7 +152,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
     }
 
     @Override
-    public String generation(DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
+    public DiScriptVO generation(DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(diScriptGenerationDTO.getRepId());
         RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree()
                 .findDirectory(RepositoryUtil.getObjectId(abstractRepository, diScriptGenerationDTO.getDirId()));
@@ -165,7 +167,16 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         a.setName(diScriptGenerationDTO.getName());
         abstractRepository.save(a, diScriptGenerationDTO.getName(), null);
         id = abstractRepository.getTransformationID(diScriptGenerationDTO.getName(), directory);
-        return id.getId();
+        DiScriptVO diScriptVO = new DiScriptVO();
+        diScriptVO.setScriptId(id.getId());
+        diScriptVO.setScriptName(a.getName());
+        String rdiPath = a.getRepositoryDirectory().getPath();
+        if (rdiPath.endsWith(FileUtil.separator)) {
+            diScriptVO.setScriptPath(rdiPath.concat(a.getName()));
+        } else {
+            diScriptVO.setScriptPath(rdiPath.concat(FileUtil.separator).concat(a.getName()));
+        }
+        return diScriptVO;
     }
 
     /**
