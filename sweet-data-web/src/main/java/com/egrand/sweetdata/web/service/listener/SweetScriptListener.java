@@ -38,9 +38,6 @@ public class SweetScriptListener {
     @Autowired
     private SweetDataProperties sweetDataProperties;
 
-    @Autowired
-    private ScriptRunPolicyService scriptRunPolicyService;
-
     /**
      * 脚本开始事件
      * @param event 脚本事件
@@ -66,13 +63,10 @@ public class SweetScriptListener {
         String logPath = writeStringToFile(String.valueOf(scriptId), logText);
         //通过下一次执行时间判断是不是一次性任务，如果是一次性任务，执行结束后，修改任务状态
         Script script = this.scriptService.getById(scriptId);
-        ScriptRunPolicy scriptRunPolicy = this.scriptRunPolicyService.loadByScriptId(script.getId());
-        if (null != scriptRunPolicy) {
-            Quartz quartz = quartzService.getById(scriptRunPolicy.getScriptQuartz());
-            if (null == nextExecuteTime && null == quartz) {
-                script.setScriptStatus(RunStatusEnum.STOP.getCode());
-                scriptService.updateById(script);
-            }
+        Quartz quartz = quartzService.getById(script.getScriptQuartz());
+        if (null == nextExecuteTime && null == quartz) {
+            script.setScriptStatus(RunStatusEnum.STOP.getCode());
+            scriptService.updateById(script);
         }
         // 修改监控表数据
         ScriptMonitor scriptMonitor = new ScriptMonitor();
@@ -115,14 +109,11 @@ public class SweetScriptListener {
         // 输出日志到文件中,返回输出路径
         String logPath = writeStringToFile(String.valueOf(scriptId), logText);
         //获取定时任务状态
-        ScriptRunPolicy scriptRunPolicy = this.scriptRunPolicyService.loadByScriptId(script.getId());
-        if (null != scriptRunPolicy) {
-            Quartz quartz = quartzService.getById(scriptRunPolicy.getScriptQuartz());
-            //通过下一次执行时间判断是不是一次性任务，如果是一次性任务，执行结束后，修改任务状态
-            if (null == nextExecuteTime && null == quartz) {
-                script.setScriptStatus(RunStatusEnum.STOP.getCode());
-                scriptService.updateById(script);
-            }
+        Quartz quartz = quartzService.getById(script.getScriptQuartz());
+        //通过下一次执行时间判断是不是一次性任务，如果是一次性任务，执行结束后，修改任务状态
+        if (null == nextExecuteTime && null == quartz) {
+            script.setScriptStatus(RunStatusEnum.STOP.getCode());
+            scriptService.updateById(script);
         }
         // 修改监控表数据
         ScriptMonitor scriptMonitor = new ScriptMonitor();
