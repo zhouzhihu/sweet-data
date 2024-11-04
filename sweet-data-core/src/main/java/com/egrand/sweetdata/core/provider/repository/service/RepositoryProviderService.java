@@ -46,6 +46,14 @@ public interface RepositoryProviderService {
     Boolean updateCategory(RepositoryCategoryOperateDTO repositoryCategoryOperateDTO) throws Exception;
 
     /**
+     * 获取目录信息
+     * @param repositoryCategoryBaseDTO 资源库目录基础信息DTO
+     * @return 返回目录信息List(目录ID、目录名称和目录路径)
+     * @throws Exception
+     */
+    List<String> getCategory(RepositoryCategoryBaseDTO repositoryCategoryBaseDTO) throws Exception;
+
+    /**
      * 根据资源库id查询资源库中job作业内容树
      * @param id 资源库ID
      * @param type 对象类型(作业/转换)

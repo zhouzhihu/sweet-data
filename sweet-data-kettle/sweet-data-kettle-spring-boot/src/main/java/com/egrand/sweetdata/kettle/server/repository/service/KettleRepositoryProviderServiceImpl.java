@@ -75,6 +75,21 @@ public class KettleRepositoryProviderServiceImpl implements RepositoryProviderSe
     }
 
     @Override
+    public List<String> getCategory(RepositoryCategoryBaseDTO repositoryCategoryBaseDTO) throws Exception {
+        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(repositoryCategoryBaseDTO.getRepId());
+        RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree().
+                findDirectory(RepositoryUtil.getObjectId(abstractRepository, repositoryCategoryBaseDTO.getDirId()));
+        if (null != directory) {
+            List<String> result = new ArrayList<>();
+            result.add(directory.getObjectId().getId());
+            result.add(directory.getName());
+            result.add(directory.getPath());
+            return result;
+        }
+        return null;
+    }
+
+    @Override
     public TreeDTO<String> findRepTreeById(String id, String type) throws Exception {
         TreeDTO<String> treeDTO = new TreeDTO<>();
         // 连接资源库
