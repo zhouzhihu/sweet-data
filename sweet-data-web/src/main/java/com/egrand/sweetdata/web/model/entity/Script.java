@@ -24,6 +24,7 @@ public class Script extends SweetScript {
     private String scriptDescription;
     private String scriptType;
     private String executeType;
+    private String scriptId;
     private String scriptPath;
     private String scriptRepositoryId;
     private String scriptQuartz;
