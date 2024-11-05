@@ -19,17 +19,26 @@ import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
+import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
+import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelMapper;
+import com.egrand.sweetdata.web.mapper.ScriptMonitorMapper;
+import com.egrand.sweetdata.web.mapper.ScriptRecordMapper;
 import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.*;
 import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.*;
+import com.egrand.sweetdata.web.service.schedule.ScriptSchedulerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
@@ -72,6 +81,30 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Autowired
     private ModelUpdatePolicyService modelUpdatePolicyService;
+
+    @Autowired
+    private ScriptService scriptService;
+
+    @Autowired
+    private RepositoryService repositoryService;
+
+    @Autowired
+    private RepositoryProviderService repositoryProviderService;
+
+    @Autowired
+    private ScriptSchedulerFactory scriptSchedulerFactory;
+
+    @Autowired
+    private IExecuteFactory executeFactory;
+
+    @Autowired
+    private QuartzService quartzService;
+
+    @Autowired
+    private ScriptMonitorMapper scriptMonitorMapper;
+
+    @Autowired
+    ScriptRecordMapper scriptRecordMapper;
 
     @Override
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
@@ -342,6 +375,79 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
+    public Script getModelScript(EgdUser egdUser, String id) {
+        return this.scriptService.getModelScript(egdUser, id);
+    }
+
+    @Override
+    public Boolean runModelScript(EgdUser egdUser, String id) {
+        // 查询转换信息
+        Script script = this.getModelScript(egdUser, id);
+        if (null == script)
+            throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
+        ScriptMonitor kScriptMonitor = this.scriptMonitorMapper.selectBySid(script.getId());
+        if (kScriptMonitor == null) {
+            kScriptMonitor = new ScriptMonitor();
+            kScriptMonitor.setId(StringUtil.generateUniqueId());
+            kScriptMonitor.setMonitorFail(0);
+            kScriptMonitor.setMonitorSuccess(0);
+            kScriptMonitor.setMonitorScriptId(script.getId());
+            kScriptMonitor.setAddTime(new Date());
+            kScriptMonitor.setAddUser(egdUser.getId());
+            kScriptMonitor.setEditTime(new Date());
+            kScriptMonitor.setEditUser(egdUser.getId());
+            scriptMonitorMapper.insert(kScriptMonitor);
+        } else {
+            kScriptMonitor.setEditTime(new Date());
+            kScriptMonitor.setEditUser(egdUser.getId());
+            scriptMonitorMapper.updateById(kScriptMonitor);
+        }
+        this.executeFactory.execute(script, new Date(), null);
+        return true;
+    }
+
+    @Override
+    public ScriptMonitor getModelScriptMonitor(EgdUser egdUser, String id) {
+        // 查询转换信息
+        Script script = this.getModelScript(egdUser, id);
+        if (null == script)
+            throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
+        return this.scriptMonitorMapper.selectBySid(script.getId());
+    }
+
+    @Override
+    public List<ScriptRecord> getModelScriptMonitorRecord(EgdUser egdUser, String id) {
+        // 查询转换信息
+        Script script = this.getModelScript(egdUser, id);
+        if (null == script)
+            throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
+        ScriptRecord scriptRecord = new ScriptRecord();
+        scriptRecord.setRecordScriptId(script.getId());
+        return this.scriptRecordMapper.selectAllBySid(scriptRecord);
+    }
+
+    @Override
+    public ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, String id) {
+        ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
+        Repository repository = this.repositoryService.loadById(modelUpdatePolicy.getRepositoryId());
+        if (null != repository)
+            modelUpdatePolicy.setRepositoryName(repository.getRepName());
+        RepositoryCategoryBaseDTO repositoryCategoryBaseDTO = new RepositoryCategoryBaseDTO();
+        repositoryCategoryBaseDTO.setRepId(modelUpdatePolicy.getRepositoryId());
+        repositoryCategoryBaseDTO.setDirId(modelUpdatePolicy.getDirId());
+        try {
+            if (StrUtil.isNotEmpty(modelUpdatePolicy.getRepositoryId()) && StrUtil.isNotEmpty(modelUpdatePolicy.getDirId())) {
+                List<String> resultList = this.repositoryProviderService.getCategory(repositoryCategoryBaseDTO);
+                if (null != resultList && resultList.size() == 3)
+                    modelUpdatePolicy.setDirName(resultList.get(1));
+            }
+        } catch (Exception e) {
+            throw new SweetMessageException("资源库目录查询异常，执行失败！");
+        }
+        return modelUpdatePolicy;
+    }
+
+    @Override
     public Boolean updateModelUpdatePolicy(EgdUser egdUser, String id, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
         ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
         BeanUtil.copyProperties(modelUpdatePolicyUpdateDTO, modelUpdatePolicy, new CopyOptions().setIgnoreNullValue(true));
@@ -351,7 +457,8 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public String generateScript(EgdUser egdUser, String id) {
+    @Transactional
+    public DiScriptVO generateScript(EgdUser egdUser, String id) {
         Model model = super.getById(id);
         List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
         if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
@@ -362,14 +469,38 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
         if (null == modelUpdatePolicy)
             throw new SweetMessageException("模型更新策略不存在，执行失败！");
+        String repId = modelUpdatePolicy.getRepositoryId();
+        if (StrUtil.isEmpty(repId))
+            throw new SweetMessageException("模型更新策略资源库未设置，执行失败！");
+        String dirId = modelUpdatePolicy.getDirId();
+        if (StrUtil.isEmpty(dirId))
+            throw new SweetMessageException("模型更新策略资源目录未设置，执行失败！");
         String compareField = modelUpdatePolicy.getCompareField();
         if (StrUtil.isEmpty(compareField))
             throw new SweetMessageException("模型更新策略匹配列未设置，执行失败！");
+
+        //******************************************************************
+        Script script = this.scriptService.getModelScript(egdUser, id);
+        if (null != script) {
+            // 删除模型执行脚本
+            this.scriptService.delModelScript(egdUser, id);
+            // 删除资源库脚本
+            try {
+                this.scriptProviderService.delete(script.getScriptRepositoryId(), script.getScriptId(), script.getScriptType());
+            } catch (Exception e) {
+                throw new SweetMessageException("删除资源库脚本失败！");
+            }
+            // 移除周期性任务
+            if (StrUtil.isNotEmpty(script.getScriptQuartz()))
+                this.scriptSchedulerFactory.removeJob(script);
+        }
+        //******************************************************************
+
         //******************************************************************
         // 设置基础信息
         DiScriptGenerationDTO diScriptGenerationDTO = new DiScriptGenerationDTO();
-        diScriptGenerationDTO.setRepId(modelUpdatePolicy.getRepositoryId());
-        diScriptGenerationDTO.setDirId(modelUpdatePolicy.getDirId());
+        diScriptGenerationDTO.setRepId(repId);
+        diScriptGenerationDTO.setDirId(dirId);
         diScriptGenerationDTO.setSyncIncrementData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_INCREMENT));
         diScriptGenerationDTO.setSyncModifyData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_MODIFY));
         diScriptGenerationDTO.setSyncDeleteData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_DELETE));
@@ -421,10 +552,35 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
 
         try {
-            return this.scriptProviderService.generation(diScriptGenerationDTO);
+            // 生成脚本
+            DiScriptVO diScriptVO = this.scriptProviderService.generation(diScriptGenerationDTO);
+            // 添加脚本任务
+            Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), modelUpdatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
+                    diScriptVO.getScriptName(), "1", diScriptVO.getScriptPath(),
+                    modelUpdatePolicy.getScriptQuartz(), modelUpdatePolicy.getRunLogLevel());
+            // 添加定时任务
+            if (null != newScript) {
+                // 查询定时策略
+                Quartz quartz = this.quartzService.getById(newScript.getScriptQuartz());
+                if (quartz != null) {
+                    if (StringUtil.hasText(quartz.getQuartzCron())) {
+                        // 添加定时任务
+                        this.scriptSchedulerFactory.addCronJob(newScript, quartz.getQuartzCron());
+                    }
+                }
+            }
+            return diScriptVO;
         } catch (Exception e) {
             throw new SweetMessageException(e.getMessage());
         }
+    }
+
+    @Override
+    public RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, String id) {
+        Script script = this.getModelScript(egdUser, id);
+        if (null == script)
+            throw new SweetMessageException("未查找到模型的脚本任务！");
+        return this.repositoryService.getEncryptionUrl(script.getScriptRepositoryId(), Integer.valueOf(script.getScriptType()), script.getScriptId());
     }
 
     /**

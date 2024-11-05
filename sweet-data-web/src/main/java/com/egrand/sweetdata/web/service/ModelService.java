@@ -4,13 +4,15 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetapi.core.model.PageResult;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.ModelInterfaceRunDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
-import com.egrand.sweetdata.web.model.entity.Model;
+import com.egrand.sweetdata.web.model.entity.*;
 
 import java.util.List;
 import java.util.Map;
@@ -144,6 +146,46 @@ public interface ModelService extends IService<Model> {
     List<String> runScript(EgdUser egdUser, String id);
 
     /**
+     * 获取模型运行状态
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 模型运行状态
+     */
+    Script getModelScript(EgdUser egdUser, String id);
+
+    /**
+     * 运行一次模型
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 是否成功
+     */
+    Boolean runModelScript(EgdUser egdUser, String id);
+
+    /**
+     * 获取模型运行情况
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 模型脚本运行情况
+     */
+    ScriptMonitor getModelScriptMonitor(EgdUser egdUser, String id);
+
+    /**
+     * 获取模型运行情况记录
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 模型运行情况记录
+     */
+    List<ScriptRecord> getModelScriptMonitorRecord(EgdUser egdUser, String id);
+
+    /**
+     * 获取模型更新策略
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 模型更新策略
+     */
+    ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, String id);
+
+    /**
      * 保存模型更新策略
      * @param egdUser 当前用户
      * @param id 模型ID
@@ -156,7 +198,16 @@ public interface ModelService extends IService<Model> {
      * 自动生成脚本
      * @param egdUser 当前用户
      * @param id 模型ID
-     * @return 脚本ID
+     * @return 生成脚本实体
      */
-    String generateScript(EgdUser egdUser, String id);
+    DiScriptVO generateScript(EgdUser egdUser, String id);
+
+    /**
+     * 获取脚本编辑信息
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 脚本编辑信息
+     */
+    RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, String id);
+
 }

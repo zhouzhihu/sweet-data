@@ -63,8 +63,14 @@ public class ModelUpdatePolicy {
     @TableField("repository_id")
     private String repositoryId;
 
+    @TableField(exist = false)
+    private String repositoryName;
+
     @TableField("dir_id")
     private String dirId;
+
+    @TableField(exist = false)
+    private String dirName;
 
     @TableField("run_policy")
     private String runPolicy;

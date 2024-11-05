@@ -7,17 +7,14 @@ import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
+import com.egrand.sweetdata.core.provider.execute.enums.RunTypeEnum;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.mapper.QuartzMapper;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
 import com.egrand.sweetdata.web.mapper.ScriptMapper;
 import com.egrand.sweetdata.web.mapper.ScriptMonitorMapper;
 import com.egrand.sweetdata.core.web.EgdUser;
-import com.egrand.sweetdata.web.model.entity.Quartz;
-import com.egrand.sweetdata.web.model.entity.Script;
-import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
-import com.egrand.sweetdata.web.model.entity.ScriptRunPolicy;
-import com.egrand.sweetdata.web.service.ScriptRunPolicyService;
+import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.ScriptService;
 import com.egrand.sweetdata.web.service.schedule.ScriptSchedulerFactory;
 import com.github.pagehelper.PageHelper;
@@ -54,9 +51,6 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     @Autowired
     ScriptSchedulerFactory scriptSchedulerFactory;
 
-    @Autowired
-    ScriptRunPolicyService scriptRunPolicyService;
-
     @Override
     public PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows) {
         if (script.getCategoryId().equals("")) {
@@ -66,6 +60,48 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         List<Script> scriptList = scriptMapper.selectAll(script);
         PageInfo<Script> pageInfo = new PageInfo<>(scriptList);
         return pageInfo;
+    }
+
+    @Override
+    public Script addModelScript(EgdUser egdUser, String modelId, String repId, String scriptId,
+                                  String scriptName, String scriptType, String scriptPath,
+                                  String quartzId, String runLogLevel) {
+        Script script = new Script();
+        script.setId(StringUtil.generateUniqueId());
+        if (StrUtil.isNotEmpty(quartzId)) {
+            script.setScriptStatus(RunStatusEnum.RUN.getCode());
+            script.setScriptQuartz(quartzId);
+        } else {
+            script.setScriptStatus(RunStatusEnum.STOP.getCode());
+        }
+        script.setModelId(modelId);
+        script.setExecuteType(RunTypeEnum.REP.getCode());
+        script.setScriptRepositoryId(repId);
+        script.setScriptType(scriptType);
+        script.setScriptId(scriptId);
+        script.setScriptName(scriptName);
+        script.setScriptPath(scriptPath);
+        script.setScriptLogLevel(runLogLevel);
+        script.setAddTime(new Date());
+        script.setAddUser(egdUser.getId());
+        script.setEditTime(new Date());
+        script.setEditUser(egdUser.getId());
+        this.scriptMapper.insert(script);
+        return script;
+    }
+
+    @Override
+    public Boolean delModelScript(EgdUser egdUser, String modelId) {
+        QueryWrapper<Script> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("model_id", modelId);
+        return this.baseMapper.delete(queryWrapper) > 0;
+    }
+
+    @Override
+    public Script getModelScript(EgdUser egdUser, String modelId) {
+        QueryWrapper<Script> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("model_id", modelId);
+        return this.baseMapper.selectOne(queryWrapper);
     }
 
     @Override
@@ -86,14 +122,11 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         List<Script> list = this.list(qw);
         list.forEach(script -> {
             // 查询定时策略
-            ScriptRunPolicy scriptRunPolicy = this.scriptRunPolicyService.loadByScriptId(script.getId());
-            if (null != scriptRunPolicy) {
-                Quartz quartz = quartzMapper.selectById(scriptRunPolicy.getScriptQuartz());
-                if (scriptRunPolicy != null) {
-                    if (StringUtil.hasText(quartz.getQuartzCron())) {
-                        // 添加定时任务
-                        this.scriptSchedulerFactory.addCronJob(script, quartz.getQuartzCron());
-                    }
+            Quartz quartz = quartzMapper.selectById(script.getScriptQuartz());
+            if (quartz != null) {
+                if (StringUtil.hasText(quartz.getQuartzCron())) {
+                    // 添加定时任务
+                    this.scriptSchedulerFactory.addCronJob(script, quartz.getQuartzCron());
                 }
             }
         });
@@ -148,12 +181,9 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         }
         // 查询定时策略
         String cron = "";
-        ScriptRunPolicy scriptRunPolicy = this.scriptRunPolicyService.loadByScriptId(script.getId());
-        if (null != scriptRunPolicy) {
-            Quartz kQuartz = quartzMapper.selectById(scriptRunPolicy.getScriptQuartz());
-            if (kQuartz != null) {
-                cron = kQuartz.getQuartzCron();
-            }
+        Quartz kQuartz = quartzMapper.selectById(script.getScriptQuartz());
+        if (kQuartz != null) {
+            cron = kQuartz.getQuartzCron();
         }
         // 修改监控状态
         updateScriptMonitorStatus(egdUser, script.getId(), RunStatusEnum.RUN);

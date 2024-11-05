@@ -3,21 +3,19 @@ package com.egrand.sweetdata.web.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.egrand.sweetapi.core.model.PageResult;
 import com.egrand.sweetdata.core.interceptor.Result;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.ModelInterfaceRunDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
-import com.egrand.sweetdata.web.model.entity.Model;
-import com.egrand.sweetdata.web.model.entity.ModelMetaData;
+import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.ModelMetaDataService;
 import com.egrand.sweetdata.web.service.ModelService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -196,6 +194,71 @@ public class ModelController {
         return Result.ok(this.modelService.runScript(egdUser, id));
     }
 
+    @ApiOperation(value = "获取模型运行状态", notes = "获取模型运行状态")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/modelScript")
+    public Result<Script> getModelScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.getModelScript(egdUser, id));
+    }
+
+    @ApiOperation(value = "运行一次模型运行", notes = "运行一次模型运行")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/modelScript/run")
+    public Result<Boolean> runModelScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.runModelScript(egdUser, id));
+    }
+
+    @ApiOperation(value = "获取模型运行情况", notes = "获取模型运行情况")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/modelScript/monitor")
+    public Result<ScriptMonitor> getModelScriptMonitor(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.getModelScriptMonitor(egdUser, id));
+    }
+
+    @ApiOperation(value = "获取模型运行情况记录", notes = "获取模型运行情况记录")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/modelScript/monitorRecord")
+    public Result<List<ScriptRecord>> getModelScriptMonitorRecord(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.getModelScriptMonitorRecord(egdUser, id));
+    }
+
+    @ApiOperation(value = "获取模型更新策略", notes = "获取模型更新策略")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/updatePolicy")
+    public Result<ModelUpdatePolicy> getModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.getModelUpdatePolicy(egdUser, id));
+    }
+
     @ApiOperation(value = "更新模型更新策略", notes = "更新模型更新策略")
     @ApiImplicitParams({@ApiImplicitParam(
             name = "id",
@@ -219,7 +282,20 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/generate")
-    public Result<String> generateScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<DiScriptVO> generateScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
         return Result.ok(this.modelService.generateScript(egdUser, id));
+    }
+
+    @ApiOperation(value = "根据模型ID获取编辑模型地址")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/encryptionUrl")
+    public Result<RepositoryUrlInfo> getEncryptionUrl(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.getEncryptionUrl(egdUser, id));
     }
 }

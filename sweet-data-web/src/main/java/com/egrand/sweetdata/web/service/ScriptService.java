@@ -21,6 +21,39 @@ public interface ScriptService extends IService<Script> {
     PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows);
 
     /**
+     * 保存模型脚本任务
+     * @param egdUser 当前用户
+     * @param modelId 模型ID
+     * @param repId 资源库ID
+     * @param scriptId 脚本ID
+     * @param scriptName 脚本名称
+     * @param scriptType 脚本类型(0:作业;1:转换)
+     * @param scriptPath 脚本路径
+     * @param quartzId 定时策略ID
+     * @param runLogLevel 运行日志级别
+     * @return 是否成功
+     */
+    Script addModelScript(EgdUser egdUser, String modelId, String repId, String scriptId,
+                           String scriptName, String scriptType, String scriptPath,
+                           String quartzId, String runLogLevel);
+
+    /**
+     * 删除模型脚本任务
+     * @param egdUser 当前用户
+     * @param modelId 模型ID
+     * @return 是否成功
+     */
+    Boolean delModelScript(EgdUser egdUser, String modelId);
+
+    /**
+     * 获取模型脚本任务
+     * @param egdUser 当前用户
+     * @param modelId 模型ID
+     * @return 模型脚本任务
+     */
+    Script getModelScript(EgdUser egdUser, String modelId);
+
+    /**
      * 系统重启后，检查正在运行中的任务，添加至Quartz
      */
     void initScriptJob();
