@@ -1,12 +1,25 @@
 package com.egrand.sweetdata.web.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
+import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelUpdatePolicyMapper;
+import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.ModelUpdatePolicy;
+import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.service.ModelUpdatePolicyService;
+import com.egrand.sweetdata.web.service.RepositoryService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 模型更新策略Service实现
@@ -14,10 +27,46 @@ import org.springframework.stereotype.Service;
 @Service
 public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyMapper, ModelUpdatePolicy> implements ModelUpdatePolicyService {
 
+    @Autowired
+    private RepositoryService repositoryService;
+
+    @Autowired
+    private RepositoryProviderService repositoryProviderService;
+
     @Override
     public ModelUpdatePolicy loadByModelId(EgdUser egdUser, String modelId) {
         QueryWrapper<ModelUpdatePolicy> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         return this.baseMapper.selectOne(queryWrapper);
+    }
+
+    @Override
+    public ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, String id) {
+        ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, id);
+        Repository repository = this.repositoryService.loadById(modelUpdatePolicy.getRepositoryId());
+        if (null != repository)
+            modelUpdatePolicy.setRepositoryName(repository.getRepName());
+        RepositoryCategoryBaseDTO repositoryCategoryBaseDTO = new RepositoryCategoryBaseDTO();
+        repositoryCategoryBaseDTO.setRepId(modelUpdatePolicy.getRepositoryId());
+        repositoryCategoryBaseDTO.setDirId(modelUpdatePolicy.getDirId());
+        try {
+            if (StrUtil.isNotEmpty(modelUpdatePolicy.getRepositoryId()) && StrUtil.isNotEmpty(modelUpdatePolicy.getDirId())) {
+                List<String> resultList = this.repositoryProviderService.getCategory(repositoryCategoryBaseDTO);
+                if (null != resultList && resultList.size() == 3)
+                    modelUpdatePolicy.setDirName(resultList.get(1));
+            }
+        } catch (Exception e) {
+            throw new SweetMessageException("资源库目录查询异常，执行失败！");
+        }
+        return modelUpdatePolicy;
+    }
+
+    @Override
+    public Boolean updateModelUpdatePolicy(EgdUser egdUser, String id, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
+        ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, id);
+        BeanUtil.copyProperties(modelUpdatePolicyUpdateDTO, modelUpdatePolicy, new CopyOptions().setIgnoreNullValue(true));
+        UpdateWrapper<ModelUpdatePolicy> updateWrapper = new UpdateWrapper<>();
+        updateWrapper.eq("model_id",id);
+        return this.update(modelUpdatePolicy, updateWrapper);
     }
 }

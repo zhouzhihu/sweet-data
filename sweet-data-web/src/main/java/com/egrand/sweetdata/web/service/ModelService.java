@@ -62,31 +62,6 @@ public interface ModelService extends IService<Model> {
     List<Model> list(EgdUser egdUser);
 
     /**
-     * 获取创建表语句
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return
-     */
-    String getCreateTableDDL(EgdUser egdUser, String id);
-
-    /**
-     * 执行创建表语句
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return
-     */
-    Boolean executeCreateDDL(EgdUser egdUser, String id);
-
-    /**
-     * 执行创建表语句
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @param ddl 创建表语句
-     * @return
-     */
-    Boolean executeCreateDDL(EgdUser egdUser, String id, String ddl);
-
-    /**
      * 根据项目分类获取数据模型分页数据
      * @param egdUser 当前用户
      * @param page 分页信息
@@ -144,55 +119,6 @@ public interface ModelService extends IService<Model> {
      * @return 执行后列名集合
      */
     List<String> runScript(EgdUser egdUser, String id);
-
-    /**
-     * 获取模型运行状态
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return 模型运行状态
-     */
-    Script getModelScript(EgdUser egdUser, String id);
-
-    /**
-     * 运行一次模型
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return 是否成功
-     */
-    Boolean runModelScript(EgdUser egdUser, String id);
-
-    /**
-     * 获取模型运行情况
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return 模型脚本运行情况
-     */
-    ScriptMonitor getModelScriptMonitor(EgdUser egdUser, String id);
-
-    /**
-     * 获取模型运行情况记录
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return 模型运行情况记录
-     */
-    List<ScriptRecord> getModelScriptMonitorRecord(EgdUser egdUser, String id);
-
-    /**
-     * 获取模型更新策略
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return 模型更新策略
-     */
-    ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, String id);
-
-    /**
-     * 保存模型更新策略
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @param modelUpdatePolicyUpdateDTO 模型更新DTO
-     * @return 是否成功
-     */
-    Boolean updateModelUpdatePolicy(EgdUser egdUser, String id, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO);
 
     /**
      * 自动生成脚本

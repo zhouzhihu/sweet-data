@@ -13,8 +13,7 @@ import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.*;
-import com.egrand.sweetdata.web.service.ModelMetaDataService;
-import com.egrand.sweetdata.web.service.ModelService;
+import com.egrand.sweetdata.web.service.*;
 import io.swagger.annotations.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -30,6 +29,15 @@ public class ModelController {
 
     @Autowired
     private ModelService modelService;
+
+    @Autowired
+    private ModelDLLService modelDLLService;
+
+    @Autowired
+    private ModelScriptService modelScriptService;
+
+    @Autowired
+    private ModelUpdatePolicyService modelUpdatePolicyService;
 
     @Autowired
     private ModelMetaDataService modelMetaDataService;
@@ -119,7 +127,7 @@ public class ModelController {
     @ResponseBody
     @GetMapping("/{id}/ddl")
     public Result<String> getCreateTableDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelService.getCreateTableDDL(egdUser, id));
+        return Result.ok(this.modelDLLService.getCreateTableDDL(egdUser, id));
     }
 
     @ApiOperation(value = "执行创建表模型DDL", notes = "执行创建表模型DDL")
@@ -132,7 +140,7 @@ public class ModelController {
     @ResponseBody
     @PostMapping("/{id}/createDDL")
     public Result<Boolean> executeCreateDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody String ddl) {
-        return Result.ok(this.modelService.executeCreateDDL(egdUser, id, ddl));
+        return Result.ok(this.modelDLLService.executeCreateDDL(egdUser, id, ddl));
     }
 
     @ApiOperation(value = "执行模型物理化", notes = "执行模型物理化")
@@ -145,7 +153,7 @@ public class ModelController {
     @ResponseBody
     @PostMapping("/{id}/createModelDDL")
     public Result<Boolean> executeCreateModelDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelService.executeCreateDDL(egdUser, id));
+        return Result.ok(this.modelDLLService.executeCreateDDL(egdUser, id));
     }
 
     @ApiOperation(value = "预览模型数据列表", notes = "预览模型数据列表")
@@ -204,7 +212,7 @@ public class ModelController {
     @ResponseBody
     @GetMapping("/{id}/modelScript")
     public Result<Script> getModelScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelService.getModelScript(egdUser, id));
+        return Result.ok(this.modelScriptService.getModelScript(egdUser, id));
     }
 
     @ApiOperation(value = "运行一次模型运行", notes = "运行一次模型运行")
@@ -217,7 +225,7 @@ public class ModelController {
     @ResponseBody
     @PostMapping("/{id}/modelScript/run")
     public Result<Boolean> runModelScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelService.runModelScript(egdUser, id));
+        return Result.ok(this.modelScriptService.runModelScript(egdUser, id));
     }
 
     @ApiOperation(value = "获取模型运行情况", notes = "获取模型运行情况")
@@ -230,7 +238,7 @@ public class ModelController {
     @ResponseBody
     @GetMapping("/{id}/modelScript/monitor")
     public Result<ScriptMonitor> getModelScriptMonitor(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelService.getModelScriptMonitor(egdUser, id));
+        return Result.ok(this.modelScriptService.getModelScriptMonitor(egdUser, id));
     }
 
     @ApiOperation(value = "获取模型运行情况记录", notes = "获取模型运行情况记录")
@@ -243,7 +251,7 @@ public class ModelController {
     @ResponseBody
     @GetMapping("/{id}/modelScript/monitorRecord")
     public Result<List<ScriptRecord>> getModelScriptMonitorRecord(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelService.getModelScriptMonitorRecord(egdUser, id));
+        return Result.ok(this.modelScriptService.getModelScriptMonitorRecord(egdUser, id));
     }
 
     @ApiOperation(value = "获取模型更新策略", notes = "获取模型更新策略")
@@ -256,7 +264,7 @@ public class ModelController {
     @ResponseBody
     @GetMapping("/{id}/updatePolicy")
     public Result<ModelUpdatePolicy> getModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelService.getModelUpdatePolicy(egdUser, id));
+        return Result.ok(this.modelUpdatePolicyService.getModelUpdatePolicy(egdUser, id));
     }
 
     @ApiOperation(value = "更新模型更新策略", notes = "更新模型更新策略")
@@ -270,7 +278,7 @@ public class ModelController {
     @PostMapping("/{id}/updatePolicy/update")
     public Result<Boolean> updateModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id,
                                                       @RequestBody @Validated ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
-        return Result.ok(this.modelService.updateModelUpdatePolicy(egdUser, id, modelUpdatePolicyUpdateDTO));
+        return Result.ok(this.modelUpdatePolicyService.updateModelUpdatePolicy(egdUser, id, modelUpdatePolicyUpdateDTO));
     }
 
     @ApiOperation(value = "根据模型ID生成kettle执行脚本", notes = "根据模型ID生成kettle执行脚本")

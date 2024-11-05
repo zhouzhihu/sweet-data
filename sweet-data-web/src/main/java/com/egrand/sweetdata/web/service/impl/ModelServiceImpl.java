@@ -5,7 +5,6 @@ import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -14,22 +13,14 @@ import com.egrand.sweetdata.api.service.SweetApiExecutor;
 import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
-import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
-import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
-import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
-import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
-import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
-import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelMapper;
-import com.egrand.sweetdata.web.mapper.ScriptMonitorMapper;
-import com.egrand.sweetdata.web.mapper.ScriptRecordMapper;
 import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.*;
@@ -65,9 +56,6 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     private ModelInterfaceService modelInterfaceService;
 
     @Autowired
-    private DataBaseProviderService dataBaseProviderService;
-
-    @Autowired
     private DatabaseQueryProviderService databaseQueryProviderService;
 
     @Autowired
@@ -89,22 +77,10 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     private RepositoryService repositoryService;
 
     @Autowired
-    private RepositoryProviderService repositoryProviderService;
-
-    @Autowired
     private ScriptSchedulerFactory scriptSchedulerFactory;
 
     @Autowired
-    private IExecuteFactory executeFactory;
-
-    @Autowired
     private QuartzService quartzService;
-
-    @Autowired
-    private ScriptMonitorMapper scriptMonitorMapper;
-
-    @Autowired
-    ScriptRecordMapper scriptRecordMapper;
 
     @Override
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
@@ -241,54 +217,6 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public String getCreateTableDDL(EgdUser egdUser, String id) {
-        Model model = super.getById(id);
-        List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
-        if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
-            throw new SweetMessageException("查找模型不存在，执行失败！");
-        BasicModelDTO basicModelDTO = this.parseModelToBasicModel(model, modelMetaDataList);
-        Database database = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
-        if (database == null)
-            throw new SweetMessageException("数据连接不存在");
-        try {
-            return this.dataBaseProviderService.getCreateTableDDL(database.toDatasourceDTO(), basicModelDTO);
-        } catch (Exception e) {
-            throw new SweetMessageException(e.getMessage());
-        }
-    }
-
-    @Override
-    public Boolean executeCreateDDL(EgdUser egdUser, String id) {
-        Model model = super.getById(id);
-        if (null == model)
-            throw new SweetMessageException("查找模型不存在，执行失败！");
-        Database database = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
-        if (database == null)
-            throw new SweetMessageException("数据连接不存在");
-        String ddl = this.getCreateTableDDL(egdUser, id);
-        try {
-            return this.dataBaseProviderService.executeCreateDDL(database.toDatasourceDTO(), ddl);
-        } catch (Exception e) {
-            throw new SweetMessageException(e.getMessage());
-        }
-    }
-
-    @Override
-    public Boolean executeCreateDDL(EgdUser egdUser, String id, String ddl) {
-        Model model = super.getById(id);
-        if (null == model)
-            throw new SweetMessageException("查找模型不存在，执行失败！");
-        Database database = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
-        if (database == null)
-            throw new SweetMessageException("数据连接不存在");
-        try {
-            return this.dataBaseProviderService.executeCreateDDL(database.toDatasourceDTO(), ddl);
-        } catch (Exception e) {
-            throw new SweetMessageException(e.getMessage());
-        }
-    }
-
-    @Override
     public IPage<Model> getPageByCategory(EgdUser egdUser, Page<Model> page, String categoryId) {
         LambdaQueryWrapper<Model> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Model::getProjectCategoryId, categoryId);
@@ -372,88 +300,6 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         modelInterfaceRunDTO.setScript(modelInterface.getScript());
         modelInterfaceRunDTO.setRunArgs(modelInterface.getRunArgs());
         return this.runScript(egdUser, modelInterfaceRunDTO);
-    }
-
-    @Override
-    public Script getModelScript(EgdUser egdUser, String id) {
-        return this.scriptService.getModelScript(egdUser, id);
-    }
-
-    @Override
-    public Boolean runModelScript(EgdUser egdUser, String id) {
-        // 查询转换信息
-        Script script = this.getModelScript(egdUser, id);
-        if (null == script)
-            throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
-        ScriptMonitor kScriptMonitor = this.scriptMonitorMapper.selectBySid(script.getId());
-        if (kScriptMonitor == null) {
-            kScriptMonitor = new ScriptMonitor();
-            kScriptMonitor.setId(StringUtil.generateUniqueId());
-            kScriptMonitor.setMonitorFail(0);
-            kScriptMonitor.setMonitorSuccess(0);
-            kScriptMonitor.setMonitorScriptId(script.getId());
-            kScriptMonitor.setAddTime(new Date());
-            kScriptMonitor.setAddUser(egdUser.getId());
-            kScriptMonitor.setEditTime(new Date());
-            kScriptMonitor.setEditUser(egdUser.getId());
-            scriptMonitorMapper.insert(kScriptMonitor);
-        } else {
-            kScriptMonitor.setEditTime(new Date());
-            kScriptMonitor.setEditUser(egdUser.getId());
-            scriptMonitorMapper.updateById(kScriptMonitor);
-        }
-        this.executeFactory.execute(script, new Date(), null);
-        return true;
-    }
-
-    @Override
-    public ScriptMonitor getModelScriptMonitor(EgdUser egdUser, String id) {
-        // 查询转换信息
-        Script script = this.getModelScript(egdUser, id);
-        if (null == script)
-            throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
-        return this.scriptMonitorMapper.selectBySid(script.getId());
-    }
-
-    @Override
-    public List<ScriptRecord> getModelScriptMonitorRecord(EgdUser egdUser, String id) {
-        // 查询转换信息
-        Script script = this.getModelScript(egdUser, id);
-        if (null == script)
-            throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
-        ScriptRecord scriptRecord = new ScriptRecord();
-        scriptRecord.setRecordScriptId(script.getId());
-        return this.scriptRecordMapper.selectAllBySid(scriptRecord);
-    }
-
-    @Override
-    public ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, String id) {
-        ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
-        Repository repository = this.repositoryService.loadById(modelUpdatePolicy.getRepositoryId());
-        if (null != repository)
-            modelUpdatePolicy.setRepositoryName(repository.getRepName());
-        RepositoryCategoryBaseDTO repositoryCategoryBaseDTO = new RepositoryCategoryBaseDTO();
-        repositoryCategoryBaseDTO.setRepId(modelUpdatePolicy.getRepositoryId());
-        repositoryCategoryBaseDTO.setDirId(modelUpdatePolicy.getDirId());
-        try {
-            if (StrUtil.isNotEmpty(modelUpdatePolicy.getRepositoryId()) && StrUtil.isNotEmpty(modelUpdatePolicy.getDirId())) {
-                List<String> resultList = this.repositoryProviderService.getCategory(repositoryCategoryBaseDTO);
-                if (null != resultList && resultList.size() == 3)
-                    modelUpdatePolicy.setDirName(resultList.get(1));
-            }
-        } catch (Exception e) {
-            throw new SweetMessageException("资源库目录查询异常，执行失败！");
-        }
-        return modelUpdatePolicy;
-    }
-
-    @Override
-    public Boolean updateModelUpdatePolicy(EgdUser egdUser, String id, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
-        ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
-        BeanUtil.copyProperties(modelUpdatePolicyUpdateDTO, modelUpdatePolicy, new CopyOptions().setIgnoreNullValue(true));
-        UpdateWrapper<ModelUpdatePolicy> updateWrapper = new UpdateWrapper<>();
-        updateWrapper.eq("model_id",id);
-        return this.modelUpdatePolicyService.update(modelUpdatePolicy, updateWrapper);
     }
 
     @Override
@@ -577,7 +423,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Override
     public RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, String id) {
-        Script script = this.getModelScript(egdUser, id);
+        Script script = this.scriptService.getModelScript(egdUser, id);
         if (null == script)
             throw new SweetMessageException("未查找到模型的脚本任务！");
         return this.repositoryService.getEncryptionUrl(script.getScriptRepositoryId(), Integer.valueOf(script.getScriptType()), script.getScriptId());
@@ -603,32 +449,5 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             stringBuilder.append(" from  " + schema + "." + tableName);
         }
         return stringBuilder.toString();
-    }
-
-    /**
-     * 模型转换为BasicModelDTO
-     * @param model 模型实体
-     * @param modelMetaDataList 模型结构
-     * @return
-     */
-    private BasicModelDTO parseModelToBasicModel(Model model, List<ModelMetaData> modelMetaDataList) {
-        BasicModelDTO basicModelDTO = new BasicModelDTO();
-        basicModelDTO.setTableSchema(model.getTableSchema());
-        basicModelDTO.setTableName(model.getTableName());
-        List<BasicModelMetaDataDTO> basicModelMetaDataDTOList = new ArrayList<>();
-        for (ModelMetaData modelMetaData : modelMetaDataList) {
-            BasicModelMetaDataDTO basicModelMetaDataDTO = new BasicModelMetaDataDTO();
-            basicModelMetaDataDTO.setColumnName(modelMetaData.getColumnName());
-            basicModelMetaDataDTO.setColumnChineseName(modelMetaData.getColumnChineseName());
-            basicModelMetaDataDTO.setColumnType(modelMetaData.getColumnType());
-            basicModelMetaDataDTO.setColumnLength(modelMetaData.getColumnLength());
-            basicModelMetaDataDTO.setColumnPrecision(modelMetaData.getColumnPrecision());
-            basicModelMetaDataDTO.setColumnDescription(modelMetaData.getColumnDescription());
-            basicModelMetaDataDTO.setIsPk(modelMetaData.getIsPk());
-            basicModelMetaDataDTO.setUseAutoinc(modelMetaData.getUseAutoinc());
-            basicModelMetaDataDTOList.add(basicModelMetaDataDTO);
-        }
-        basicModelDTO.setModelMetaDataList(basicModelMetaDataDTOList);
-        return basicModelDTO;
     }
 }
