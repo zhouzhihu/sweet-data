@@ -1,7 +1,10 @@
 package com.egrand.sweetdata.web.service.listener;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.IdUtil;
 import com.egrand.sweetdata.core.config.SweetDataProperties;
+import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.core.enums.RunResultEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.event.ScriptEvent;
@@ -14,7 +17,9 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 脚本任务执行事件监听器
@@ -31,6 +36,9 @@ public class SweetScriptListener {
 
     @Autowired
     private ScriptRecordService scriptRecordService;
+
+    @Autowired
+    private ScriptStepRecordService scriptStepRecordService;
 
     @Autowired
     private QuartzService quartzService;
@@ -54,6 +62,7 @@ public class SweetScriptListener {
     @EventListener(condition = "#event.type == 'Script' && #event.action == T(com.egrand.sweetdata.core.event.EventAction).SCRIPT_STOP")
     public void onScriptStopEvent(ScriptEvent event) {
         String scriptId = event.getScriptId();
+        List<TransExecutorStepDTO> transExecutorStepDTOList = event.getExecutorSteps();
         Date executeTime = event.getExecuteTime();
         Date nextExecuteTime = event.getNextExecuteTime();
         String logText = event.getLogText();
@@ -76,14 +85,29 @@ public class SweetScriptListener {
         monitorService.updateMonitor(scriptMonitor, true);
 
         // 添加作业执行记录
+        String scriptRecordId = IdUtil.simpleUUID();
         ScriptRecord scriptRecord = new ScriptRecord();
-        scriptRecord.setId(IdUtil.simpleUUID());
+        scriptRecord.setId(scriptRecordId);
         scriptRecord.setLogFilePath(logPath);
         scriptRecord.setRecordStatus(RunResultEnum.SUCCESS.getCode());
         scriptRecord.setRecordScriptId(scriptId);
         scriptRecord.setStartTime(executeTime);
         scriptRecord.setStopTime(stopDate);
         scriptRecordService.save(scriptRecord);
+
+        // 添加脚本执行步骤记录
+        if (null != transExecutorStepDTOList && transExecutorStepDTOList.size() != 0) {
+            List<ScriptStepRecord> scriptStepRecordList = new ArrayList<>();
+            for (TransExecutorStepDTO transExecutorStepDTO : transExecutorStepDTOList) {
+                ScriptStepRecord scriptStepRecord = new ScriptStepRecord();
+                scriptStepRecord.setRecordId(scriptRecordId);
+                scriptStepRecord.setScriptId(scriptId);
+                BeanUtil.copyProperties(transExecutorStepDTO, scriptStepRecord, new CopyOptions().setIgnoreNullValue(true));
+                scriptStepRecordList.add(scriptStepRecord);
+            }
+            this.scriptStepRecordService.saveBatch(scriptStepRecordList);
+        }
+
     }
 
     /**
