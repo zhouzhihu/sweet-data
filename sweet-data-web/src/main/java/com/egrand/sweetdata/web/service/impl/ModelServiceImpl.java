@@ -13,7 +13,6 @@ import com.egrand.sweetdata.api.service.SweetApiExecutor;
 import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
-import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
@@ -26,6 +25,8 @@ import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.*;
 import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.*;
+import com.egrand.sweetdata.web.service.factory.ModelDiScriptGenerateService;
+import com.egrand.sweetdata.web.service.factory.ModelDiScriptGenerateServiceFactory;
 import com.egrand.sweetdata.web.service.schedule.ScriptSchedulerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -59,9 +60,6 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     private DatabaseQueryProviderService databaseQueryProviderService;
 
     @Autowired
-    private DatabaseService databaseService;
-
-    @Autowired
     private SweetApiExecutor sweetApiExecutor;
 
     @Autowired
@@ -81,6 +79,9 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Autowired
     private QuartzService quartzService;
+
+    @Autowired
+    private ModelDiScriptGenerateServiceFactory modelDiScriptGenerateServiceFactory;
 
     @Override
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
@@ -343,58 +344,9 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
 
         //******************************************************************
-        // 设置基础信息
-        DiScriptGenerationDTO diScriptGenerationDTO = new DiScriptGenerationDTO();
-        diScriptGenerationDTO.setRepId(repId);
-        diScriptGenerationDTO.setDirId(dirId);
-        diScriptGenerationDTO.setSyncIncrementData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_INCREMENT));
-        diScriptGenerationDTO.setSyncModifyData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_MODIFY));
-        diScriptGenerationDTO.setSyncDeleteData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_DELETE));
-        diScriptGenerationDTO.setName(model.getModelName() + "[数据同步脚本]");
-        diScriptGenerationDTO.setModelType(model.getModelType());
-        // 设置字段列
-        List<String> fieldList = new ArrayList<>();
-        modelMetaDataList.forEach(modelMetaData -> fieldList.add(modelMetaData.getColumnName()));
-        diScriptGenerationDTO.setFieldList(fieldList);
-        // 设置匹配字段列
-        diScriptGenerationDTO.setMatchFieldList(Arrays.asList(StrUtil.split(compareField, ",")));
-        // 设置EtlSQL
-        // TODO 要根据SQL变量填充SQL语句，例如：最后更新时间等
-        diScriptGenerationDTO.setSourceEtlSql(model.getColumnEtlSql());
-        //******************************************************************
-
-        //******************************************************************
-        // 查找目标数据连接
-        Map<String, DatasourceDTO> datasourceDTOMap = new HashMap<>();
-        Database targetDatabase = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
-        if (null == targetDatabase)
-            throw new SweetMessageException("模型目标数据库配置错误！");
-        diScriptGenerationDTO.setTargetDatabaseCode(targetDatabase.getName());
-        diScriptGenerationDTO.setTargetTableSchema(model.getTableSchema());
-        diScriptGenerationDTO.setTargetTableName(model.getTableName());
-        datasourceDTOMap.put("target", targetDatabase.toDatasourceDTO());
-        //******************************************************************
-
-        //******************************************************************
-        // 查找源数据连接
-        String sourceDatabaseCode = "";
-        switch (modelTypeEnum) {
-            case TABLE:
-                ModelTable modelTable = this.modelTableService.loadByModelId(egdUser, id);
-                sourceDatabaseCode = modelTable.getDataSourceName();
-                break;
-            case SQL:
-                ModelSql modelSql = this.modelSqlService.loadByModelId(egdUser, id);
-                sourceDatabaseCode = modelSql.getDataSourceName();
-                break;
-        }
-        Database sourceDatabase = this.databaseService.loadByDataSourceCode(sourceDatabaseCode);
-        if (null == sourceDatabase)
-            throw new SweetMessageException("模型源数据库配置错误！");
-        diScriptGenerationDTO.setSourceDatabaseCode(sourceDatabase.getName());
-        datasourceDTOMap.put("source", sourceDatabase.toDatasourceDTO());
-        // 设置所有数据连接
-        diScriptGenerationDTO.setDatasourceDTOList(datasourceDTOMap);
+        // 根据模型类型获取生成对象
+        ModelDiScriptGenerateService modelDiScriptGenerateService = modelDiScriptGenerateServiceFactory.getGenerateService(model.getModelType());
+        DiScriptGenerationDTO diScriptGenerationDTO = modelDiScriptGenerateService.generate(egdUser, model, modelMetaDataList, modelUpdatePolicy);
         //******************************************************************
 
         try {
