@@ -35,6 +35,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 转换执行实现
@@ -190,7 +191,14 @@ public class ExecutorServiceImpl implements ExecutorService {
         // 日志浏览器
         LogBrowser logBrowser = new LogBrowser(executor);
         // 循环发送运行状态
-        while (!executor.isFinishedOrStopped()) {}
+        while (!executor.isFinishedOrStopped()) {
+            try {
+                TimeUnit.MILLISECONDS.sleep(refreshRateMs);
+            } catch (InterruptedException e) {
+                log.error("execute InterruptedException.");
+                break;
+            }
+        }
         ResultBody<ExecutorDTO> resultBody;
         switch (executorParam.getScriptType()) {
             case TRANS:
