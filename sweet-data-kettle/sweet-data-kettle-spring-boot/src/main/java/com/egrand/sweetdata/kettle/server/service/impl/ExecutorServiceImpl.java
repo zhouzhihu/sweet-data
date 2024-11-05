@@ -35,7 +35,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 转换执行实现
@@ -191,42 +190,7 @@ public class ExecutorServiceImpl implements ExecutorService {
         // 日志浏览器
         LogBrowser logBrowser = new LogBrowser(executor);
         // 循环发送运行状态
-        while (!executor.isFinishedOrStopped()) {
-            ResultBody<ExecutorDTO> resultBody;
-            switch (executorParam.getScriptType()) {
-                case TRANS:
-                    // 根据步骤名称，构建步骤状态
-                    List<TransExecutorStepDTO> executorSteps = buildStepStatus((TransExecutor) executor);
-                    // 构建消息对象
-                    resultBody = ResultBody.successDef(ExecutorDTO.builder()
-                            .executorId(executorId)
-                            .requestId(executorParam.getRequestId())
-                            .executorSteps(executorSteps)
-                            .errors(executor.getErrors())
-                            // 获取实时日志
-                            .log(logBrowser.getRealTimeLog()).build());
-                    break;
-                case JOB:
-                    // 构建消息对象
-                    resultBody = ResultBody.successDef(ExecutorDTO.builder()
-                            .executorId(executorId)
-                            .requestId(executorParam.getRequestId())
-                            .errors(executor.getErrors())
-                            // 获取实时日志
-                            .log(logBrowser.getRealTimeLog()).build());
-                    break;
-                default:
-                    throw new IllegalStateException("Unexpected value: " + executorParam.getScriptType().getCode());
-            }
-            // 回调消息
-            executeCallback.onMessage(resultBody);
-            try {
-                TimeUnit.MILLISECONDS.sleep(refreshRateMs);
-            } catch (InterruptedException e) {
-                log.error("execute InterruptedException.");
-                break;
-            }
-        }
+        while (!executor.isFinishedOrStopped()) {}
         ResultBody<ExecutorDTO> resultBody;
         switch (executorParam.getScriptType()) {
             case TRANS:
@@ -389,8 +353,8 @@ public class ExecutorServiceImpl implements ExecutorService {
 
             final TransExecutorStepDTO executorStep = TransExecutorStepDTO.builder()
                     .stepName(stepname)
-                    .copy(stepStatus.getCopy())
                     .priority(stepStatus.getPriority())
+                    .linesCopy(stepStatus.getCopy())
                     .linesInput(stepStatus.getLinesInput())
                     .linesOutput(stepStatus.getLinesOutput())
                     .linesRead(stepStatus.getLinesRead())

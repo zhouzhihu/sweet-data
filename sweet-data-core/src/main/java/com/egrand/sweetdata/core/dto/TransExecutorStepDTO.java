@@ -17,14 +17,14 @@ public class TransExecutorStepDTO {
     private String stepName;
 
     /**
-     * 复制的行数
-     */
-    private int copy;
-
-    /**
      * Pri/in/out
      */
     private String priority;
+
+    /**
+     * 复制的行数
+     */
+    private int linesCopy;
 
     /**
      * 读行数
@@ -93,12 +93,12 @@ public class TransExecutorStepDTO {
         this.stepName = stepName;
     }
 
-    public int getCopy() {
-        return copy;
+    public int getLinesCopy() {
+        return linesCopy;
     }
 
-    public void setCopy(int copy) {
-        this.copy = copy;
+    public void setLinesCopy(int linesCopy) {
+        this.linesCopy = linesCopy;
     }
 
     public String getPriority() {
