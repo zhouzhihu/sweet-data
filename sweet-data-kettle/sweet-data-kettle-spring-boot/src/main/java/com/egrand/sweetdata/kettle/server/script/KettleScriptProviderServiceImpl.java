@@ -159,7 +159,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         ObjectId id = abstractRepository.getTransformationID(diScriptGenerationDTO.getName(), directory);
         if (null != id)
             throw new SweetMessageException("当前转换已存在！");
-        SyncScriptService syncScriptService = syncScriptServiceFactory.getDatasourceEntity(diScriptGenerationDTO.getModelType());
+        SyncScriptService syncScriptService = syncScriptServiceFactory.getSyncScriptService(diScriptGenerationDTO.getModelType());
         if (null == syncScriptService)
             throw new SweetMessageException("转换脚本实现不存在，转换错误！");
         TransMeta a = syncScriptService.generate(diScriptGenerationDTO);

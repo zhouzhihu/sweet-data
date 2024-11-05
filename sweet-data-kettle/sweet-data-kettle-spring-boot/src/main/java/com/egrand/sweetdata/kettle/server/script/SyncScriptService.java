@@ -3,6 +3,9 @@ package com.egrand.sweetdata.kettle.server.script;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import org.pentaho.di.trans.TransMeta;
 
+/**
+ * 同步脚本服务接口
+ */
 public interface SyncScriptService {
 
     /**

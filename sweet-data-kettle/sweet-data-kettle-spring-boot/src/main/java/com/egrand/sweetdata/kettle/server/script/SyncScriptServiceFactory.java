@@ -5,6 +5,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import java.util.Map;
 
+/**
+ * 同步脚本生成工厂
+ */
 public class SyncScriptServiceFactory implements ApplicationContextAware {
 
     private ApplicationContext applicationContext;
@@ -14,7 +17,7 @@ public class SyncScriptServiceFactory implements ApplicationContextAware {
         this.applicationContext = applicationContext;
     }
 
-    public SyncScriptService getDatasourceEntity(String type) {
+    public SyncScriptService getSyncScriptService(String type) {
         Map<String, SyncScriptService> syncScriptServiceMap = this.applicationContext.getBeansOfType(SyncScriptService.class);
         for (SyncScriptService syncScriptService : syncScriptServiceMap.values()) {
             if (syncScriptService.isMatch(type))
