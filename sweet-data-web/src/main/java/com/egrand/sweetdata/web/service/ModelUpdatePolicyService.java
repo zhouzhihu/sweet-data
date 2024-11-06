@@ -19,6 +19,13 @@ public interface ModelUpdatePolicyService extends IService<ModelUpdatePolicy> {
     ModelUpdatePolicy loadByModelId(EgdUser egdUser, String modelId);
 
     /**
+     * 根据模型ID删除实体
+     * @param egdUser 当前用户
+     * @param modelId 模型ID
+     */
+    void removeByModelId(EgdUser egdUser, String modelId);
+
+    /**
      * 获取模型更新策略
      * @param egdUser 当前用户
      * @param modelId 模型ID

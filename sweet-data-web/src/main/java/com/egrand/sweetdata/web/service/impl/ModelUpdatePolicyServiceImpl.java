@@ -41,6 +41,13 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
     }
 
     @Override
+    public void removeByModelId(EgdUser egdUser, String modelId) {
+        QueryWrapper<ModelUpdatePolicy> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("model_id", modelId);
+        this.baseMapper.delete(queryWrapper);
+    }
+
+    @Override
     public ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, String id) {
         ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, id);
         Repository repository = this.repositoryService.loadById(modelUpdatePolicy.getRepositoryId());
