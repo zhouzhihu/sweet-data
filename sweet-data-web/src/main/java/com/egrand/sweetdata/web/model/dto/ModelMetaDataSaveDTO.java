@@ -34,4 +34,7 @@ public class ModelMetaDataSaveDTO {
 
     @ApiModelProperty(value = "是否自动递增(0:否;1:是)")
     private Integer useAutoinc;
+
+    @ApiModelProperty(value = "排序")
+    private Integer orderNo;
 }
