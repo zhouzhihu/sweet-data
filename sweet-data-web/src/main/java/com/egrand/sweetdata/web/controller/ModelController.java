@@ -143,19 +143,6 @@ public class ModelController {
         return Result.ok(this.modelDLLService.executeCreateDDL(egdUser, id, ddl));
     }
 
-    @ApiOperation(value = "执行模型物理化", notes = "执行模型物理化")
-    @ApiImplicitParams({@ApiImplicitParam(
-            name = "id",
-            required = true,
-            value = "实体ID",
-            paramType = "path")
-    })
-    @ResponseBody
-    @PostMapping("/{id}/createModelDDL")
-    public Result<Boolean> executeCreateModelDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelDLLService.executeCreateDDL(egdUser, id));
-    }
-
     @ApiOperation(value = "预览模型数据列表", notes = "预览模型数据列表")
     @ApiImplicitParams({@ApiImplicitParam(
             name = "id",

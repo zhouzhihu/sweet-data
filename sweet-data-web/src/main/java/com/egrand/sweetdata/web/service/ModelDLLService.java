@@ -19,14 +19,6 @@ public interface ModelDLLService {
      * 执行创建表语句
      * @param egdUser 当前用户
      * @param id 模型ID
-     * @return
-     */
-    Boolean executeCreateDDL(EgdUser egdUser, String id);
-
-    /**
-     * 执行创建表语句
-     * @param egdUser 当前用户
-     * @param id 模型ID
      * @param ddl 创建表语句
      * @return
      */

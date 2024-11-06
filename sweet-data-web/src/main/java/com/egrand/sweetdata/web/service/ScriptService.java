@@ -41,9 +41,8 @@ public interface ScriptService extends IService<Script> {
      * 删除模型脚本任务
      * @param egdUser 当前用户
      * @param modelId 模型ID
-     * @return 是否成功
      */
-    Boolean delModelScript(EgdUser egdUser, String modelId);
+    void delModelScript(EgdUser egdUser, String modelId) throws Exception;
 
     /**
      * 获取模型脚本任务

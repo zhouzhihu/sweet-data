@@ -8,6 +8,7 @@ import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.core.provider.execute.enums.RunTypeEnum;
+import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.mapper.QuartzMapper;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
@@ -51,6 +52,9 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     @Autowired
     ScriptSchedulerFactory scriptSchedulerFactory;
 
+    @Autowired
+    private ScriptProviderService scriptProviderService;
+
     @Override
     public PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows) {
         if (script.getCategoryId().equals("")) {
@@ -91,10 +95,20 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     }
 
     @Override
-    public Boolean delModelScript(EgdUser egdUser, String modelId) {
+    public void delModelScript(EgdUser egdUser, String modelId) throws Exception {
+        Script script = this.getModelScript(egdUser, modelId);
+        if (null == script)
+            return;
+        // 删除资源库脚本
+        this.scriptProviderService.delete(script.getScriptRepositoryId(), script.getScriptId(), script.getScriptType());
+        // TODO 删除监控记录
+        // TODO 删除执行记录
+        // 移除周期性任务
+        if (StrUtil.isNotEmpty(script.getScriptQuartz()))
+            this.scriptSchedulerFactory.removeJob(script);
         QueryWrapper<Script> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
-        return this.baseMapper.delete(queryWrapper) > 0;
+        this.baseMapper.delete(queryWrapper);
     }
 
     @Override

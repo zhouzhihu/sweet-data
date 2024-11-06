@@ -13,6 +13,7 @@ import com.egrand.sweetdata.api.service.SweetApiExecutor;
 import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
@@ -57,7 +58,13 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     private ModelInterfaceService modelInterfaceService;
 
     @Autowired
+    private DatabaseService databaseService;
+
+    @Autowired
     private DatabaseQueryProviderService databaseQueryProviderService;
+
+    @Autowired
+    private DataBaseProviderService dataBaseProviderService;
 
     @Autowired
     private SweetApiExecutor sweetApiExecutor;
@@ -84,6 +91,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     private ModelDiScriptGenerateServiceFactory modelDiScriptGenerateServiceFactory;
 
     @Override
+    @Transactional
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
         Model model = BeanUtil.toBean(modelSaveDTO, Model.class);
         String modelId = StringUtil.generateUniqueId();
@@ -94,8 +102,8 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         model.setEditUser(egdUser.getId());
         super.save(model);
         List<ModelMetaDataSaveDTO> modelMetaDataSaveDTOList = modelSaveDTO.getModelMetaDataSaveDTOList();
+        List<ModelMetaData> modelMetaDataList = new ArrayList<>();
         if (null != modelMetaDataSaveDTOList && modelMetaDataSaveDTOList.size() != 0) {
-            List<ModelMetaData> modelMetaDataList = new ArrayList<>();
             modelMetaDataSaveDTOList.forEach(modelMetaDataSaveDTO -> {
                 ModelMetaData modelMetaData = BeanUtil.toBean(modelMetaDataSaveDTO, ModelMetaData.class);
                 modelMetaData.setId(StringUtil.generateUniqueId());
@@ -141,6 +149,15 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                 + ModelUpdatePolicy.UPDATE_RANGE_MODIFY);
         modelUpdatePolicy.setIncrementMethod(ModelUpdatePolicy.INCREMENT_METHOD_FIELD);
         this.modelUpdatePolicyService.save(modelUpdatePolicy);
+        // 物理化实体表
+        Database database = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
+        if (database == null)
+            throw new SweetMessageException("数据连接不存在");
+        try {
+            this.dataBaseProviderService.executeCreateDDL(database.toDatasourceDTO(), model.parseModelToBasicModel(modelMetaDataList));
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
         return model;
     }
 
@@ -206,10 +223,57 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
+    @Transactional
     public Boolean delete(EgdUser egdUser, List<String> ids) {
-        super.removeByIds(ids);
-        ids.forEach(id -> this.modelMetaDataService.deleteByModelId(egdUser, id));
+        ids.forEach(id -> this.delete(egdUser, id));
         return true;
+    }
+
+    @Transactional
+    public void delete(EgdUser egdUser, String id) {
+        Model model = super.getById(id);
+        if (model == null) {
+            throw new SweetMessageException("数据模型不存在");
+        }
+        // 删除模型结构
+        this.modelMetaDataService.deleteByModelId(egdUser, id);
+        // 删除模型扩展表
+        ModelTypeEnum modelTypeEnum = ModelTypeEnum.getEnum(model.getModelType());
+        if (modelTypeEnum != null) {
+            switch (modelTypeEnum) {
+                case TABLE:
+                    this.modelTableService.removeByModelId(egdUser, id);
+                    break;
+                case SQL:
+                    this.modelSqlService.removeByModelId(egdUser, id);
+                    break;
+                case FILE:
+                    this.modelFileService.removeByModelId(egdUser, id);
+                    break;
+                case INTERFACE:
+                    this.modelInterfaceService.removeByModelId(egdUser, id);
+                    break;
+            }
+        }
+        // 删除模型更新策略
+        this.modelUpdatePolicyService.removeByModelId(egdUser, id);
+        // 删除实体表
+        Database sourceDatabase = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
+        if (null == sourceDatabase)
+            throw new SweetMessageException("模型源数据库配置错误！");
+        try {
+            this.dataBaseProviderService.dropTable(sourceDatabase.toDatasourceDTO(), model.getTableSchema(), model.getTableName());
+        } catch (Exception e) {
+            throw new SweetMessageException("数据库删除失败！");
+        }
+        // 删除模型执行脚本
+        try {
+            this.scriptService.delModelScript(egdUser, id);
+        } catch (Exception e) {
+            throw new SweetMessageException("删除模型执行脚本失败！");
+        }
+        // 删除模型
+        super.removeById(id);
     }
 
     @Override
@@ -327,19 +391,10 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             throw new SweetMessageException("模型更新策略匹配列未设置，执行失败！");
 
         //******************************************************************
-        Script script = this.scriptService.getModelScript(egdUser, id);
-        if (null != script) {
-            // 删除模型执行脚本
+        try {
             this.scriptService.delModelScript(egdUser, id);
-            // 删除资源库脚本
-            try {
-                this.scriptProviderService.delete(script.getScriptRepositoryId(), script.getScriptId(), script.getScriptType());
-            } catch (Exception e) {
-                throw new SweetMessageException("删除资源库脚本失败！");
-            }
-            // 移除周期性任务
-            if (StrUtil.isNotEmpty(script.getScriptQuartz()))
-                this.scriptSchedulerFactory.removeJob(script);
+        } catch (Exception e) {
+            throw new SweetMessageException("删除模型执行脚本失败！");
         }
         //******************************************************************
 

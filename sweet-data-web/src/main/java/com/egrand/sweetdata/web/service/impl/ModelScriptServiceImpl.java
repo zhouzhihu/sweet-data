@@ -83,7 +83,7 @@ public class ModelScriptServiceImpl implements ModelScriptService {
         // 查询转换信息
         Script script = this.getModelScript(egdUser, id);
         if (null == script)
-            throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
+            return null;
         ScriptRecord scriptRecord = new ScriptRecord();
         scriptRecord.setRecordScriptId(script.getId());
         return this.scriptRecordMapper.selectAllBySid(scriptRecord);
