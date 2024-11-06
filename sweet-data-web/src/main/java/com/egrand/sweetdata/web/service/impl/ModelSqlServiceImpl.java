@@ -19,4 +19,11 @@ public class ModelSqlServiceImpl extends ServiceImpl<ModelSqlMapper, ModelSql> i
         queryWrapper.eq("model_id", modelId);
         return this.baseMapper.selectOne(queryWrapper);
     }
+
+    @Override
+    public void removeByModelId(EgdUser egdUser, String modelId) {
+        QueryWrapper<ModelSql> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("model_id", modelId);
+        this.baseMapper.delete(queryWrapper);
+    }
 }

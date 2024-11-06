@@ -19,4 +19,11 @@ public class ModelFileServiceImpl extends ServiceImpl<ModelFileMapper, ModelFile
         queryWrapper.eq("model_id", modelId);
         return this.baseMapper.selectOne(queryWrapper);
     }
+
+    @Override
+    public void removeByModelId(EgdUser egdUser, String modelId) {
+        QueryWrapper<ModelFile> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("model_id", modelId);
+        this.baseMapper.delete(queryWrapper);
+    }
 }
