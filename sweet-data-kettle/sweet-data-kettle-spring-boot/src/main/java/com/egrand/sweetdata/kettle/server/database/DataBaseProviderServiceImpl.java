@@ -120,9 +120,9 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
             String pk = "";
             Boolean use_autoinc = false;
             for (BasicModelMetaDataDTO basicModelMetaDataDTO : modelMetaDataList) {
-                if (1 == basicModelMetaDataDTO.getIsPk()) {
+                if (null != basicModelMetaDataDTO.getIsPk() && 1 == basicModelMetaDataDTO.getIsPk()) {
                     pk = basicModelMetaDataDTO.getColumnName();
-                    if (1 == basicModelMetaDataDTO.getUseAutoinc())
+                    if (null != basicModelMetaDataDTO.getUseAutoinc() && 1 == basicModelMetaDataDTO.getUseAutoinc())
                         use_autoinc = true;
                 }
             }
@@ -132,10 +132,6 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
             databaseMeta.quoteReservedWords(rowMetaInterface);
             if (database.checkTableExists(basicModelDTO.getTableSchema(), basicModelDTO.getTableName())) {
                 createSql = database.getAlterTableStatement(tableName, rowMetaInterface, null, use_autoinc, pk, semicolon);
-                //没有变化
-                if (StringUtil.isEmpty(createSql)) {
-                    throw new SweetMessageException("无执行SQL！");
-                }
                 return createSql;
 
             } else {
@@ -145,7 +141,6 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
                     return createSql;
                 } else {
                     throw new SweetMessageException("建表语句生成失败！");
-
                 }
             }
         } finally {
@@ -181,6 +176,14 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
                 database.disconnect();
             }
         }
+    }
+
+    @Override
+    public Boolean executeCreateDDL(DatasourceDTO datasourceDTO, BasicModelDTO basicModelDTO) throws Exception {
+        String ddl = this.getCreateTableDDL(datasourceDTO, basicModelDTO);
+        if (StrUtil.isEmpty(ddl))
+            return true;
+        return this.executeCreateDDL(datasourceDTO, ddl);
     }
 
     @Override

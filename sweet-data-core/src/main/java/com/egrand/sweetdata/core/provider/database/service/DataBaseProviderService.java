@@ -20,12 +20,20 @@ public interface DataBaseProviderService {
     String getCreateTableDDL(DatasourceDTO datasourceDTO, BasicModelDTO basicModelDTO) throws Exception;
 
     /**
-     *
+     * 执行创建DLL语句
      * @param datasourceDTO 数据源实体
      * @param ddl 执行建表语句
      * @return
      */
     Boolean executeCreateDDL(DatasourceDTO datasourceDTO, String ddl) throws Exception;
+
+    /**
+     * 物化模型
+     * @param datasourceDTO 数据源实体
+     * @param basicModelDTO 建表模型类
+     * @return
+     */
+    Boolean executeCreateDDL(DatasourceDTO datasourceDTO, BasicModelDTO basicModelDTO) throws Exception;
 
     /**
      * 获取数据库的URL连接字符串
