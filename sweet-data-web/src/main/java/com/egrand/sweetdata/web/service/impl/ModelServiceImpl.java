@@ -346,6 +346,8 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
         // 根据模型类型获取生成对象
         ModelDiScriptGenerateService modelDiScriptGenerateService = modelDiScriptGenerateServiceFactory.getGenerateService(model.getModelType());
+        if (null == modelDiScriptGenerateService)
+            throw new SweetMessageException("类型[" + model.getModelType() + "]未配置生成脚本实现，请检查代码！");
         DiScriptGenerationDTO diScriptGenerationDTO = modelDiScriptGenerateService.generate(egdUser, model, modelMetaDataList, modelUpdatePolicy);
         //******************************************************************
 
