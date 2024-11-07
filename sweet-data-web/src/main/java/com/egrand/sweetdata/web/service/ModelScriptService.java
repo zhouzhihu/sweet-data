@@ -1,11 +1,11 @@
 package com.egrand.sweetdata.web.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
 import com.egrand.sweetdata.web.model.entity.ScriptRecord;
-
-import java.util.List;
 
 /**
  * 模型脚本服务接口
@@ -40,7 +40,8 @@ public interface ModelScriptService {
      * 获取模型运行情况记录
      * @param egdUser 当前用户
      * @param id 模型ID
+     * @param page 分页信息
      * @return 模型运行情况记录
      */
-    List<ScriptRecord> getModelScriptMonitorRecord(EgdUser egdUser, String id);
+    IPage<ScriptRecord> getPageByScriptId(EgdUser egdUser, String id, Page<ScriptRecord> page);
 }

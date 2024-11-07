@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 脚本任务执行记录实体
@@ -34,6 +35,8 @@ public class ScriptRecord {
     private String scriptDescription;
     @TableField(exist = false)
     private String categoryName;
+    @TableField(exist = false)
+    private List<ScriptStepRecord> scriptStepRecordList;
 
 
 }

@@ -1,5 +1,7 @@
 package com.egrand.sweetdata.web.service.impl;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.core.utils.StringUtil;
@@ -79,13 +81,13 @@ public class ModelScriptServiceImpl implements ModelScriptService {
     }
 
     @Override
-    public List<ScriptRecord> getModelScriptMonitorRecord(EgdUser egdUser, String id) {
+    public IPage<ScriptRecord> getPageByScriptId(EgdUser egdUser, String id, Page<ScriptRecord> page) {
         // 查询转换信息
         Script script = this.getModelScript(egdUser, id);
         if (null == script)
             return null;
         ScriptRecord scriptRecord = new ScriptRecord();
         scriptRecord.setRecordScriptId(script.getId());
-        return this.scriptRecordMapper.selectAllBySid(scriptRecord);
+        return this.scriptRecordMapper.selectPageByScriptId(script.getId(), page);
     }
 }

@@ -236,9 +236,10 @@ public class ModelController {
             paramType = "path")
     })
     @ResponseBody
-    @GetMapping("/{id}/modelScript/monitorRecord")
-    public Result<List<ScriptRecord>> getModelScriptMonitorRecord(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelScriptService.getModelScriptMonitorRecord(egdUser, id));
+    @PostMapping("/{id}/modelScript/monitorRecord")
+    public Result<IPage> getPageByScriptId(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+                                                                  @RequestBody @Validated PageParams pageParams) {
+        return Result.ok(this.modelScriptService.getPageByScriptId(egdUser, id, pageParams.toPage()));
     }
 
     @ApiOperation(value = "获取模型更新策略", notes = "获取模型更新策略")

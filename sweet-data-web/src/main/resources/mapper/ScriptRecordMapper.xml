@@ -13,6 +13,8 @@
         <result column="edit_time" jdbcType="TIMESTAMP" property="editTime"/>
         <result column="edit_user" jdbcType="VARCHAR" property="editUser"/>
         <result column="script_name" jdbcType="VARCHAR" property="scriptName"/>
+        <collection property="scriptStepRecordList" ofType="com.egrand.sweetdata.web.model.entity.ScriptStepRecord"
+                    select="queryScriptStepList" column="id" />
     </resultMap>
 
     <resultMap id="ErrorResultMap" type="com.egrand.sweetdata.web.model.entity.ScriptRecord">
@@ -24,17 +26,17 @@
         <result column="stop_time" jdbcType="OTHER" property="stopTime"/>
         <result column="record_status" jdbcType="DECIMAL" property="recordStatus"/>
     </resultMap>
-    <select id="selectAllBySid" parameterType="com.egrand.sweetdata.web.model.entity.ScriptRecord"
-            resultMap="BaseResultMap">
+    <select id="queryScriptStepList" resultType="com.egrand.sweetdata.web.model.entity.ScriptStepRecord">
+        select * from egd_data_script_step_record where record_id = #{id}
+    </select>
+
+    <select id="selectPageByScriptId" resultMap="BaseResultMap">
         select r.*,s.script_name from egd_data_script_record r
         left join egd_data_script s
         on s.id = r.record_script_id
         where 1=1
         <if test="recordScriptId != null">
             and record_script_id=#{recordScriptId}
-        </if>
-        <if test="recordStatus != null">
-            and record_status=#{recordStatus}
         </if>
         ORDER BY start_time DESC
     </select>

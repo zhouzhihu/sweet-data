@@ -24,9 +24,9 @@ public class ScriptRecordServiceImpl extends ServiceImpl<ScriptRecordMapper, Scr
     @Override
     public PageInfo<ScriptRecord> findTransRecordList(ScriptRecord kScriptRecord, Integer page, Integer rows) {
         PageHelper.startPage(page,rows);
-        List<ScriptRecord> scriptRecords = scriptRecordMapper.selectAllBySid(kScriptRecord);
-        PageInfo<ScriptRecord> pageInfo = new PageInfo<>(scriptRecords);
-        return pageInfo;
+        //List<ScriptRecord> scriptRecords = scriptRecordMapper.selectAllBySid(kScriptRecord);
+        //PageInfo<ScriptRecord> pageInfo = new PageInfo<>(scriptRecords);
+        return null;
     }
 
     @Override
