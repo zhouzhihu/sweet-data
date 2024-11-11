@@ -21,4 +21,9 @@ public class DiScriptVO {
      * 脚本路径
      */
     private String scriptPath;
+
+    /**
+     * 脚本类型(0:作业;1:转换)
+     */
+    private String scriptType;
 }

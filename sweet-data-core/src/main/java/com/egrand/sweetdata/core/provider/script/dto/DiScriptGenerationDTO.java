@@ -73,6 +73,11 @@ public class DiScriptGenerationDTO {
     private List<String> matchFieldList;
 
     /**
+     * 更新方式
+     */
+    private String updateMethod;
+
+    /**
      * 是否同步增量数据
      */
     private Boolean syncIncrementData;
@@ -86,4 +91,14 @@ public class DiScriptGenerationDTO {
      * 是否同步删除数据
      */
     private Boolean syncDeleteData;
+
+    /**
+     * 是否分页
+     */
+    private Boolean splitPage;
+
+    /**
+     * 分页记录数
+     */
+    private Integer pageLimit;
 }
