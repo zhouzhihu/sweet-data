@@ -1,7 +1,8 @@
 package com.egrand.sweetdata.kettle.server.script;
 
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
-import org.pentaho.di.trans.TransMeta;
+import org.pentaho.di.base.AbstractMeta;
+import org.pentaho.di.repository.AbstractRepository;
 
 /**
  * 同步脚本服务接口
@@ -10,16 +11,22 @@ public interface SyncScriptService {
 
     /**
      * 生成转换脚本
+     * @param abstractRepository 资源库
      * @param diScriptGenerationDTO 脚本生成DTO
      * @return
      * @throws Exception
      */
-    TransMeta generate(DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
+    AbstractMeta generate(AbstractRepository abstractRepository, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
 
     /**
      * 判断是否符合运行
      * @param type 类型
+     * @param updateMethod 更新方式(全量更新:full;增量更新:increment)
+     * @param syncIncrementData 是否同步增量数据
+     * @param syncModifyData 是否同步修改数据
+     * @param syncDeleteData 是否同步删除数据
+     * @param splitPage 是否分页
      * @return 返回是否符合
      */
-    Boolean isMatch(String type);
+    Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage);
 }

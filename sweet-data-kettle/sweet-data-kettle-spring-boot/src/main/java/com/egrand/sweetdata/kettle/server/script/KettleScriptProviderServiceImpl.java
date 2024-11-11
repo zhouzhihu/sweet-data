@@ -11,6 +11,7 @@ import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.DiCanstant;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
+import org.pentaho.di.base.AbstractMeta;
 import org.pentaho.di.core.database.DatabaseMeta;
 import org.pentaho.di.core.exception.KettleXMLException;
 import org.pentaho.di.core.plugins.PluginRegistry;
@@ -156,18 +157,25 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(diScriptGenerationDTO.getRepId());
         RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree()
                 .findDirectory(RepositoryUtil.getObjectId(abstractRepository, diScriptGenerationDTO.getDirId()));
-        ObjectId id = abstractRepository.getTransformationID(diScriptGenerationDTO.getName(), directory);
-        if (null != id)
-            throw new SweetMessageException("当前转换已存在！");
-        SyncScriptService syncScriptService = syncScriptServiceFactory.getSyncScriptService(diScriptGenerationDTO.getModelType());
+//        ObjectId id = abstractRepository.getTransformationID(diScriptGenerationDTO.getName(), directory);
+//        if (null != id)
+//            throw new SweetMessageException("当前转换已存在！");
+        SyncScriptService syncScriptService = syncScriptServiceFactory.getSyncScriptService(diScriptGenerationDTO);
         if (null == syncScriptService)
             throw new SweetMessageException("转换脚本实现不存在，转换错误！");
-        TransMeta a = syncScriptService.generate(diScriptGenerationDTO);
+        AbstractMeta a = syncScriptService.generate(abstractRepository, diScriptGenerationDTO);
         a.setRepositoryDirectory(directory);
         a.setName(diScriptGenerationDTO.getName());
         abstractRepository.save(a, diScriptGenerationDTO.getName(), null);
-        id = abstractRepository.getTransformationID(diScriptGenerationDTO.getName(), directory);
         DiScriptVO diScriptVO = new DiScriptVO();
+        ObjectId id;
+        if (a instanceof TransMeta) {
+            diScriptVO.setScriptType("1");
+            id = abstractRepository.getTransformationID(diScriptGenerationDTO.getName(), directory);
+        } else {
+            id = abstractRepository.getJobId(diScriptGenerationDTO.getName(), directory);
+            diScriptVO.setScriptType("0");
+        }
         diScriptVO.setScriptId(id.getId());
         diScriptVO.setScriptName(a.getName());
         String rdiPath = a.getRepositoryDirectory().getPath();

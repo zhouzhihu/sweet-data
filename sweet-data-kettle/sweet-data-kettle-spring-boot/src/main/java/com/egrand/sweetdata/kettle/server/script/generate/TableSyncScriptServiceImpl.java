@@ -8,9 +8,11 @@ import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderServi
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import com.egrand.sweetdata.kettle.server.utils.JdbcUtils;
+import org.pentaho.di.base.AbstractMeta;
 import org.pentaho.di.core.database.DatabaseMeta;
 import org.pentaho.di.core.plugins.PluginRegistry;
 import org.pentaho.di.core.plugins.StepPluginType;
+import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.trans.TransHopMeta;
 import org.pentaho.di.trans.TransMeta;
 import org.pentaho.di.trans.step.StepIOMetaInterface;
@@ -32,7 +34,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
     private DataBaseProviderService dataBaseProviderService;
 
     @Override
-    public TransMeta generate(DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
+    public AbstractMeta generate(AbstractRepository abstractRepository, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         List<String> matchFieldList = diScriptGenerationDTO.getMatchFieldList();
         List<String> fieldList = diScriptGenerationDTO.getFieldList();
         Map<String, DatasourceDTO> datasourceDTOMap = diScriptGenerationDTO.getDatasourceDTOList();
@@ -190,9 +192,19 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         return transMeta;
     }
 
+    /**
+     * SQL模型和Table模型支持，支持同步增量、同步修改和同步删除数据的全量不分页更新
+     * @param type 类型
+     * @param updateMethod 更新方式(全量更新:full;增量更新:increment)
+     * @param syncIncrementData 是否同步增量数据
+     * @param syncModifyData 是否同步修改数据
+     * @param syncDeleteData 是否同步删除数据
+     * @param splitPage 是否分页
+     * @return
+     */
     @Override
-    public Boolean isMatch(String type) {
-        return ModelTypeEnum.TABLE.getCode().equalsIgnoreCase(type)
-                || ModelTypeEnum.SQL.getCode().equalsIgnoreCase(type);
+    public Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage) {
+        return "full".equalsIgnoreCase(updateMethod) && (ModelTypeEnum.TABLE.getCode().equalsIgnoreCase(type)
+                || ModelTypeEnum.SQL.getCode().equalsIgnoreCase(type)) && !splitPage;
     }
 }

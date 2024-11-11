@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.kettle.server.script;
 
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
@@ -17,10 +18,12 @@ public class SyncScriptServiceFactory implements ApplicationContextAware {
         this.applicationContext = applicationContext;
     }
 
-    public SyncScriptService getSyncScriptService(String type) {
+    public SyncScriptService getSyncScriptService(DiScriptGenerationDTO diScriptGenerationDTO) {
         Map<String, SyncScriptService> syncScriptServiceMap = this.applicationContext.getBeansOfType(SyncScriptService.class);
         for (SyncScriptService syncScriptService : syncScriptServiceMap.values()) {
-            if (syncScriptService.isMatch(type))
+            if (syncScriptService.isMatch(diScriptGenerationDTO.getModelType(), diScriptGenerationDTO.getUpdateMethod(),
+                    diScriptGenerationDTO.getSyncIncrementData(), diScriptGenerationDTO.getSyncModifyData(), diScriptGenerationDTO.getSyncDeleteData(),
+                    diScriptGenerationDTO.getSplitPage()))
                 return syncScriptService;
         }
         return null;
