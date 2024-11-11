@@ -57,6 +57,16 @@ public class ModelUpdatePolicy {
      */
     public static final String INCREMENT_METHOD_TABLE = "table";
 
+    /**
+     * 分页同步
+     */
+    public static final int SPLIT_PAGE_YES = 1;
+
+    /**
+     * 不分页同步
+     */
+    public static final int SPLIT_PAGE_NO = 0;
+
     @TableField("model_id")
     private String modelId;
 
@@ -93,6 +103,12 @@ public class ModelUpdatePolicy {
     @TableField("compare_field")
     private String compareField;
 
+    @TableField("split_page")
+    private int splitPage;
+
+    @TableField("page_limit")
+    private Integer pageLimit;
+
     /**
      * 获取是否同步
      * @param range 同步范围标识
@@ -100,6 +116,14 @@ public class ModelUpdatePolicy {
      */
     public Boolean syncStatus(String range) {
         return StrUtil.isNotEmpty(this.updateRange) && this.updateRange.indexOf(range) != -1;
+    }
+
+    /**
+     * 获取是否分页同步
+     * @return
+     */
+    public Boolean calSplitPage() {
+        return this.splitPage == SPLIT_PAGE_YES;
     }
 
 }

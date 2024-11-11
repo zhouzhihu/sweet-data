@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.web.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 脚本任务Service实现
@@ -69,7 +71,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     @Override
     public Script addModelScript(EgdUser egdUser, String modelId, String repId, String scriptId,
                                   String scriptName, String scriptType, String scriptPath,
-                                  String quartzId, String runLogLevel) {
+                                  String quartzId, String runLogLevel, Map<String, String> scriptParams) {
         Script script = new Script();
         script.setId(StringUtil.generateUniqueId());
         if (StrUtil.isNotEmpty(quartzId)) {
@@ -90,6 +92,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         script.setAddUser(egdUser.getId());
         script.setEditTime(new Date());
         script.setEditUser(egdUser.getId());
+        script.setScriptParams(JSONUtil.toJsonStr(scriptParams));
         this.scriptMapper.insert(script);
         return script;
     }

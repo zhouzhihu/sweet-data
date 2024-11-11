@@ -5,6 +5,7 @@ import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.github.pagehelper.PageInfo;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 脚本任务Service
@@ -31,11 +32,12 @@ public interface ScriptService extends IService<Script> {
      * @param scriptPath 脚本路径
      * @param quartzId 定时策略ID
      * @param runLogLevel 运行日志级别
+     * @param scriptParams 运行参数
      * @return 是否成功
      */
     Script addModelScript(EgdUser egdUser, String modelId, String repId, String scriptId,
-                           String scriptName, String scriptType, String scriptPath,
-                           String quartzId, String runLogLevel);
+                          String scriptName, String scriptType, String scriptPath,
+                          String quartzId, String runLogLevel, Map<String, String> scriptParams);
 
     /**
      * 删除模型脚本任务

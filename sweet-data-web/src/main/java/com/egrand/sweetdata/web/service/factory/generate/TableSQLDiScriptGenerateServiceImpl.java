@@ -39,9 +39,12 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         DiScriptGenerationDTO diScriptGenerationDTO = new DiScriptGenerationDTO();
         diScriptGenerationDTO.setRepId(modelUpdatePolicy.getRepositoryId());
         diScriptGenerationDTO.setDirId(modelUpdatePolicy.getDirId());
+        diScriptGenerationDTO.setUpdateMethod(modelUpdatePolicy.getUpdateMethod());
         diScriptGenerationDTO.setSyncIncrementData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_INCREMENT));
         diScriptGenerationDTO.setSyncModifyData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_MODIFY));
         diScriptGenerationDTO.setSyncDeleteData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_DELETE));
+        diScriptGenerationDTO.setSplitPage(modelUpdatePolicy.calSplitPage());
+        diScriptGenerationDTO.setPageLimit(modelUpdatePolicy.getPageLimit());
         diScriptGenerationDTO.setName(model.getModelName() + "[数据同步脚本]");
         diScriptGenerationDTO.setModelType(model.getModelType());
         // 设置字段列

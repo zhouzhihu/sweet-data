@@ -34,4 +34,10 @@ public class ModelUpdatePolicyUpdateDTO {
 
     @ApiModelProperty(value = "对比字段")
     private String compareField;
+
+    @ApiModelProperty(value = "是否分页(0:否;1:是)")
+    private int splitPage;
+
+    @ApiModelProperty(value = "分页记录数")
+    private Integer pageLimit;
 }

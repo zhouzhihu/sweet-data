@@ -407,12 +407,21 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
 
         try {
+            // 支持分页时，将LIMIT参数加入到运行脚本中
+            Map<String, String> scriptParams = new HashMap<>();
+            if (diScriptGenerationDTO.getSplitPage()) {
+                if (null == diScriptGenerationDTO.getPageLimit() || 0 == diScriptGenerationDTO.getPageLimit().intValue())
+                    throw new SweetMessageException("模型未配置分页记录数，配置错误！");
+                scriptParams.put("LIMIT", String.valueOf(diScriptGenerationDTO.getPageLimit().intValue()));
+                // TODO 这里先添加默认的总页数(Kettle循环分页次数)，待调整为kettle中自动计算
+                scriptParams.put("PAGES", "100");
+            }
             // 生成脚本
             DiScriptVO diScriptVO = this.scriptProviderService.generation(diScriptGenerationDTO);
             // 添加脚本任务
             Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), modelUpdatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
-                    diScriptVO.getScriptName(), "1", diScriptVO.getScriptPath(),
-                    modelUpdatePolicy.getScriptQuartz(), modelUpdatePolicy.getRunLogLevel());
+                    diScriptVO.getScriptName(), diScriptVO.getScriptType(), diScriptVO.getScriptPath(),
+                    modelUpdatePolicy.getScriptQuartz(), modelUpdatePolicy.getRunLogLevel(), scriptParams);
             // 添加定时任务
             if (null != newScript) {
                 // 查询定时策略
