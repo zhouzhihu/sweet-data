@@ -19,6 +19,7 @@ import com.egrand.sweetdata.kettle.server.script.KettleScriptProviderServiceImpl
 import com.egrand.sweetdata.kettle.server.script.SyncScriptServiceFactory;
 import com.egrand.sweetdata.kettle.server.script.generate.FileSyncScriptServiceImpl;
 import com.egrand.sweetdata.kettle.server.script.generate.InterfaceSyncScriptServiceImpl;
+import com.egrand.sweetdata.kettle.server.script.generate.TableIncrementSyncScriptServiceImpl;
 import com.egrand.sweetdata.kettle.server.script.generate.TableSyncScriptServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -100,7 +101,16 @@ public class KettleConfiguration {
     }
 
     /**
-     * 表格同步脚本服务
+     * SQL模型和Table模型支持，只支持同步增量的分页增量更新
+     * @return
+     */
+    @Bean
+    public TableIncrementSyncScriptServiceImpl tableIncrementSyncScriptService() {
+        return new TableIncrementSyncScriptServiceImpl();
+    }
+
+    /**
+     * SQL模型和Table模型支持，支持同步增量、同步修改和同步删除数据的全量不分页更新
      * @return
      */
     @Bean
