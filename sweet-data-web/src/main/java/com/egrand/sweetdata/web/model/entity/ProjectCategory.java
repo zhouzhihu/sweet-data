@@ -36,10 +36,10 @@ public class ProjectCategory {
     @TableField("add_time")
     private Date addTime;
 
-    @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     @TableField("add_user")
     private String addUser;
 
+    @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     @TableField("edit_time")
     private Date editTime;
 
