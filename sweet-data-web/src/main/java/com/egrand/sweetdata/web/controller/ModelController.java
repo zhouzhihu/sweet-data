@@ -13,6 +13,7 @@ import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.*;
+import com.egrand.sweetdata.web.model.vo.ModelVO;
 import com.egrand.sweetdata.web.service.*;
 import io.swagger.annotations.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,11 +66,11 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}")
-    public Result<Model> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        Model entity = this.modelService.getById(id);
-        if(null == entity)
+    public Result<ModelVO> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        ModelVO modelVO = this.modelService.getById(egdUser, id);
+        if(null == modelVO)
             return Result.error("您查询的实体不存在！");
-        return Result.ok(entity);
+        return Result.ok(modelVO);
     }
 
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")

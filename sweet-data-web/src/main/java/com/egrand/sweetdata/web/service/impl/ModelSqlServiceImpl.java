@@ -1,6 +1,9 @@
 package com.egrand.sweetdata.web.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelSqlMapper;
@@ -25,5 +28,14 @@ public class ModelSqlServiceImpl extends ServiceImpl<ModelSqlMapper, ModelSql> i
         QueryWrapper<ModelSql> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         this.baseMapper.delete(queryWrapper);
+    }
+
+    @Override
+    public Boolean updateByModelId(EgdUser egdUser, String modelId, ModelSql updateModelSql) {
+        ModelSql modelSql = this.loadByModelId(egdUser, modelId);
+        BeanUtil.copyProperties(updateModelSql, modelSql, new CopyOptions().setIgnoreNullValue(true));
+        UpdateWrapper<ModelSql> updateWrapper = new UpdateWrapper<>();
+        updateWrapper.eq("model_id", modelId);
+        return this.update(modelSql, updateWrapper);
     }
 }

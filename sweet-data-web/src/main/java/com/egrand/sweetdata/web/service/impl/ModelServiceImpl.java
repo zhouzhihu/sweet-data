@@ -25,6 +25,7 @@ import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.*;
 import com.egrand.sweetdata.web.model.entity.*;
+import com.egrand.sweetdata.web.model.vo.ModelVO;
 import com.egrand.sweetdata.web.service.*;
 import com.egrand.sweetdata.web.service.factory.ModelDiScriptGenerateService;
 import com.egrand.sweetdata.web.service.factory.ModelDiScriptGenerateServiceFactory;
@@ -181,6 +182,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         BeanUtil.copyProperties(modelUpdateDTO, model, new CopyOptions().setIgnoreNullValue(true));
         super.updateById(model);
         List<ModelMetaDataUpdateDTO> modelMetaDataUpdateDTOList = modelUpdateDTO.getModelMetaDataUpdateDTOList();
+        List<ModelMetaData> allModelMetaDataList = new ArrayList<>();
         if (null != modelMetaDataUpdateDTOList && modelMetaDataUpdateDTOList.size() != 0) {
             // 计算需要删除数据模型结构
             List<String> delModelMetaDataIdList = new ArrayList<>();
@@ -206,6 +208,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                     if (null != modelMetaData) {
                         BeanUtil.copyProperties(modelMetaDataUpdateDTO, modelMetaData, new CopyOptions().setIgnoreNullValue(true));
                         this.modelMetaDataService.updateById(modelMetaData);
+                        allModelMetaDataList.add(modelMetaData);
                     }
                 } else {
                     // 不存在则增加数据模型结构
@@ -213,11 +216,43 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                     modelMetaData.setId(StringUtil.generateUniqueId());
                     modelMetaData.setModelId(id);
                     addModelMetaDataList.add(modelMetaData);
+                    allModelMetaDataList.add(modelMetaData);
                 }
             });
             this.modelMetaDataService.saveBatch(addModelMetaDataList);
         } else {
             this.modelMetaDataService.deleteByModelId(egdUser, id);
+        }
+        // 根据模型类型更新扩展表信息
+        ModelTypeEnum modelTypeEnum = ModelTypeEnum.getEnum(model.getModelType());
+        if (modelTypeEnum != null) {
+            switch (modelTypeEnum) {
+                case TABLE:
+                    ModelTable newModelTable = JSONUtil.toBean(modelUpdateDTO.getExtendParams(), ModelTable.class);
+                    this.modelTableService.updateByModelId(egdUser, model.getId(), newModelTable);
+                    break;
+                case SQL:
+                    ModelSql modelSql = JSONUtil.toBean(modelUpdateDTO.getExtendParams(), ModelSql.class);
+                    this.modelSqlService.updateByModelId(egdUser, model.getId(), modelSql);
+                    break;
+                case FILE:
+                    ModelFile modelFile = JSONUtil.toBean(modelUpdateDTO.getExtendParams(), ModelFile.class);
+                    this.modelFileService.updateByModelId(egdUser, model.getId(), modelFile);
+                    break;
+                case INTERFACE:
+                    ModelInterface modelInterface = JSONUtil.toBean(modelUpdateDTO.getExtendParams(), ModelInterface.class);
+                    this.modelInterfaceService.updateByModelId(egdUser, model.getId(), modelInterface);
+                    break;
+            }
+        }
+        // 物理化实体表
+        Database database = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
+        if (database == null)
+            throw new SweetMessageException("数据连接不存在");
+        try {
+            this.dataBaseProviderService.executeCreateDDL(database.toDatasourceDTO(), model.parseModelToBasicModel(allModelMetaDataList));
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
         }
         return true;
     }
@@ -227,6 +262,52 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     public Boolean delete(EgdUser egdUser, List<String> ids) {
         ids.forEach(id -> this.delete(egdUser, id));
         return true;
+    }
+
+    @Override
+    public ModelVO getById(EgdUser egdUser, String id) {
+        // 加载模型基本信息
+        Model model = this.getById(id);
+        if (model == null) {
+            throw new SweetMessageException("数据模型不存在");
+        }
+        ModelVO modelVO = new ModelVO();
+        modelVO.setModelId(id);
+        BeanUtil.copyProperties(model, modelVO, new CopyOptions().setIgnoreNullValue(true));
+        // 加载模型结构信息
+        List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
+        if (null != modelMetaDataList && modelMetaDataList.size() != 0) {
+            List<ModelMetaDataUpdateDTO> modelMetaDataUpdateDTOList = new ArrayList<>();
+            modelMetaDataList.forEach(modelMetaData -> {
+                ModelMetaDataUpdateDTO modelMetaDataUpdateDTO = new ModelMetaDataUpdateDTO();
+                BeanUtil.copyProperties(modelMetaData, modelMetaDataUpdateDTO, new CopyOptions().setIgnoreNullValue(true));
+                modelMetaDataUpdateDTOList.add(modelMetaDataUpdateDTO);
+            });
+            modelVO.setModelMetaDataUpdateDTOList(modelMetaDataUpdateDTOList);
+        }
+        // 加载模型扩展信息
+        ModelTypeEnum modelTypeEnum = ModelTypeEnum.getEnum(model.getModelType());
+        if (modelTypeEnum != null) {
+            switch (modelTypeEnum) {
+                case TABLE:
+                    ModelTable modelTable = this.modelTableService.loadByModelId(egdUser, id);
+                    modelVO.setExtendParams(JSONUtil.parseObj(modelTable));
+                    break;
+                case SQL:
+                    ModelSql modelSql = this.modelSqlService.loadByModelId(egdUser, id);
+                    modelVO.setExtendParams(JSONUtil.parseObj(modelSql));
+                    break;
+                case FILE:
+                    ModelFile modelFile = this.modelFileService.loadByModelId(egdUser, id);
+                    modelVO.setExtendParams(JSONUtil.parseObj(modelFile));
+                    break;
+                case INTERFACE:
+                    ModelInterface modelInterface = this.modelInterfaceService.loadByModelId(egdUser, id);
+                    modelVO.setExtendParams(JSONUtil.parseObj(modelInterface));
+                    break;
+            }
+        }
+        return modelVO;
     }
 
     @Transactional

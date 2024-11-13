@@ -13,6 +13,7 @@ import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.*;
+import com.egrand.sweetdata.web.model.vo.ModelVO;
 
 import java.util.List;
 import java.util.Map;
@@ -53,6 +54,14 @@ public interface ModelService extends IService<Model> {
      * @return 是否成功
      */
     Boolean delete(EgdUser egdUser, List<String> ids);
+
+    /**
+     * 加载模型信息
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 模型相关信息
+     */
+    ModelVO getById(EgdUser egdUser, String id);
 
     /**
      * 获取所有数据模型
