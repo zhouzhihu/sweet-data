@@ -69,11 +69,11 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
     }
 
     @Override
-    public Boolean updateModelUpdatePolicy(EgdUser egdUser, String id, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
-        ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, id);
+    public Boolean updateModelUpdatePolicy(EgdUser egdUser, String modelId, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
+        ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, modelId);
         BeanUtil.copyProperties(modelUpdatePolicyUpdateDTO, modelUpdatePolicy, new CopyOptions().setIgnoreNullValue(true));
         UpdateWrapper<ModelUpdatePolicy> updateWrapper = new UpdateWrapper<>();
-        updateWrapper.eq("model_id",id);
+        updateWrapper.eq("model_id", modelId);
         return this.update(modelUpdatePolicy, updateWrapper);
     }
 }
