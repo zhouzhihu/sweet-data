@@ -503,7 +503,8 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             // 生成脚本
             DiScriptVO diScriptVO = this.scriptProviderService.generation(diScriptGenerationDTO);
             // 添加脚本任务
-            Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), Script.MODEL_SCRIPT_TYPE_UPDATE, modelUpdatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
+            Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), Script.MODEL_SCRIPT_TYPE_UPDATE,
+                    modelUpdatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
                     diScriptVO.getScriptName(), diScriptVO.getScriptType(), diScriptVO.getScriptPath(),
                     modelUpdatePolicy.getScriptQuartz(), modelUpdatePolicy.getRunLogLevel(), scriptParams);
             // 添加定时任务

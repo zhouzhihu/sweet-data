@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @ApiModel(description = "规则保存DTO")
 public class RuleSaveDTO {
@@ -22,4 +24,7 @@ public class RuleSaveDTO {
 
     @ApiModelProperty(value = "规则类路径")
     private String ruleClassPath;
+
+    @ApiModelProperty(value = "规则参数列表")
+    private List<RuleParameterSaveDTO> ruleParameterSaveDTOList;
 }

@@ -8,6 +8,7 @@ import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.dto.RuleSaveDTO;
 import com.egrand.sweetdata.web.model.dto.RuleUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Rule;
+import com.egrand.sweetdata.web.model.vo.RuleVO;
 import com.egrand.sweetdata.web.service.RuleService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -43,11 +44,11 @@ public class RuleController {
     })
     @ResponseBody
     @GetMapping("/{id}")
-    public Result<Rule> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        Rule entity = this.ruleService.getById(id);
-        if(null == entity)
+    public Result<RuleVO> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        RuleVO ruleVO = this.ruleService.getById(egdUser, id);
+        if(null == ruleVO)
             return Result.error("您查询的实体不存在！");
-        return Result.ok(entity);
+        return Result.ok(ruleVO);
     }
 
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")

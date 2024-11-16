@@ -7,6 +7,7 @@ import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.dto.RuleSaveDTO;
 import com.egrand.sweetdata.web.model.dto.RuleUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Rule;
+import com.egrand.sweetdata.web.model.vo.RuleVO;
 
 import java.util.List;
 
@@ -22,6 +23,14 @@ public interface RuleService extends IService<Rule> {
      * @return 规则
      */
     Rule save(EgdUser egdUser, RuleSaveDTO ruleSaveDTO);
+
+    /**
+     * 加载规则信息
+     * @param egdUser
+     * @param id
+     * @return
+     */
+    RuleVO getById(EgdUser egdUser, String id);
 
     /**
      * 更新规则

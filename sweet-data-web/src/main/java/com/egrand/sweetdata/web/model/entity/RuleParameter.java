@@ -30,5 +30,5 @@ public class RuleParameter {
     private Integer paramRequired;
 
     @TableField("param_description")
-    private Integer paramDescription;
+    private String paramDescription;
 }
