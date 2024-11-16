@@ -200,7 +200,7 @@ public class ModelController {
     @ResponseBody
     @GetMapping("/{id}/modelScript")
     public Result<Script> getModelScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelScriptService.getModelScript(egdUser, id));
+        return Result.ok(this.modelScriptService.getModelScript(egdUser, id, Script.MODEL_SCRIPT_TYPE_UPDATE));
     }
 
     @ApiOperation(value = "运行一次模型运行", notes = "运行一次模型运行")
@@ -213,7 +213,7 @@ public class ModelController {
     @ResponseBody
     @PostMapping("/{id}/modelScript/run")
     public Result<Boolean> runModelScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelScriptService.runModelScript(egdUser, id));
+        return Result.ok(this.modelScriptService.runModelScript(egdUser, id, Script.MODEL_SCRIPT_TYPE_UPDATE));
     }
 
     @ApiOperation(value = "获取模型运行情况", notes = "获取模型运行情况")
@@ -226,7 +226,7 @@ public class ModelController {
     @ResponseBody
     @GetMapping("/{id}/modelScript/monitor")
     public Result<ScriptMonitor> getModelScriptMonitor(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelScriptService.getModelScriptMonitor(egdUser, id));
+        return Result.ok(this.modelScriptService.getModelScriptMonitor(egdUser, id, Script.MODEL_SCRIPT_TYPE_UPDATE));
     }
 
     @ApiOperation(value = "获取模型运行情况记录", notes = "获取模型运行情况记录")
@@ -240,7 +240,7 @@ public class ModelController {
     @PostMapping("/{id}/modelScript/monitorRecord")
     public Result<IPage> getPageByScriptId(@EgdCurUser EgdUser egdUser, @PathVariable String id,
                                                                   @RequestBody @Validated PageParams pageParams) {
-        return Result.ok(this.modelScriptService.getPageByScriptId(egdUser, id, pageParams.toPage()));
+        return Result.ok(this.modelScriptService.getPageByScriptId(egdUser, id, pageParams.toPage(), Script.MODEL_SCRIPT_TYPE_UPDATE));
     }
 
     @ApiOperation(value = "获取模型更新策略", notes = "获取模型更新策略")
@@ -270,7 +270,7 @@ public class ModelController {
         return Result.ok(this.modelUpdatePolicyService.updateModelUpdatePolicy(egdUser, id, modelUpdatePolicyUpdateDTO));
     }
 
-    @ApiOperation(value = "根据模型ID生成kettle执行脚本", notes = "根据模型ID生成kettle执行脚本")
+    @ApiOperation(value = "根据模型ID生成kettle同步脚本", notes = "根据模型ID生成kettle同步脚本")
     @ApiImplicitParams({@ApiImplicitParam(
             name = "id",
             required = true,
@@ -283,6 +283,19 @@ public class ModelController {
         return Result.ok(this.modelService.generateScript(egdUser, id));
     }
 
+    @ApiOperation(value = "根据模型ID生成kettle校验脚本", notes = "根据模型ID生成kettle校验脚本")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/generate/validate")
+    public Result<DiScriptVO> generateValidateScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelService.validateScript(egdUser, id));
+    }
+
     @ApiOperation(value = "根据模型ID获取编辑模型地址")
     @ApiImplicitParams({@ApiImplicitParam(
             name = "id",
@@ -293,6 +306,6 @@ public class ModelController {
     @ResponseBody
     @PostMapping("/{id}/encryptionUrl")
     public Result<RepositoryUrlInfo> getEncryptionUrl(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
-        return Result.ok(this.modelService.getEncryptionUrl(egdUser, id));
+        return Result.ok(this.modelService.getEncryptionUrl(egdUser, id, Script.MODEL_SCRIPT_TYPE_UPDATE));
     }
 }

@@ -31,24 +31,4 @@ public class RuleParameter {
 
     @TableField("param_description")
     private Integer paramDescription;
-
-    @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
-    @TableField("add_time")
-    private Date addTime;
-
-    @TableField("add_user")
-    private String addUser;
-
-    @TableField("add_user_name")
-    private String addUserName;
-
-    @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
-    @TableField("edit_time")
-    private Date editTime;
-
-    @TableField("edit_user")
-    private String editUser;
-
-    @TableField("edit_user_name")
-    private String editUserName;
 }

@@ -4,6 +4,7 @@
     <resultMap id="BaseResultMap" type="com.egrand.sweetdata.web.model.entity.Script">
         <id column="id" jdbcType="VARCHAR" property="id"/>
         <result column="model_id" jdbcType="VARCHAR" property="modelId"/>
+        <result column="model_script_type" jdbcType="VARCHAR" property="modelScriptType"/>
         <result column="category_id" jdbcType="VARCHAR" property="categoryId"/>
         <result column="script_name" jdbcType="VARCHAR" property="scriptName"/>
         <result column="script_description" jdbcType="VARCHAR" property="scriptDescription"/>
@@ -36,7 +37,7 @@
         <result column="NUM" jdbcType="VARCHAR" property="num"/>
     </resultMap>
     <sql id="Base_Column_List">
-        id,model_id
+        id,model_id,model_script_type
         ,category_id,script_name,script_description,script_type,execute_type,script_path,script_repository_id,
         script_quartz,sync_strategy,script_log_level,script_status,script_params,add_time,add_user,edit_time,edit_user
     </sql>

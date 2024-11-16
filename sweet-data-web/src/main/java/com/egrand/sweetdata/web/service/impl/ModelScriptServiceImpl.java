@@ -40,14 +40,14 @@ public class ModelScriptServiceImpl implements ModelScriptService {
     private ScriptRecordMapper scriptRecordMapper;
 
     @Override
-    public Script getModelScript(EgdUser egdUser, String id) {
-        return this.scriptService.getModelScript(egdUser, id);
+    public Script getModelScript(EgdUser egdUser, String id, String modelScriptType) {
+        return this.scriptService.getModelScript(egdUser, id, modelScriptType);
     }
 
     @Override
-    public Boolean runModelScript(EgdUser egdUser, String id) {
+    public Boolean runModelScript(EgdUser egdUser, String id, String modelScriptType) {
         // 查询转换信息
-        Script script = this.getModelScript(egdUser, id);
+        Script script = this.getModelScript(egdUser, id, modelScriptType);
         if (null == script)
             throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
         ScriptMonitor kScriptMonitor = this.scriptMonitorMapper.selectBySid(script.getId());
@@ -72,18 +72,18 @@ public class ModelScriptServiceImpl implements ModelScriptService {
     }
 
     @Override
-    public ScriptMonitor getModelScriptMonitor(EgdUser egdUser, String id) {
+    public ScriptMonitor getModelScriptMonitor(EgdUser egdUser, String id, String modelScriptType) {
         // 查询转换信息
-        Script script = this.getModelScript(egdUser, id);
+        Script script = this.getModelScript(egdUser, id, modelScriptType);
         if (null == script)
             return null;
         return this.scriptMonitorMapper.selectBySid(script.getId());
     }
 
     @Override
-    public IPage<ScriptRecord> getPageByScriptId(EgdUser egdUser, String id, Page<ScriptRecord> page) {
+    public IPage<ScriptRecord> getPageByScriptId(EgdUser egdUser, String id, Page<ScriptRecord> page, String modelScriptType) {
         // 查询转换信息
-        Script script = this.getModelScript(egdUser, id);
+        Script script = this.getModelScript(egdUser, id, modelScriptType);
         if (null == script)
             return null;
         ScriptRecord scriptRecord = new ScriptRecord();

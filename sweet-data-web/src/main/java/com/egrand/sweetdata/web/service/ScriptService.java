@@ -25,6 +25,7 @@ public interface ScriptService extends IService<Script> {
      * 保存模型脚本任务
      * @param egdUser 当前用户
      * @param modelId 模型ID
+     * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
      * @param repId 资源库ID
      * @param scriptId 脚本ID
      * @param scriptName 脚本名称
@@ -35,7 +36,7 @@ public interface ScriptService extends IService<Script> {
      * @param scriptParams 运行参数
      * @return 是否成功
      */
-    Script addModelScript(EgdUser egdUser, String modelId, String repId, String scriptId,
+    Script addModelScript(EgdUser egdUser, String modelId, String modelScriptType, String repId, String scriptId,
                           String scriptName, String scriptType, String scriptPath,
                           String quartzId, String runLogLevel, Map<String, String> scriptParams);
 
@@ -43,16 +44,18 @@ public interface ScriptService extends IService<Script> {
      * 删除模型脚本任务
      * @param egdUser 当前用户
      * @param modelId 模型ID
+     * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
      */
-    void delModelScript(EgdUser egdUser, String modelId) throws Exception;
+    void delModelScript(EgdUser egdUser, String modelId, String modelScriptType) throws Exception;
 
     /**
      * 获取模型脚本任务
      * @param egdUser 当前用户
      * @param modelId 模型ID
+     * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
      * @return 模型脚本任务
      */
-    Script getModelScript(EgdUser egdUser, String modelId);
+    Script getModelScript(EgdUser egdUser, String modelId, String modelScriptType);
 
     /**
      * 系统重启后，检查正在运行中的任务，添加至Quartz

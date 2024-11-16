@@ -138,11 +138,20 @@ public interface ModelService extends IService<Model> {
     DiScriptVO generateScript(EgdUser egdUser, String id);
 
     /**
+     * 自动生成校验脚本
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 生成校验脚本实体
+     */
+    DiScriptVO validateScript(EgdUser egdUser, String id);
+
+    /**
      * 获取脚本编辑信息
      * @param egdUser 当前用户
      * @param id 模型ID
+     * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
      * @return 脚本编辑信息
      */
-    RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, String id);
+    RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, String id, String modelScriptType);
 
 }

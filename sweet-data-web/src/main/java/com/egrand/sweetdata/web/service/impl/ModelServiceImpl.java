@@ -13,10 +13,12 @@ import com.egrand.sweetdata.api.service.SweetApiExecutor;
 import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
+import com.egrand.sweetdata.core.provider.script.dto.DiScriptValidatorDTO;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
@@ -349,7 +351,8 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         }
         // 删除模型执行脚本
         try {
-            this.scriptService.delModelScript(egdUser, id);
+            this.scriptService.delModelScript(egdUser, id, Script.MODEL_SCRIPT_TYPE_UPDATE);
+            this.scriptService.delModelScript(egdUser, id, Script.MODEL_SCRIPT_TYPE_VALIDATE);
         } catch (Exception e) {
             throw new SweetMessageException("删除模型执行脚本失败！");
         }
@@ -473,7 +476,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
         //******************************************************************
         try {
-            this.scriptService.delModelScript(egdUser, id);
+            this.scriptService.delModelScript(egdUser, id, Script.MODEL_SCRIPT_TYPE_UPDATE);
         } catch (Exception e) {
             throw new SweetMessageException("删除模型执行脚本失败！");
         }
@@ -500,7 +503,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             // 生成脚本
             DiScriptVO diScriptVO = this.scriptProviderService.generation(diScriptGenerationDTO);
             // 添加脚本任务
-            Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), modelUpdatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
+            Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), Script.MODEL_SCRIPT_TYPE_UPDATE, modelUpdatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
                     diScriptVO.getScriptName(), diScriptVO.getScriptType(), diScriptVO.getScriptPath(),
                     modelUpdatePolicy.getScriptQuartz(), modelUpdatePolicy.getRunLogLevel(), scriptParams);
             // 添加定时任务
@@ -521,8 +524,65 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, String id) {
-        Script script = this.scriptService.getModelScript(egdUser, id);
+    public DiScriptVO validateScript(EgdUser egdUser, String id) {
+        Model model = super.getById(id);
+        List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
+        if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        ModelTypeEnum modelTypeEnum = ModelTypeEnum.getEnum(model.getModelType());
+        if (null == modelTypeEnum)
+            throw new SweetMessageException("模型类型错误，请检查模型类型是否配置正确！");
+        ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
+        if (null == modelUpdatePolicy)
+            throw new SweetMessageException("模型更新策略不存在，执行失败！");
+        String repId = modelUpdatePolicy.getRepositoryId();
+        if (StrUtil.isEmpty(repId))
+            throw new SweetMessageException("模型更新策略资源库未设置，执行失败！");
+        String dirId = modelUpdatePolicy.getDirId();
+        if (StrUtil.isEmpty(dirId))
+            throw new SweetMessageException("模型更新策略资源目录未设置，执行失败！");
+        DiScriptValidatorDTO diScriptValidatorDTO = new DiScriptValidatorDTO();
+        diScriptValidatorDTO.setRepId(modelUpdatePolicy.getRepositoryId());
+        diScriptValidatorDTO.setDirId(modelUpdatePolicy.getDirId());
+        diScriptValidatorDTO.setCommitSize(1000);
+        diScriptValidatorDTO.setName(model.getModelName() + "[数据校验脚本]");
+        // 设置字段列
+        List<String> fieldList = new ArrayList<>();
+        modelMetaDataList.forEach(modelMetaData -> fieldList.add(modelMetaData.getColumnName()));
+        diScriptValidatorDTO.setFieldList(fieldList);
+        // TODO 设置SQL，待处理这里临时用下
+        diScriptValidatorDTO.setSql(model.getColumnEtlSql());
+
+        //******************************************************************
+        // 设置校验数据连接
+        Map<String, DatasourceDTO> datasourceDTOMap = new HashMap<>();
+        Database targetDatabase = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
+        if (null == targetDatabase)
+            throw new SweetMessageException("模型目标数据库配置错误！");
+        datasourceDTOMap.put("validate", targetDatabase.toDatasourceDTO());
+        // 设置校验成功数据连接
+        datasourceDTOMap.put("validateSuccess", targetDatabase.toDatasourceDTO());
+        diScriptValidatorDTO.setValidateSuccessTableSchema(model.getTableSchema());
+        diScriptValidatorDTO.setValidateSuccessTableName(model.getTableName() + "_success");
+        // 设置校验失败数据连接
+        datasourceDTOMap.put("validateFailed", targetDatabase.toDatasourceDTO());
+        diScriptValidatorDTO.setValidateFailedTableSchema(model.getTableSchema());
+        diScriptValidatorDTO.setValidateFailedTableName(model.getTableName() + "_error");
+
+        diScriptValidatorDTO.setDatasourceDTOList(datasourceDTOMap);
+        //******************************************************************
+
+        try {
+            DiScriptVO diScriptVO = this.scriptProviderService.generationValidate(diScriptValidatorDTO);
+            return diScriptVO;
+        } catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
+    }
+
+    @Override
+    public RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, String id, String modelScriptType) {
+        Script script = this.scriptService.getModelScript(egdUser, id, modelScriptType);
         if (null == script)
             throw new SweetMessageException("未查找到模型的脚本任务！");
         return this.repositoryService.getEncryptionUrl(script.getScriptRepositoryId(), Integer.valueOf(script.getScriptType()), script.getScriptId());

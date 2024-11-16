@@ -69,7 +69,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     }
 
     @Override
-    public Script addModelScript(EgdUser egdUser, String modelId, String repId, String scriptId,
+    public Script addModelScript(EgdUser egdUser, String modelId, String modelScriptType, String repId, String scriptId,
                                   String scriptName, String scriptType, String scriptPath,
                                   String quartzId, String runLogLevel, Map<String, String> scriptParams) {
         Script script = new Script();
@@ -81,6 +81,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             script.setScriptStatus(RunStatusEnum.STOP.getCode());
         }
         script.setModelId(modelId);
+        script.setModelScriptType(modelScriptType);
         script.setExecuteType(RunTypeEnum.REP.getCode());
         script.setScriptRepositoryId(repId);
         script.setScriptType(scriptType);
@@ -98,8 +99,8 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     }
 
     @Override
-    public void delModelScript(EgdUser egdUser, String modelId) throws Exception {
-        Script script = this.getModelScript(egdUser, modelId);
+    public void delModelScript(EgdUser egdUser, String modelId, String modelScriptType) throws Exception {
+        Script script = this.getModelScript(egdUser, modelId, modelScriptType);
         if (null == script)
             return;
         // 删除资源库脚本
@@ -111,13 +112,15 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             this.scriptSchedulerFactory.removeJob(script);
         QueryWrapper<Script> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
+        queryWrapper.eq("model_script_type", modelScriptType);
         this.baseMapper.delete(queryWrapper);
     }
 
     @Override
-    public Script getModelScript(EgdUser egdUser, String modelId) {
+    public Script getModelScript(EgdUser egdUser, String modelId, String modelScriptType) {
         QueryWrapper<Script> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
+        queryWrapper.eq("model_script_type", modelScriptType);
         return this.baseMapper.selectOne(queryWrapper);
     }
 

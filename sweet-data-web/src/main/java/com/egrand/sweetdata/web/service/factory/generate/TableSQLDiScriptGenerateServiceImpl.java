@@ -64,7 +64,6 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         Database targetDatabase = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
         if (null == targetDatabase)
             throw new SweetMessageException("模型目标数据库配置错误！");
-        diScriptGenerationDTO.setTargetDatabaseCode(targetDatabase.getName());
         diScriptGenerationDTO.setTargetTableSchema(model.getTableSchema());
         diScriptGenerationDTO.setTargetTableName(model.getTableName());
         datasourceDTOMap.put("target", targetDatabase.toDatasourceDTO());
@@ -87,7 +86,6 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         Database sourceDatabase = this.databaseService.loadByDataSourceCode(sourceDatabaseCode);
         if (null == sourceDatabase)
             throw new SweetMessageException("模型源数据库配置错误！");
-        diScriptGenerationDTO.setSourceDatabaseCode(sourceDatabase.getName());
         datasourceDTOMap.put("source", sourceDatabase.toDatasourceDTO());
         // 设置所有数据连接
         diScriptGenerationDTO.setDatasourceDTOList(datasourceDTOMap);

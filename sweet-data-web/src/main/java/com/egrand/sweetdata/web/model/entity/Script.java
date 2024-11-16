@@ -15,8 +15,19 @@ import java.util.Date;
 @TableName("egd_data_script")
 public class Script extends SweetScript {
 
+    /**
+     * 模型更新脚本类型
+     */
+    public final static String MODEL_SCRIPT_TYPE_UPDATE = "update";
+
+    /**
+     * 模型校验脚本类型
+     */
+    public final static String MODEL_SCRIPT_TYPE_VALIDATE = "validate";
+
     private String id;
     private String modelId;
+    private String modelScriptType;
     private String categoryId;
     @TableField(exist = false)
     private String categoryName;
