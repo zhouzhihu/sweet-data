@@ -15,7 +15,6 @@ import com.egrand.sweetdata.web.model.dto.RuleParameterSaveDTO;
 import com.egrand.sweetdata.web.model.dto.RuleParameterUpdateDTO;
 import com.egrand.sweetdata.web.model.dto.RuleSaveDTO;
 import com.egrand.sweetdata.web.model.dto.RuleUpdateDTO;
-import com.egrand.sweetdata.web.model.entity.ModelMetaData;
 import com.egrand.sweetdata.web.model.entity.Rule;
 import com.egrand.sweetdata.web.model.entity.RuleParameter;
 import com.egrand.sweetdata.web.model.vo.RuleVO;
