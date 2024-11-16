@@ -408,7 +408,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         try {
             PageResult pageResult = (PageResult) databaseQueryProviderService.preViewPage(model.getDatabaseCode(), sql,
                     pageParams.getPage(), pageParams.getLimit());
-            Map<String, Object> colMapping = new HashMap<>();
+            LinkedHashMap<String, Object> colMapping = new LinkedHashMap<>();
             modelMetaDataList.forEach(modelMetaData -> {
                 colMapping.put(modelMetaData.getColumnName(), modelMetaData.getColumnChineseName());
             });
