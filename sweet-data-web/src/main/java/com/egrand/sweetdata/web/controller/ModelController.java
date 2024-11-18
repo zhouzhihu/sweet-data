@@ -8,12 +8,10 @@ import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.PageParams;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
-import com.egrand.sweetdata.web.model.dto.ModelInterfaceRunDTO;
-import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
-import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
-import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
+import com.egrand.sweetdata.web.model.dto.*;
 import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.model.vo.ModelVO;
+import com.egrand.sweetdata.web.model.vo.ModelValidatePolicyVO;
 import com.egrand.sweetdata.web.service.*;
 import io.swagger.annotations.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +37,9 @@ public class ModelController {
 
     @Autowired
     private ModelUpdatePolicyService modelUpdatePolicyService;
+
+    @Autowired
+    private ModelValidatePolicyService modelValidatePolicyService;
 
     @Autowired
     private ModelMetaDataService modelMetaDataService;
@@ -268,6 +269,33 @@ public class ModelController {
     public Result<Boolean> updateModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id,
                                                       @RequestBody @Validated ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
         return Result.ok(this.modelUpdatePolicyService.updateModelUpdatePolicy(egdUser, id, modelUpdatePolicyUpdateDTO));
+    }
+
+    @ApiOperation(value = "获取模型校验策略", notes = "获取模型校验策略")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/validatePolicy")
+    public Result<ModelValidatePolicyVO> getModelValidatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelValidatePolicyService.getModelValidatePolicy(egdUser, id));
+    }
+
+    @ApiOperation(value = "保存或更新模型校验策略", notes = "保存或更新模型校验策略")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/validatePolicy")
+    public Result<Boolean> saveOrUpdateModelValidatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+                                                   @RequestBody @Validated ModelValidatePolicySaveDTO modelValidatePolicySaveDTO) {
+        return Result.ok(this.modelValidatePolicyService.saveOrUpdateModelValidatePolicy(egdUser, id, modelValidatePolicySaveDTO));
     }
 
     @ApiOperation(value = "根据模型ID生成kettle同步脚本", notes = "根据模型ID生成kettle同步脚本")

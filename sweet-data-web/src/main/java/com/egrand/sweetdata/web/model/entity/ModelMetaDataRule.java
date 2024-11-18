@@ -14,6 +14,16 @@ import java.util.Date;
 @Data
 public class ModelMetaDataRule {
 
+    /**
+     * 清洗转换规则类型
+     */
+    public final static String RULE_TYPE_TRANS = "trans";
+
+    /**
+     * 校验规则类型
+     */
+    public final static String RULE_TYPE_CHECK = "check";
+
     @TableField("id")
     private String id;
 
@@ -27,5 +37,11 @@ public class ModelMetaDataRule {
     private String ruleType;
 
     @TableField("rule_id")
-    private Integer ruleId;
+    private String ruleId;
+
+    @TableField("error_code")
+    private String errorCode;
+
+    @TableField("error_description")
+    private String errorDescription;
 }

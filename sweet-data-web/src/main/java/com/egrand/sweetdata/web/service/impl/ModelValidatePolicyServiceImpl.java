@@ -11,14 +11,17 @@ import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseD
 import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelValidatePolicyMapper;
-import com.egrand.sweetdata.web.model.dto.ModelValidatePolicyUpdateDTO;
+import com.egrand.sweetdata.web.model.dto.ModelValidatePolicySaveDTO;
+import com.egrand.sweetdata.web.model.entity.ModelMetaDataRule;
 import com.egrand.sweetdata.web.model.entity.ModelValidatePolicy;
 import com.egrand.sweetdata.web.model.entity.Repository;
+import com.egrand.sweetdata.web.model.vo.ModelValidatePolicyVO;
+import com.egrand.sweetdata.web.service.ModelMetaDataRuleService;
 import com.egrand.sweetdata.web.service.ModelValidatePolicyService;
 import com.egrand.sweetdata.web.service.RepositoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
@@ -32,6 +35,9 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
 
     @Autowired
     private RepositoryProviderService repositoryProviderService;
+
+    @Autowired
+    private ModelMetaDataRuleService modelMetaDataRuleService;
 
     @Override
     public ModelValidatePolicy loadByModelId(EgdUser egdUser, String modelId) {
@@ -48,7 +54,10 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
     }
 
     @Override
-    public ModelValidatePolicy getModelValidatePolicy(EgdUser egdUser, String id) {
+    public ModelValidatePolicyVO getModelValidatePolicy(EgdUser egdUser, String id) {
+        ModelValidatePolicyVO modelValidatePolicyVO = new ModelValidatePolicyVO();
+        modelValidatePolicyVO.setModelId(id);
+        //查找模型校验基本配置
         ModelValidatePolicy modelValidatePolicy = this.loadByModelId(egdUser, id);
         Repository repository = this.repositoryService.loadById(modelValidatePolicy.getRepositoryId());
         if (null != repository)
@@ -65,15 +74,32 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
         } catch (Exception e) {
             throw new SweetMessageException("资源库目录查询异常，执行失败！");
         }
-        return modelValidatePolicy;
+        BeanUtil.copyProperties(modelValidatePolicy, modelValidatePolicyVO, new CopyOptions().setIgnoreNullValue(true));
+        // 查找模型结构校验规则和参数
+        modelValidatePolicyVO.setModelMetaDataRuleSaveDTOList(this.modelMetaDataRuleService.listByModelId(egdUser,
+                id, ModelMetaDataRule.RULE_TYPE_CHECK));
+        return modelValidatePolicyVO;
     }
 
     @Override
-    public Boolean updateModelValidatePolicy(EgdUser egdUser, String modelId, ModelValidatePolicyUpdateDTO modelValidatePolicyUpdateDTO) {
+    @Transactional
+    public Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, String modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO) {
+        // 保存或更新模型校验策略
         ModelValidatePolicy modelValidatePolicy = this.loadByModelId(egdUser, modelId);
-        BeanUtil.copyProperties(modelValidatePolicyUpdateDTO, modelValidatePolicy, new CopyOptions().setIgnoreNullValue(true));
-        UpdateWrapper<ModelValidatePolicy> updateWrapper = new UpdateWrapper<>();
-        updateWrapper.eq("model_id", modelId);
-        return this.update(modelValidatePolicy, updateWrapper);
+        if (null == modelValidatePolicy) {
+            modelValidatePolicy = new ModelValidatePolicy();
+            BeanUtil.copyProperties(modelValidatePolicySaveDTO, modelValidatePolicy, new CopyOptions().setIgnoreNullValue(true));
+            modelValidatePolicy.setModelId(modelId);
+            this.save(modelValidatePolicy);
+        } else {
+            BeanUtil.copyProperties(modelValidatePolicySaveDTO, modelValidatePolicy, new CopyOptions().setIgnoreNullValue(true));
+            UpdateWrapper<ModelValidatePolicy> updateWrapper = new UpdateWrapper<>();
+            updateWrapper.eq("model_id", modelId);
+            this.update(modelValidatePolicy, updateWrapper);
+        }
+        // 先删除所有的校验规则和参数，再保存模型结构绑定规则和参数
+        this.modelMetaDataRuleService.removeByModelId(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK);
+        this.modelMetaDataRuleService.save(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK, modelValidatePolicySaveDTO.getModelMetaDataRuleSaveDTOList());
+        return true;
     }
 }

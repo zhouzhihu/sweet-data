@@ -4,9 +4,11 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @ApiModel(description = "模型校验策略DTO")
-public class ModelValidatePolicyUpdateDTO {
+public class ModelValidatePolicySaveDTO {
 
     @ApiModelProperty(value = "资源库ID")
     private String repositoryId;
@@ -28,4 +30,7 @@ public class ModelValidatePolicyUpdateDTO {
 
     @ApiModelProperty(value = "分页记录数")
     private Integer pageLimit;
+
+    @ApiModelProperty(value = "模型数据结构绑定规则保存列表")
+    private List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList;
 }

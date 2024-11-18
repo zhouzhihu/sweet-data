@@ -2,8 +2,9 @@ package com.egrand.sweetdata.web.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.web.EgdUser;
-import com.egrand.sweetdata.web.model.dto.ModelValidatePolicyUpdateDTO;
+import com.egrand.sweetdata.web.model.dto.ModelValidatePolicySaveDTO;
 import com.egrand.sweetdata.web.model.entity.ModelValidatePolicy;
+import com.egrand.sweetdata.web.model.vo.ModelValidatePolicyVO;
 
 /**
  * 模型校验策略Service接口
@@ -31,14 +32,14 @@ public interface ModelValidatePolicyService extends IService<ModelValidatePolicy
      * @param modelId 模型ID
      * @return 模型更新策略
      */
-    ModelValidatePolicy getModelValidatePolicy(EgdUser egdUser, String modelId);
+    ModelValidatePolicyVO getModelValidatePolicy(EgdUser egdUser, String modelId);
 
     /**
      * 保存模型更新策略
      * @param egdUser 当前用户
      * @param modelId 模型ID
-     * @param modelValidatePolicyUpdateDTO 模型更新DTO
+     * @param modelValidatePolicySaveDTO 模型更新DTO
      * @return 是否成功
      */
-    Boolean updateModelValidatePolicy(EgdUser egdUser, String modelId, ModelValidatePolicyUpdateDTO modelValidatePolicyUpdateDTO);
+    Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, String modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO);
 }
