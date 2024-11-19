@@ -1,10 +1,7 @@
 package com.egrand.sweetdata.core.provider.script;
 
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
-import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
-import com.egrand.sweetdata.core.provider.script.dto.DiScriptMoveDTO;
-import com.egrand.sweetdata.core.provider.script.dto.DiScriptSaveDTO;
-import com.egrand.sweetdata.core.provider.script.dto.DiScriptUpdateDTO;
+import com.egrand.sweetdata.core.provider.script.dto.*;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 
 import java.util.List;
@@ -61,4 +58,12 @@ public interface ScriptProviderService {
      * @throws Exception
      */
     DiScriptVO generation(DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
+
+    /**
+     * 生成校验脚本
+     * @param diScriptValidatorDTO 脚本校验生成DTO
+     * @return 返回生成脚本对象
+     * @throws Exception
+     */
+    DiScriptVO generationValidate(DiScriptValidatorDTO diScriptValidatorDTO) throws Exception;
 }

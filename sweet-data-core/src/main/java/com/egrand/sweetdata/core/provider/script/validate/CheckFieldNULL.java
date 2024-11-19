@@ -1,0 +1,24 @@
+package com.egrand.sweetdata.core.provider.script.validate;
+
+import com.egrand.sweetdata.core.provider.script.FieldValidation;
+import com.egrand.sweetdata.core.provider.script.FieldValidationService;
+
+import java.util.Map;
+
+/**
+ * NULL值校验
+ */
+public class CheckFieldNULL implements FieldValidationService {
+
+    @Override
+    public FieldValidation getFieldValidate(String name, String fieldName, String errorCode,
+                                            String errorDescription, Map<String, Object> params) {
+        FieldValidation fieldValidation = new FieldValidation();
+        fieldValidation.setName(name);
+        fieldValidation.setFieldName(fieldName);
+        fieldValidation.setErrorCode(errorCode);
+        fieldValidation.setErrorDescription(errorDescription);
+        fieldValidation.setNullAllowed(false);
+        return fieldValidation;
+    }
+}

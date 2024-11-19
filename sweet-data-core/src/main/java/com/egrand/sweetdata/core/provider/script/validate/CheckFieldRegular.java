@@ -1,0 +1,25 @@
+package com.egrand.sweetdata.core.provider.script.validate;
+
+import com.egrand.sweetdata.core.provider.script.FieldValidation;
+import com.egrand.sweetdata.core.provider.script.FieldValidationService;
+import java.util.Map;
+
+/**
+ * 正则表达式校验
+ */
+public class CheckFieldRegular implements FieldValidationService {
+
+    @Override
+    public FieldValidation getFieldValidate(String name, String fieldName, String errorCode,
+                                            String errorDescription, Map<String, Object> params) {
+        if (null == params || !params.containsKey("regularExpression"))
+            return null;
+        FieldValidation fieldValidation = new FieldValidation();
+        fieldValidation.setName(name);
+        fieldValidation.setFieldName(fieldName);
+        fieldValidation.setErrorCode(errorCode);
+        fieldValidation.setErrorDescription(errorDescription);
+        fieldValidation.setRegularExpression((String) params.get("regularExpression"));
+        return fieldValidation;
+    }
+}

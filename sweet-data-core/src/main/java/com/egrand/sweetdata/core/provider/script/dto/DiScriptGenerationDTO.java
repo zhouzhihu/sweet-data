@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 脚本保存DTO
+ * 脚本生成DTO
  */
 @Data
 public class DiScriptGenerationDTO {
@@ -38,19 +38,9 @@ public class DiScriptGenerationDTO {
     private Map<String, DatasourceDTO> datasourceDTOList;
 
     /**
-     * 源数据连接编码
-     */
-    private String sourceDatabaseCode;
-
-    /**
      * 源数据同步SQL语句
      */
     private String sourceEtlSql;
-
-    /**
-     * 目标数据连接编码
-     */
-    private String targetDatabaseCode;
 
     /**
      * 目标表schema
