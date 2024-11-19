@@ -2,6 +2,7 @@ package com.egrand.sweetdata.web.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
+import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -16,6 +17,8 @@ import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
+import com.egrand.sweetdata.core.provider.script.FieldValidation;
+import com.egrand.sweetdata.core.provider.script.FieldValidationService;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptValidatorDTO;
@@ -28,6 +31,7 @@ import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.*;
 import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.model.vo.ModelVO;
+import com.egrand.sweetdata.web.model.vo.RuleVO;
 import com.egrand.sweetdata.web.service.*;
 import com.egrand.sweetdata.web.service.factory.ModelDiScriptGenerateService;
 import com.egrand.sweetdata.web.service.factory.ModelDiScriptGenerateServiceFactory;
@@ -77,6 +81,15 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Autowired
     private ModelUpdatePolicyService modelUpdatePolicyService;
+
+    @Autowired
+    private ModelValidatePolicyService modelValidatePolicyService;
+
+    @Autowired
+    private ModelMetaDataRuleService modelMetaDataRuleService;
+
+    @Autowired
+    private RuleService ruleService;
 
     @Autowired
     private ScriptService scriptService;
@@ -525,6 +538,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
+    @Transactional
     public DiScriptVO validateScript(EgdUser egdUser, String id) {
         Model model = super.getById(id);
         List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
@@ -533,26 +547,102 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         ModelTypeEnum modelTypeEnum = ModelTypeEnum.getEnum(model.getModelType());
         if (null == modelTypeEnum)
             throw new SweetMessageException("模型类型错误，请检查模型类型是否配置正确！");
-        ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
-        if (null == modelUpdatePolicy)
+        ModelValidatePolicy modelValidatePolicy = this.modelValidatePolicyService.loadByModelId(egdUser, id);
+        if (null == modelValidatePolicy)
             throw new SweetMessageException("模型更新策略不存在，执行失败！");
-        String repId = modelUpdatePolicy.getRepositoryId();
+        String repId = modelValidatePolicy.getRepositoryId();
         if (StrUtil.isEmpty(repId))
             throw new SweetMessageException("模型更新策略资源库未设置，执行失败！");
-        String dirId = modelUpdatePolicy.getDirId();
+        String dirId = modelValidatePolicy.getDirId();
         if (StrUtil.isEmpty(dirId))
             throw new SweetMessageException("模型更新策略资源目录未设置，执行失败！");
+
+        //******************************************************************
+        // 删除已经生成的资源库模型脚本和系统创建的定时任务模型脚本信息
+        try {
+            this.scriptService.delModelScript(egdUser, id, Script.MODEL_SCRIPT_TYPE_VALIDATE);
+        } catch (Exception e) {
+            throw new SweetMessageException("删除模型执行脚本失败！");
+        }
+        //******************************************************************
+
         DiScriptValidatorDTO diScriptValidatorDTO = new DiScriptValidatorDTO();
-        diScriptValidatorDTO.setRepId(modelUpdatePolicy.getRepositoryId());
-        diScriptValidatorDTO.setDirId(modelUpdatePolicy.getDirId());
-        diScriptValidatorDTO.setCommitSize(1000);
+        diScriptValidatorDTO.setRepId(modelValidatePolicy.getRepositoryId());
+        diScriptValidatorDTO.setDirId(modelValidatePolicy.getDirId());
+        diScriptValidatorDTO.setCommitSize(modelValidatePolicy.getPageLimit().intValue());
         diScriptValidatorDTO.setName(model.getModelName() + "[数据校验脚本]");
+
+        //******************************************************************
         // 设置字段列
         List<String> fieldList = new ArrayList<>();
         modelMetaDataList.forEach(modelMetaData -> fieldList.add(modelMetaData.getColumnName()));
         diScriptValidatorDTO.setFieldList(fieldList);
-        // TODO 设置SQL，待处理这里临时用下
-        diScriptValidatorDTO.setSql(model.getColumnEtlSql());
+        //******************************************************************
+
+        //******************************************************************
+        // TODO 待计算SQL及分页
+        String sql = this.getModelSelectSQL(model, modelMetaDataList);
+        diScriptValidatorDTO.setSql(sql);
+        //******************************************************************
+
+        //******************************************************************
+        // 设置字段校验规则列表
+        List<FieldValidation> fieldValidationList = new ArrayList<>();
+        List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList = modelMetaDataRuleService.listByModelId(egdUser, id, ModelMetaDataRule.RULE_TYPE_CHECK);
+        if (null != modelMetaDataRuleSaveDTOList && modelMetaDataRuleSaveDTOList.size() != 0) {
+            for (ModelMetaDataRuleSaveDTO modelMetaDataRuleSaveDTO : modelMetaDataRuleSaveDTOList) {
+                // 查询规则信息
+                RuleVO ruleVO = ruleService.getById(egdUser, modelMetaDataRuleSaveDTO.getRuleId());
+                // 查询列信息
+                ModelMetaData modelMetaData = null;
+                for (ModelMetaData metaData : modelMetaDataList) {
+                    if (modelMetaDataRuleSaveDTO.getColumnId().equals(metaData.getId()))
+                        modelMetaData = metaData;
+                }
+                if (null == ruleVO)
+                    throw new SweetMessageException("配置规则[" + modelMetaDataRuleSaveDTO.getRuleId() + "]不存在!");
+                if (null == modelMetaData)
+                    throw new SweetMessageException("配置列[" + modelMetaDataRuleSaveDTO.getColumnId() + "]不存在!");
+                // 校验名称
+                String validateName = (StrUtil.isNotEmpty(modelMetaData.getColumnChineseName()) ? modelMetaData.getColumnChineseName() : modelMetaData.getColumnName())
+                        + "_" + ruleVO.getRuleName();
+                // 校验字段名称
+                String validateFieldName = modelMetaData.getColumnName();
+                // 校验错误编码
+                String validateErrorCode = modelMetaDataRuleSaveDTO.getErrorCode();
+                // 校验错误描述
+                String validateErrorDescription = modelMetaDataRuleSaveDTO.getErrorDescription();
+                // 参数信息
+                Map<String, Object> paramMap = new HashMap<>();
+                List<RuleParameterUpdateDTO> ruleParameterUpdateDTOList = ruleVO.getRuleParameterUpdateDTOList();
+                List<ModelMetaDataRuleParameterSaveDTO> modelMetaDataRuleParameterSaveDTOList = modelMetaDataRuleSaveDTO
+                        .getModelMetaDataRuleParameterSaveDTOList();
+                if (null != modelMetaDataRuleParameterSaveDTOList && modelMetaDataRuleParameterSaveDTOList.size() != 0) {
+                    for (ModelMetaDataRuleParameterSaveDTO modelMetaDataRuleParameterSaveDTO : modelMetaDataRuleParameterSaveDTOList) {
+                        boolean isHave = false;
+                        if (null != ruleParameterUpdateDTOList && ruleParameterUpdateDTOList.size() != 0) {
+                            for (RuleParameterUpdateDTO ruleParameterUpdateDTO : ruleParameterUpdateDTOList) {
+                                if (modelMetaDataRuleParameterSaveDTO.getParamId().equals(ruleParameterUpdateDTO.getId())) {
+                                    paramMap.put(ruleParameterUpdateDTO.getParamCode(), modelMetaDataRuleParameterSaveDTO.getParamValue());
+                                    isHave = true;
+                                }
+                            }
+                        }
+                        if (!isHave) {
+                            throw new SweetMessageException("参数[" + modelMetaDataRuleParameterSaveDTO.getParamId() + "]参数配置不存在!");
+                        }
+                    }
+                }
+                // 根据类全路径，实例化并调用方法获取校验对象
+                String ruleClassPath = ruleVO.getRuleClassPath();
+                FieldValidationService fieldValidationService = ReflectUtil.newInstance(ruleClassPath);
+                FieldValidation fieldValidation = fieldValidationService.getFieldValidate(validateName, validateFieldName,
+                        validateErrorCode, validateErrorDescription, paramMap);
+                fieldValidationList.add(fieldValidation);
+            }
+            diScriptValidatorDTO.setFieldValidationList(fieldValidationList);
+        }
+        //******************************************************************
 
         //******************************************************************
         // 设置校验数据连接
@@ -574,7 +664,32 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
 
         try {
+            // 支持分页时，将LIMIT参数加入到运行脚本中
+            Map<String, String> scriptParams = new HashMap<>();
+            if (modelValidatePolicy.calSplitPage()) {
+                if (null == modelValidatePolicy.getPageLimit() || 0 == modelValidatePolicy.getPageLimit().intValue())
+                    throw new SweetMessageException("模型未配置分页记录数，配置错误！");
+                scriptParams.put("LIMIT", String.valueOf(modelValidatePolicy.getPageLimit().intValue()));
+                // TODO 这里先添加默认的总页数(Kettle循环分页次数)，待调整为kettle中自动计算
+                scriptParams.put("PAGES", "1");
+            }
             DiScriptVO diScriptVO = this.scriptProviderService.generationValidate(diScriptValidatorDTO);
+            // 添加脚本任务
+            Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), Script.MODEL_SCRIPT_TYPE_VALIDATE,
+                    modelValidatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
+                    diScriptVO.getScriptName(), diScriptVO.getScriptType(), diScriptVO.getScriptPath(),
+                    modelValidatePolicy.getScriptQuartz(), modelValidatePolicy.getRunLogLevel(), scriptParams);
+            // 添加定时任务
+            if (null != newScript) {
+                // 查询定时策略
+                Quartz quartz = this.quartzService.getById(newScript.getScriptQuartz());
+                if (quartz != null) {
+                    if (StringUtil.hasText(quartz.getQuartzCron())) {
+                        // 添加定时任务
+                        this.scriptSchedulerFactory.addCronJob(newScript, quartz.getQuartzCron());
+                    }
+                }
+            }
             return diScriptVO;
         } catch (Exception e) {
             throw new SweetMessageException(e.getMessage());

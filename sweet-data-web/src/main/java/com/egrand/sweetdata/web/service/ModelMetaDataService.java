@@ -26,4 +26,13 @@ public interface ModelMetaDataService extends IService<ModelMetaData> {
      * @return 模型结构列表
      */
     List<ModelMetaData> listByModelId(EgdUser egdUser, String modelId);
+
+    /**
+     * 根据模型ID获取模型结构及规则
+     * @param egdUser 当前用户
+     * @param modelId 模型ID
+     * @param ruleType 规则类型
+     * @return 模型结构列表
+     */
+    List<ModelMetaData> listRuleByModelId(EgdUser egdUser, String modelId, String ruleType);
 }

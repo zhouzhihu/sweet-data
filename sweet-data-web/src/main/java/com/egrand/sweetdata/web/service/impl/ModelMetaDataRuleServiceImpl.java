@@ -61,10 +61,11 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
     }
 
     @Override
-    public Boolean removeByModelId(EgdUser egdUser, String modelId, String ruleType) {
+    public Boolean removeByModelId(EgdUser egdUser, String modelId, String ruleType, List<String> columnIdList) {
         QueryWrapper<ModelMetaDataRule> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         queryWrapper.eq("rule_type", ruleType);
+        queryWrapper.in("column_id", columnIdList);
         List<ModelMetaDataRule> modelMetaDataRuleList = this.list(queryWrapper);
         if (null == modelMetaDataRuleList || modelMetaDataRuleList.size() == 0)
             return true;

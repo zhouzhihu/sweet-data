@@ -11,6 +11,7 @@ import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseD
 import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelValidatePolicyMapper;
+import com.egrand.sweetdata.web.model.dto.ModelMetaDataRuleSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelValidatePolicySaveDTO;
 import com.egrand.sweetdata.web.model.entity.ModelMetaDataRule;
 import com.egrand.sweetdata.web.model.entity.ModelValidatePolicy;
@@ -22,6 +23,8 @@ import com.egrand.sweetdata.web.service.RepositoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -75,9 +78,6 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
             throw new SweetMessageException("资源库目录查询异常，执行失败！");
         }
         BeanUtil.copyProperties(modelValidatePolicy, modelValidatePolicyVO, new CopyOptions().setIgnoreNullValue(true));
-        // 查找模型结构校验规则和参数
-        modelValidatePolicyVO.setModelMetaDataRuleSaveDTOList(this.modelMetaDataRuleService.listByModelId(egdUser,
-                id, ModelMetaDataRule.RULE_TYPE_CHECK));
         return modelValidatePolicyVO;
     }
 
@@ -97,9 +97,19 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
             updateWrapper.eq("model_id", modelId);
             this.update(modelValidatePolicy, updateWrapper);
         }
+        return true;
+    }
+
+    public Boolean saveModelColumnRule(EgdUser egdUser, String modelId, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
         // 先删除所有的校验规则和参数，再保存模型结构绑定规则和参数
-        this.modelMetaDataRuleService.removeByModelId(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK);
-        this.modelMetaDataRuleService.save(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK, modelValidatePolicySaveDTO.getModelMetaDataRuleSaveDTOList());
+        if (null == modelMetaDataRuleSaveDTOList || modelMetaDataRuleSaveDTOList.size() == 0)
+            return true;
+        List<String> columnIdList = new ArrayList<>();
+        for (ModelMetaDataRuleSaveDTO modelMetaDataRuleSaveDTO : modelMetaDataRuleSaveDTOList) {
+            columnIdList.add(modelMetaDataRuleSaveDTO.getColumnId());
+        }
+        this.modelMetaDataRuleService.removeByModelId(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK, columnIdList);
+        this.modelMetaDataRuleService.save(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK, modelMetaDataRuleSaveDTOList);
         return true;
     }
 }

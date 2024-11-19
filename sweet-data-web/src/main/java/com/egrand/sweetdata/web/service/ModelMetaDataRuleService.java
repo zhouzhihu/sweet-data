@@ -26,9 +26,10 @@ public interface ModelMetaDataRuleService extends IService<ModelMetaDataRule> {
      * @param egdUser 当前用户
      * @param modelId 模型Id
      * @param ruleType 规则类型
+     * @param columnIdList 列ID
      * @return 是否成功
      */
-    Boolean removeByModelId(EgdUser egdUser, String modelId, String ruleType);
+    Boolean removeByModelId(EgdUser egdUser, String modelId, String ruleType, List<String> columnIdList);
 
     /**
      * 保存模型结构绑定规则和参数

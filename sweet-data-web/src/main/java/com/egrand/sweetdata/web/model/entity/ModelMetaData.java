@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.model.entity;
 
+import cn.hutool.json.JSONArray;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -46,4 +47,7 @@ public class ModelMetaData {
 
     @TableField("order_no")
     private Integer orderNo;
+
+    @TableField(exist = false)
+    private JSONArray rules = new JSONArray();
 }
