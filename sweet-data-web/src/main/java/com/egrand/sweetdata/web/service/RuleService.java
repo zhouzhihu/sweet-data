@@ -57,6 +57,15 @@ public interface RuleService extends IService<Rule> {
     List<Rule> list(EgdUser egdUser);
 
     /**
+     * 根据规则类型获取所有规则
+     * @param egdUser 当前用户
+     * @param categoryIdList 规则类型集合
+     * @param ruleType 规则类型
+     * @return 规则集合
+     */
+    List<Rule> listByCategoryId(EgdUser egdUser, List<String> categoryIdList, String ruleType);
+
+    /**
      * 获取规则分页信息
      * @param egdUser 当前用户
      * @param page 分页信息
