@@ -79,7 +79,7 @@ public class RuleController {
 
     @ApiOperation(value = "根据规则类型ID和规则类型获取规则", notes = "根据规则类型ID和规则类型获取规则")
     @GetMapping(value = "/list/category")
-    public Result<List<Rule>> listByCategoryId(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<String> ids, @RequestParam("ruleType") String ruleType){
+    public Result<List<RuleVO>> listByCategoryId(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<String> ids, @RequestParam("ruleType") String ruleType){
         return Result.ok(this.ruleService.listByCategoryId(egdUser, ids, ruleType));
     }
 

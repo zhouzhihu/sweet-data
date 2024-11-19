@@ -99,17 +99,4 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
         }
         return true;
     }
-
-    public Boolean saveModelColumnRule(EgdUser egdUser, String modelId, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
-        // 先删除所有的校验规则和参数，再保存模型结构绑定规则和参数
-        if (null == modelMetaDataRuleSaveDTOList || modelMetaDataRuleSaveDTOList.size() == 0)
-            return true;
-        List<String> columnIdList = new ArrayList<>();
-        for (ModelMetaDataRuleSaveDTO modelMetaDataRuleSaveDTO : modelMetaDataRuleSaveDTOList) {
-            columnIdList.add(modelMetaDataRuleSaveDTO.getColumnId());
-        }
-        this.modelMetaDataRuleService.removeByModelId(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK, columnIdList);
-        this.modelMetaDataRuleService.save(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK, modelMetaDataRuleSaveDTOList);
-        return true;
-    }
 }

@@ -45,13 +45,4 @@ public interface ModelValidatePolicyService extends IService<ModelValidatePolicy
      * @return 是否成功
      */
     Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, String modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO);
-
-    /**
-     * 保存模型列绑定规则
-     * @param egdUser 当前用户
-     * @param modelId 模型ID
-     * @param modelMetaDataRuleSaveDTOList 模型列规则
-     * @return
-     */
-    Boolean saveModelColumnRule(EgdUser egdUser, String modelId, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList);
 }

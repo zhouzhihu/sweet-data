@@ -50,23 +50,21 @@ public class ModelMetaDataServiceImpl extends ServiceImpl<ModelMetaDataMapper, M
         if (null == modelMetaDataRuleSaveDTOList || modelMetaDataRuleSaveDTOList.size() == 0)
             return modelMetaDataList;
         for (ModelMetaData modelMetaData : modelMetaDataList) {
-            ModelMetaDataRuleSaveDTO curModelMetaDataRule = null;
             for (ModelMetaDataRuleSaveDTO modelMetaDataRuleSaveDTO : modelMetaDataRuleSaveDTOList) {
-                if (modelMetaData.getId().equals(modelMetaDataRuleSaveDTO.getColumnId()))
-                    curModelMetaDataRule = modelMetaDataRuleSaveDTO;
-            }
-            if (null != curModelMetaDataRule) {
-                JSONObject jsonObject = new JSONObject();
-                // 获取基本信息
-                jsonObject.putOnce("ruleId", curModelMetaDataRule.getRuleId());
-                jsonObject.putOnce("columnId", curModelMetaDataRule.getColumnId());
-                jsonObject.putOnce("errorCode", curModelMetaDataRule.getErrorCode());
-                jsonObject.putOnce("errorDescription", curModelMetaDataRule.getErrorDescription());
-                jsonObject.putOnce("ruleParams", JSONUtil.parseArray(curModelMetaDataRule.getModelMetaDataRuleParameterSaveDTOList()));
-                // 获取规则信息
-                RuleVO ruleVO = this.ruleService.getById(egdUser, curModelMetaDataRule.getRuleId());
-                jsonObject.putOnce("ruleInfo", JSONUtil.parseObj(ruleVO));
-                modelMetaData.getRules().put(jsonObject);
+                if (modelMetaData.getId().equals(modelMetaDataRuleSaveDTO.getColumnId())) {
+                    JSONObject jsonObject = new JSONObject();
+                    // 获取基本信息
+                    jsonObject.putOnce("id", modelMetaDataRuleSaveDTO.getId());
+                    jsonObject.putOnce("ruleId", modelMetaDataRuleSaveDTO.getRuleId());
+                    jsonObject.putOnce("columnId", modelMetaDataRuleSaveDTO.getColumnId());
+                    jsonObject.putOnce("errorCode", modelMetaDataRuleSaveDTO.getErrorCode());
+                    jsonObject.putOnce("errorDescription", modelMetaDataRuleSaveDTO.getErrorDescription());
+                    jsonObject.putOnce("ruleParams", JSONUtil.parseArray(modelMetaDataRuleSaveDTO.getModelMetaDataRuleParameterSaveDTOList()));
+                    // 获取规则信息
+                    RuleVO ruleVO = this.ruleService.getById(egdUser, modelMetaDataRuleSaveDTO.getRuleId());
+                    jsonObject.putOnce("ruleInfo", JSONUtil.parseObj(ruleVO));
+                    modelMetaData.getRules().put(jsonObject);
+                }
             }
         }
         return modelMetaDataList;

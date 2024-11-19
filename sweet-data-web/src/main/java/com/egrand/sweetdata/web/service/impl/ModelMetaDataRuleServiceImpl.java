@@ -16,6 +16,7 @@ import com.egrand.sweetdata.web.service.ModelMetaDataRuleService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +62,40 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
     }
 
     @Override
-    public Boolean removeByModelId(EgdUser egdUser, String modelId, String ruleType, List<String> columnIdList) {
+    public Boolean saveModelColumnRule(EgdUser egdUser, String modelId, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
+        // 先删除所有的校验规则和参数，再保存模型结构绑定规则和参数
+        if (null == modelMetaDataRuleSaveDTOList || modelMetaDataRuleSaveDTOList.size() == 0)
+            return true;
+        List<String> columnIdList = new ArrayList<>();
+        for (ModelMetaDataRuleSaveDTO modelMetaDataRuleSaveDTO : modelMetaDataRuleSaveDTOList) {
+            columnIdList.add(modelMetaDataRuleSaveDTO.getColumnId());
+        }
+        this.removeByModelId(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK, columnIdList);
+        this.save(egdUser, modelId, ModelMetaDataRule.RULE_TYPE_CHECK, modelMetaDataRuleSaveDTOList);
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public Boolean removeModelColumnRule(EgdUser egdUser, String id) {
+        ModelMetaDataRule modelMetaDataRule = this.getById(id);
+        if (null != modelMetaDataRule) {
+            this.modelMetaDataRuleParameterService
+                    .removeByMetaDataRuleId(egdUser, modelMetaDataRule.getId());
+            this.removeById(id);
+        }
+        return true;
+    }
+
+    /**
+     * 根据模型ID和规则类型删除所有绑定规则及参数
+     * @param egdUser 当前用户
+     * @param modelId 模型Id
+     * @param ruleType 规则类型
+     * @param columnIdList 列ID
+     * @return 是否成功
+     */
+    private Boolean removeByModelId(EgdUser egdUser, String modelId, String ruleType, List<String> columnIdList) {
         QueryWrapper<ModelMetaDataRule> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         queryWrapper.eq("rule_type", ruleType);
@@ -74,8 +108,15 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
         return this.remove(queryWrapper);
     }
 
-    @Override
-    public Boolean save(EgdUser egdUser, String modelId, String ruleType, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
+    /**
+     * 保存模型结构绑定规则和参数
+     * @param egdUser 当前用户
+     * @param modelId 模型ID
+     * @param ruleType 规则类型
+     * @param modelMetaDataRuleSaveDTOList 保存实体
+     * @return 是否成功
+     */
+    private Boolean save(EgdUser egdUser, String modelId, String ruleType, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
         if (null == modelMetaDataRuleSaveDTOList && modelMetaDataRuleSaveDTOList.size() == 0)
             return true;
         List<ModelMetaDataRule> modelMetaDataRuleList = new ArrayList<>();

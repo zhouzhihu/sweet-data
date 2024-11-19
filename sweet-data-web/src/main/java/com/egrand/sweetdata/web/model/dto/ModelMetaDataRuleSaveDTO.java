@@ -10,6 +10,9 @@ import java.util.List;
 @ApiModel(description = "模型数据结构绑定规则保存DTO")
 public class ModelMetaDataRuleSaveDTO {
 
+    @ApiModelProperty(value = "绑定规则ID")
+    private String id;
+
     @ApiModelProperty(value = "列ID")
     private String columnId;
 

@@ -44,6 +44,9 @@ public class ModelController {
     @Autowired
     private ModelMetaDataService modelMetaDataService;
 
+    @Autowired
+    private ModelMetaDataRuleService modelMetaDataRuleService;
+
     @ApiOperation(value = "保存实体", notes = "保存实体")
     @ResponseBody
     @PostMapping
@@ -328,7 +331,20 @@ public class ModelController {
     @PostMapping("/{id}/modelColumnRule")
     public Result<Boolean> saveModelColumnRule(@EgdCurUser EgdUser egdUser, @PathVariable String id,
                                                            @RequestBody List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
-        return Result.ok(this.modelValidatePolicyService.saveModelColumnRule(egdUser, id, modelMetaDataRuleSaveDTOList));
+        return Result.ok(this.modelMetaDataRuleService.saveModelColumnRule(egdUser, id, modelMetaDataRuleSaveDTOList));
+    }
+
+    @ApiOperation(value = "删除模型列绑定规则", notes = "删除模型列绑定规则")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/modelColumnRule/{id}")
+    public Result<Boolean> removeModelColumnRule(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+        return Result.ok(this.modelMetaDataRuleService.removeModelColumnRule(egdUser, id));
     }
 
     @ApiOperation(value = "根据模型ID生成kettle同步脚本", notes = "根据模型ID生成kettle同步脚本")

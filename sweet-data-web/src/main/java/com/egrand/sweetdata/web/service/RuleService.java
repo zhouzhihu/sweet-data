@@ -63,7 +63,7 @@ public interface RuleService extends IService<Rule> {
      * @param ruleType 规则类型
      * @return 规则集合
      */
-    List<Rule> listByCategoryId(EgdUser egdUser, List<String> categoryIdList, String ruleType);
+    List<RuleVO> listByCategoryId(EgdUser egdUser, List<String> categoryIdList, String ruleType);
 
     /**
      * 获取规则分页信息

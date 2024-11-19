@@ -161,11 +161,32 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
     }
 
     @Override
-    public List<Rule> listByCategoryId(EgdUser egdUser, List<String> categoryIdList, String ruleType) {
+    public List<RuleVO> listByCategoryId(EgdUser egdUser, List<String> categoryIdList, String ruleType) {
         QueryWrapper<Rule> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("rule_type", ruleType);
         queryWrapper.in("rule_category_id", categoryIdList);
-        return this.list(queryWrapper);
+        List<Rule> ruleList = this.list(queryWrapper);
+        if (null == ruleList || ruleList.size() == 0)
+            return null;
+        List<RuleVO> ruleVOList = new ArrayList<>();
+        for (Rule rule : ruleList) {
+            RuleVO ruleVO = new RuleVO();
+            ruleVO.setRuleId(rule.getId());
+            BeanUtil.copyProperties(rule, ruleVO, new CopyOptions().setIgnoreNullValue(true));
+            // 加载规则参数
+            List<RuleParameter> ruleParameterList = this.ruleParameterService.listByRuleId(rule.getId());
+            if (null != ruleParameterList && ruleParameterList.size() != 0) {
+                List<RuleParameterUpdateDTO> ruleParameterUpdateDTOList = new ArrayList<>();
+                ruleParameterList.forEach(ruleParameter -> {
+                    RuleParameterUpdateDTO ruleParameterUpdateDTO = new RuleParameterUpdateDTO();
+                    BeanUtil.copyProperties(ruleParameter, ruleParameterUpdateDTO, new CopyOptions().setIgnoreNullValue(true));
+                    ruleParameterUpdateDTOList.add(ruleParameterUpdateDTO);
+                });
+                ruleVO.setRuleParameterUpdateDTOList(ruleParameterUpdateDTOList);
+            }
+            ruleVOList.add(ruleVO);
+        }
+        return ruleVOList;
     }
 
     @Override
