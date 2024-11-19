@@ -4,13 +4,19 @@ import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import org.pentaho.di.base.AbstractMeta;
+import org.pentaho.di.core.database.DatabaseMeta;
 import org.pentaho.di.repository.AbstractRepository;
+import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransMeta;
+
+import java.util.List;
 
 public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
 
     @Override
-    public AbstractMeta generate(AbstractRepository abstractRepository, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
+    public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory,
+                                 DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
+                                 String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         return null;
     }
 

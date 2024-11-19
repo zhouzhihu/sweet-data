@@ -13,6 +13,7 @@ import org.pentaho.di.core.database.DatabaseMeta;
 import org.pentaho.di.core.plugins.PluginRegistry;
 import org.pentaho.di.core.plugins.StepPluginType;
 import org.pentaho.di.repository.AbstractRepository;
+import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransHopMeta;
 import org.pentaho.di.trans.TransMeta;
 import org.pentaho.di.trans.step.StepIOMetaInterface;
@@ -34,23 +35,16 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
     private DataBaseProviderService dataBaseProviderService;
 
     @Override
-    public AbstractMeta generate(AbstractRepository abstractRepository, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
+    public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory,
+                                 DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
+                                 String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         List<String> matchFieldList = diScriptGenerationDTO.getMatchFieldList();
-        List<String> fieldList = diScriptGenerationDTO.getFieldList();
         Map<String, DatasourceDTO> datasourceDTOMap = diScriptGenerationDTO.getDatasourceDTOList();
-        String etlSql = diScriptGenerationDTO.getSourceEtlSql();
 
         //******************************************************************
         // 数据检查
-        if (null == datasourceDTOMap || datasourceDTOMap.size() == 0
-                || !datasourceDTOMap.containsKey("source") || !datasourceDTOMap.containsKey("target"))
-            throw new SweetMessageException("源数据连接或目标数据连接不存在，不能生成脚本！");
         if (null == matchFieldList || matchFieldList.size() == 0)
             throw new SweetMessageException("匹配字段未设置，不能生成脚本！");
-        if (null == fieldList || fieldList.size() == 0)
-            throw new SweetMessageException("更新字段未配置，不能生成脚本！");
-        if (StrUtil.isEmpty(etlSql))
-            throw new SweetMessageException("源同步EtlSql为空，不能生成脚本");
         String targetSql = JdbcUtils.getTableQuerySql(datasourceDTOMap.get("target"), diScriptGenerationDTO.getTargetTableSchema(),
                 diScriptGenerationDTO.getTargetTableName());
         if (StrUtil.isEmpty(targetSql))
@@ -72,8 +66,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         TableInputMeta sourceTableInput = new TableInputMeta();
         String sourceTableInputPluginId = registry.getPluginId(StepPluginType.class, sourceTableInput);
         // 给表输入添加一个DatabaseMeta连接数据库
-        DatabaseMeta sourceDatabaseSource = transMeta.findDatabase(diScriptGenerationDTO.getSourceDatabaseCode());
-        sourceTableInput.setDatabaseMeta(sourceDatabaseSource);
+        sourceTableInput.setDatabaseMeta(sourceDatabaseMeta);
         sourceTableInput.setSQL(etlSql);
         // 添加TableInputMeta到转换中
         StepMeta sourceTableInputMetaStep = new StepMeta(sourceTableInputPluginId, "源表输入", sourceTableInput);
@@ -88,8 +81,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         TableInputMeta targetTableInput = new TableInputMeta();
         String targetTableInputPluginId = registry.getPluginId(StepPluginType.class, targetTableInput);
         // 给表输入添加一个DatabaseMeta连接数据库
-        DatabaseMeta targetDatabaseSource = transMeta.findDatabase(diScriptGenerationDTO.getTargetDatabaseCode());
-        targetTableInput.setDatabaseMeta(targetDatabaseSource);
+        targetTableInput.setDatabaseMeta(targetDatabaseMeta);
         targetTableInput.setSQL(targetSql);
         // 添加TableInputMeta到转换中
         StepMeta targetTableInputMetaStep = new StepMeta(targetTableInputPluginId, "目标表输入", targetTableInput);
@@ -108,7 +100,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         stepIOMeta.getInfoStreams().get(1).setStepMeta(sourceTableInputMetaStep);
         mergeRows.setFlagField("flagfield");
         mergeRows.setKeyFields(matchFieldList.toArray(new String[matchFieldList.size()]));
-        mergeRows.setValueFields(fieldList.toArray(new String[fieldList.size()]));
+        mergeRows.setValueFields(outputFieldList.toArray(new String[outputFieldList.size()]));
         // 添加MergeRowsMeta到转换中
         StepMeta mergeRowsMetaStep = new StepMeta(mergeRowsPluginId, "合并记录", mergeRows);
         transMeta.addStep(mergeRowsMetaStep);
@@ -130,8 +122,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         String synchronizeAfterPluginId = registry.getPluginId(StepPluginType.class, synchronizeAfterMerge);
         synchronizeAfterMerge.setCommitSize(10000); //设置事务提交数量
         // 给表输入添加一个DatabaseMeta连接数据库
-        DatabaseMeta synchronizeDatabaseSource = transMeta.findDatabase(diScriptGenerationDTO.getTargetDatabaseCode());
-        synchronizeAfterMerge.setDatabaseMeta(synchronizeDatabaseSource);
+        synchronizeAfterMerge.setDatabaseMeta(targetDatabaseMeta);
         synchronizeAfterMerge.setSchemaName(diScriptGenerationDTO.getTargetTableSchema());//数据表schema
         synchronizeAfterMerge.setTableName(diScriptGenerationDTO.getTargetTableName()); //数据表名称
         synchronizeAfterMerge.setUseBatchUpdate(true); //设置批量更新
@@ -151,7 +142,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         synchronizeAfterMerge.setKeyCondition(keyCondition);
         //设置要更新的字段
         List<Boolean> updateOrNotList = new ArrayList<>();
-        String[] fields = fieldList.toArray(new String[fieldList.size()]);
+        String[] fields = outputFieldList.toArray(new String[outputFieldList.size()]);
         for (int i = 0; i < fields.length; i++) {
             boolean isHave = false;
             for (String field : matchFieldList) {

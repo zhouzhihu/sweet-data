@@ -1,5 +1,9 @@
 package com.egrand.sweetdata.kettle.server.utils;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
+import com.egrand.sweetdata.core.provider.script.FieldValidation;
+import com.egrand.sweetdata.kettle.dto.ParameterDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.ObjectLocationSpecificationMethod;
 import org.pentaho.di.core.database.DatabaseMeta;
@@ -15,6 +19,7 @@ import org.pentaho.di.job.entry.JobEntryCopy;
 import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.trans.TransHopMeta;
 import org.pentaho.di.trans.TransMeta;
+import org.pentaho.di.trans.step.StepErrorMeta;
 import org.pentaho.di.trans.step.StepMeta;
 import org.pentaho.di.trans.steps.getvariable.GetVariableMeta;
 import org.pentaho.di.trans.steps.rowsfromresult.RowsFromResultMeta;
@@ -22,7 +27,10 @@ import org.pentaho.di.trans.steps.rowstoresult.RowsToResultMeta;
 import org.pentaho.di.trans.steps.setvariable.SetVariableMeta;
 import org.pentaho.di.trans.steps.tableinput.TableInputMeta;
 import org.pentaho.di.trans.steps.tableoutput.TableOutputMeta;
+import org.pentaho.di.trans.steps.validator.Validation;
+import org.pentaho.di.trans.steps.validator.ValidatorMeta;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -31,17 +39,20 @@ import java.util.List;
 @Slf4j
 public class ScriptUtils {
     /**
-     * 创建增量同步工作主流程
+     * 创建分页执行工作主流程
      * @param abstractRepository 资源库对象
      * @param name 工作名称
      * @param directoryPath 目录路径
+     * @param queryPageDirecrotyPath 查询总页数转换所在路径
      * @param queryPageTransName 查询总页数转换名称
      * @param loopExecuteJobName 循环执行工作名称
+     * @param parameterDefinitionList 参数定义列表
      * @return JobMeta
      */
-    public static JobMeta createIncrementSyncMainJob(AbstractRepository abstractRepository, String name,
-                                                     String directoryPath, String queryPageTransName,
-                                                     String loopExecuteJobName) throws Exception {
+    public static JobMeta createPageExecuteMainJob(AbstractRepository abstractRepository, String name,
+                                                     String directoryPath, String queryPageDirecrotyPath,
+                                                     String queryPageTransName, String loopExecuteJobName,
+                                                     List<ParameterDefinition> parameterDefinitionList) throws Exception {
         //******************************************************************
         // 构建JobMeta基本信息
         JobMeta jobMeta = new JobMeta();
@@ -50,8 +61,10 @@ public class ScriptUtils {
         // 设置工作状态
         jobMeta.setJobstatus(0);
         // 设置运行参数
-        jobMeta.addParameterDefinition("PAGES", "", "总页数");
-        jobMeta.addParameterDefinition("LIMIT", "", "每页记录数");
+        for (ParameterDefinition parameterDefinition : parameterDefinitionList) {
+            jobMeta.addParameterDefinition(parameterDefinition.getKey(),
+                    parameterDefinition.getDefaultValue(), parameterDefinition.getDescription());
+        }
         //******************************************************************
 
         //******************************************************************
@@ -64,7 +77,7 @@ public class ScriptUtils {
 
         //******************************************************************
         // 第二步创建获取分页节点
-        JobEntryCopy queryPage = new JobEntryCopy(createJobEntryTrans(abstractRepository, directoryPath, queryPageTransName));
+        JobEntryCopy queryPage = new JobEntryCopy(createJobEntryTrans(abstractRepository, queryPageDirecrotyPath, queryPageTransName));
         // 设置job中的转换名称
         queryPage.setName(queryPageTransName);
         queryPage.setDrawn(true);
@@ -124,7 +137,7 @@ public class ScriptUtils {
         TableInputMeta sourceTableInput = new TableInputMeta();
         // 给表输入添加一个DatabaseMeta连接数据库
         sourceTableInput.setDatabaseMeta(databaseMeta);
-        sourceTableInput.setSQL("select * from page where page <= ${PAGES}");
+        sourceTableInput.setSQL("select page, (page -1)*${LIMIT} as start from page where page <= ${PAGES}");
         // 替换SQL里面的变量
         sourceTableInput.setVariableReplacementActive(true);
         String sourceTableInputPluginId = registry.getPluginId(StepPluginType.class, sourceTableInput);
@@ -164,7 +177,7 @@ public class ScriptUtils {
      * @throws Exception
      */
     public static JobMeta createLoopExecuteJob(AbstractRepository abstractRepository, String name,
-                                               String directoryPath, String setValuesTransName,
+                                               String directoryPath, String setPageValueTransDirectoryPath, String setPageValueTransName,
                                                String executeByPageTransName) throws Exception {
         //******************************************************************
         // 构建JobMeta基本信息
@@ -185,9 +198,9 @@ public class ScriptUtils {
 
         //******************************************************************
         // 第二步设置值节点
-        JobEntryCopy setValues = new JobEntryCopy(createJobEntryTrans(abstractRepository, directoryPath, setValuesTransName));
+        JobEntryCopy setValues = new JobEntryCopy(createJobEntryTrans(abstractRepository, setPageValueTransDirectoryPath, setPageValueTransName));
         // 设置job中的转换名称
-        setValues.setName(setValuesTransName);
+        setValues.setName(setPageValueTransName);
         setValues.setDrawn(true);
         // 这个一定要加，不然会报错空指针异常
         setValues.setLocation(408, 304);
@@ -275,7 +288,7 @@ public class ScriptUtils {
     }
 
     /**
-     * 创建分页执行转换流程
+     * 创建同步分页执行转换流程
      * @param name 名称
      * @param sourceDatabaseMeta 源数据库
      * @param targetDatabaseMeta 目标数据库
@@ -286,7 +299,7 @@ public class ScriptUtils {
      * @param fieldList 字段列表
      * @return
      */
-    public static TransMeta createExecuteByPageTrans(String name, DatabaseMeta sourceDatabaseMeta,
+    public static TransMeta createExecuteSyncByPageTrans(String name, DatabaseMeta sourceDatabaseMeta,
                                                 DatabaseMeta targetDatabaseMeta, String etlSql,
                                                 String targetSchemaName, String targetTableName, int commitSize, List<String> fieldList) {
         //******************************************************************
@@ -315,7 +328,18 @@ public class ScriptUtils {
         fieldDefinition.setFieldLength(10);
         fieldDefinition.setFieldPrecision(0);
         fieldDefinition.setTrimType(0);
-        getVariable.setFieldDefinitions(new GetVariableMeta.FieldDefinition[] { fieldDefinition });
+        GetVariableMeta.FieldDefinition startFieldDefinition = new GetVariableMeta.FieldDefinition();
+        startFieldDefinition.setFieldName("START");
+        startFieldDefinition.setVariableString("${START}");
+        startFieldDefinition.setFieldType(5);
+        startFieldDefinition.setFieldFormat("");
+        startFieldDefinition.setCurrency("");
+        startFieldDefinition.setDecimal("");
+        startFieldDefinition.setGroup("");
+        startFieldDefinition.setFieldLength(10);
+        startFieldDefinition.setFieldPrecision(0);
+        startFieldDefinition.setTrimType(0);
+        getVariable.setFieldDefinitions(new GetVariableMeta.FieldDefinition[] { fieldDefinition, startFieldDefinition });
         String getVariablePluginId = registry.getPluginId(StepPluginType.class, getVariable);
         // 添加GetVariableMeta到转换中
         StepMeta getVariableMetaStep = new StepMeta(getVariablePluginId, "获取变量", getVariable);
@@ -367,6 +391,181 @@ public class ScriptUtils {
         //添加HOP
         transMeta.addTransHop(new TransHopMeta(getVariableMetaStep, sourceTableInputMetaStep));
         transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, targetTableOutputMetaStep));
+        //******************************************************************
+        return transMeta;
+    }
+
+    public static TransMeta createExecuteValidateByPageTrans(String name,
+                                                             DatabaseMeta validateDatabaseMeta,
+                                                             DatabaseMeta validateSuccessDatabaseMeta,
+                                                             String validateSuccessTableSchema, String validateSuccessTableName,
+                                                             DatabaseMeta validateFailedDatabaseMeta,
+                                                             String validateFailedTableSchema, String validateFailedTableName,
+                                                             String sql, List<String> fieldList, List<FieldValidation> fieldValidationList, int commitSize) {
+        //******************************************************************
+        // 构建TransMeta基本信息
+        TransMeta transMeta = new TransMeta();
+        // 设置转化的名称
+        transMeta.setName(name);
+        // 添加转换的数据库连接
+        transMeta.addDatabase(validateDatabaseMeta);
+        transMeta.addDatabase(validateSuccessDatabaseMeta);
+        transMeta.addDatabase(validateFailedDatabaseMeta);
+        // registry是给每个步骤生成一个标识Id用
+        PluginRegistry registry = PluginRegistry.getInstance();
+        //******************************************************************
+
+        //******************************************************************
+        // 第一个获取变量步骤
+        GetVariableMeta getVariable = new GetVariableMeta();
+        GetVariableMeta.FieldDefinition fieldDefinition = new GetVariableMeta.FieldDefinition();
+        fieldDefinition.setFieldName("PAGE");
+        fieldDefinition.setVariableString("${PAGE}");
+        fieldDefinition.setFieldType(5);
+        fieldDefinition.setFieldFormat("");
+        fieldDefinition.setCurrency("");
+        fieldDefinition.setDecimal("");
+        fieldDefinition.setGroup("");
+        fieldDefinition.setFieldLength(10);
+        fieldDefinition.setFieldPrecision(0);
+        fieldDefinition.setTrimType(0);
+        GetVariableMeta.FieldDefinition startFieldDefinition = new GetVariableMeta.FieldDefinition();
+        startFieldDefinition.setFieldName("START");
+        startFieldDefinition.setVariableString("${START}");
+        startFieldDefinition.setFieldType(5);
+        startFieldDefinition.setFieldFormat("");
+        startFieldDefinition.setCurrency("");
+        startFieldDefinition.setDecimal("");
+        startFieldDefinition.setGroup("");
+        startFieldDefinition.setFieldLength(10);
+        startFieldDefinition.setFieldPrecision(0);
+        startFieldDefinition.setTrimType(0);
+        getVariable.setFieldDefinitions(new GetVariableMeta.FieldDefinition[] { fieldDefinition, startFieldDefinition });
+        String getVariablePluginId = registry.getPluginId(StepPluginType.class, getVariable);
+        // 添加GetVariableMeta到转换中
+        StepMeta getVariableMetaStep = new StepMeta(getVariablePluginId, "获取变量", getVariable);
+        // 给步骤添加在spoon工具中的显示位置
+        getVariableMetaStep.setDraw(true);
+        getVariableMetaStep.setLocation(176, 272);
+        transMeta.addStep(getVariableMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第二个源表输入步骤
+        TableInputMeta sourceTableInput = new TableInputMeta();
+        // 给表输入添加一个DatabaseMeta连接数据库
+        sourceTableInput.setDatabaseMeta(validateDatabaseMeta);
+        sourceTableInput.setSQL(sql);
+        // 替换SQL里面的变量
+        sourceTableInput.setVariableReplacementActive(true);
+        String sourceTableInputPluginId = registry.getPluginId(StepPluginType.class, sourceTableInput);
+        // 添加TableInputMeta到转换中
+        StepMeta sourceTableInputMetaStep = new StepMeta(sourceTableInputPluginId, "校验表表输入", sourceTableInput);
+        // 给步骤添加在spoon工具中的显示位置
+        sourceTableInputMetaStep.setDraw(true);
+        sourceTableInputMetaStep.setLocation(384, 272);
+        transMeta.addStep(sourceTableInputMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第三个数据表校验字段设置
+        ValidatorMeta validator = new ValidatorMeta();
+        // 基础配置
+        validator.setValidatingAll(true);
+        validator.setConcatenatingErrors(true);
+        validator.setConcatenationSeparator("|");
+        // 字段校验
+        List<Validation> validationList = new ArrayList<>();
+        fieldValidationList.forEach(fieldValidation -> {
+            Validation validation = new Validation();
+            BeanUtil.copyProperties(fieldValidation, validation, new CopyOptions().setIgnoreNullValue(true));
+            validationList.add(validation);
+        });
+
+//        validation.setName("校验名称不为空");
+//        validation.setFieldName("name");
+//        validation.setErrorCode("001");
+//        validation.setErrorDescription("名称不能为空");
+//        validation.setNullAllowed(false);
+//
+//        validationList.add(validation);
+        validator.setValidations(validationList);
+
+        String validatorPluginId = registry.getPluginId(StepPluginType.class, validator);
+        // 添加ValidatorMeta到转换中
+        StepMeta validatorMetaStep = new StepMeta(validatorPluginId, "数据检验", validator);
+        // 给步骤添加在spoon工具中的显示位置
+        validatorMetaStep.setDraw(true);
+        validatorMetaStep.setLocation(576, 272);
+        transMeta.addStep(validatorMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第四个正确数据表输出
+        TableOutputMeta validateSuccessTableOutput = new TableOutputMeta();
+        // 给表输入添加一个DatabaseMeta连接数据库
+        validateSuccessTableOutput.setDatabaseMeta(validateSuccessDatabaseMeta);
+        validateSuccessTableOutput.setSchemaName(validateSuccessTableSchema);
+        validateSuccessTableOutput.setTableName(validateSuccessTableName);
+        validateSuccessTableOutput.setCommitSize(commitSize);
+        validateSuccessTableOutput.setUseBatchUpdate(true);
+        validateSuccessTableOutput.setSpecifyFields(true);
+        validateSuccessTableOutput.setFieldDatabase(fieldList.toArray(new String[fieldList.size()]));
+        validateSuccessTableOutput.setFieldStream(fieldList.toArray(new String[fieldList.size()]));
+        String validateSuccessTableOutputPluginId = registry.getPluginId(StepPluginType.class, validateSuccessTableOutput);
+        // 添加TableOutputMeta到转换中
+        StepMeta validateSuccessTableOutputMetaStep = new StepMeta(validateSuccessTableOutputPluginId, "正确数据表输出", validateSuccessTableOutput);
+        // 给步骤添加在spoon工具中的显示位置
+        validateSuccessTableOutputMetaStep.setDraw(true);
+        validateSuccessTableOutputMetaStep.setLocation(928, 208);
+        transMeta.addStep(validateSuccessTableOutputMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第五个错误数据表输出
+        TableOutputMeta validateFailedTableOutput = new TableOutputMeta();
+        // 给表输入添加一个DatabaseMeta连接数据库
+        validateFailedTableOutput.setDatabaseMeta(validateFailedDatabaseMeta);
+        validateFailedTableOutput.setSchemaName(validateFailedTableSchema);
+        validateFailedTableOutput.setTableName(validateFailedTableName);
+        validateFailedTableOutput.setCommitSize(commitSize);
+        validateFailedTableOutput.setUseBatchUpdate(true);
+        validateFailedTableOutput.setSpecifyFields(true);
+        // 添加错误字段
+        List<String> newFieldList = new ArrayList<>();
+        for (String field : fieldList) {
+            newFieldList.add(field);
+        }
+        newFieldList.add("errorCount");
+        newFieldList.add("errorMsg");
+        newFieldList.add("errorField");
+        newFieldList.add("errorCode");
+        validateFailedTableOutput.setFieldDatabase(newFieldList.toArray(new String[newFieldList.size()]));
+        validateFailedTableOutput.setFieldStream(newFieldList.toArray(new String[newFieldList.size()]));
+        String validateFailedTableOutputPluginId = registry.getPluginId(StepPluginType.class, validateFailedTableOutput);
+        // 添加TableOutputMeta到转换中
+        StepMeta validateFailedTableOutputMetaStep = new StepMeta(validateFailedTableOutputPluginId, "错误数据表输出", validateFailedTableOutput);
+        // 给步骤添加在spoon工具中的显示位置
+        validateFailedTableOutputMetaStep.setDraw(true);
+        validateFailedTableOutputMetaStep.setLocation(928, 320);
+        transMeta.addStep(validateFailedTableOutputMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        //添加错误处理
+        StepErrorMeta stepError = new StepErrorMeta(null, validatorMetaStep, validateFailedTableOutputMetaStep,
+                "errorCount", "errorMsg", "errorField", "errorCode");
+        stepError.setEnabled(true);
+        validatorMetaStep.setStepErrorMeta(stepError);
+        validateFailedTableOutputMetaStep.setStepErrorMeta(stepError);
+        //******************************************************************
+
+        //******************************************************************
+        //添加HOP
+        transMeta.addTransHop(new TransHopMeta(getVariableMetaStep, sourceTableInputMetaStep));
+        transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, validatorMetaStep));
+        transMeta.addTransHop(new TransHopMeta(validatorMetaStep, validateSuccessTableOutputMetaStep));
+        transMeta.addTransHop(new TransHopMeta(validatorMetaStep, validateFailedTableOutputMetaStep));
         //******************************************************************
         return transMeta;
     }

@@ -6,6 +6,7 @@ import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
+import com.egrand.sweetdata.kettle.dto.ParameterDefinition;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
 import com.egrand.sweetdata.kettle.server.utils.ScriptUtils;
@@ -17,66 +18,59 @@ import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransMeta;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
 
-    @Autowired
-    private DataBaseProviderService dataBaseProviderService;
-
     @Override
-    public AbstractMeta generate(AbstractRepository abstractRepository, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
-        RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree()
-                .findDirectory(RepositoryUtil.getObjectId(abstractRepository, diScriptGenerationDTO.getDirId()));
-        List<String> fieldList = diScriptGenerationDTO.getFieldList();
-        Map<String, DatasourceDTO> datasourceDTOMap = diScriptGenerationDTO.getDatasourceDTOList();
-        String etlSql = diScriptGenerationDTO.getSourceEtlSql();
-        // 数据检查
-        if (null == datasourceDTOMap || datasourceDTOMap.size() == 0
-                || !datasourceDTOMap.containsKey("source") || !datasourceDTOMap.containsKey("target"))
-            throw new SweetMessageException("源数据连接或目标数据连接不存在，不能生成脚本！");
-        if (null == fieldList || fieldList.size() == 0)
-            throw new SweetMessageException("更新字段未配置，不能生成脚本！");
-        if (StrUtil.isEmpty(etlSql))
-            throw new SweetMessageException("源同步EtlSql为空，不能生成脚本");
-        DatabaseMeta sourceDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("source")));
-        DatabaseMeta targetDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("target")));
+    public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory,
+                                 DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
+                                 String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         // 目录路径
         String directoryPath = directory.getPath();
-        // 计算总页数转换流程名称
-        String queryPageTransName = "build_query_page";
+        // 公共目录路径
+        String publicDirectoryPath = "/公共脚本";
+        // 公共计算总页数转换流程名称
+        String queryPageTransName = "build_page";
+        // 公共设置值转换流程名称
+        String setPageValueTransName = "set_page_value";
         // 循环执行工作流程名称
         String loopExecuteJobName = "loop_execute";
-        // 设置值转换流程名称
-        String setValuesTransName = "set_values";
         // 分页执行转换流程名称
         String executeByPageTransName = "execute_by_page";
+        // 设置运行参数
+        List<ParameterDefinition> parameterDefinitionList = new ArrayList<>();
+        parameterDefinitionList.add(new ParameterDefinition("PAGES", "", "总页数"));
+        parameterDefinitionList.add(new ParameterDefinition("LIMIT", "", "每页记录数"));
 
         // 创建设置值转换流程
-        TransMeta setValuesTrans = ScriptUtils.createSetValuesTrans(setValuesTransName);
-        setValuesTrans.setRepositoryDirectory(directory);
-        setValuesTrans.setName(setValuesTransName);
-        abstractRepository.save(setValuesTrans, setValuesTransName, null);
+//        TransMeta setValuesTrans = ScriptUtils.createSetValuesTrans(setPageValueTransName);
+//        setValuesTrans.setRepositoryDirectory(directory);
+//        setValuesTrans.setName(setPageValueTransName);
+//        abstractRepository.save(setValuesTrans, setPageValueTransName, null);
         // 创建分页执行转换流程
-        TransMeta executeByPageTrans = ScriptUtils.createExecuteByPageTrans(executeByPageTransName, sourceDatabaseMeta,
+        TransMeta executeByPageTrans = ScriptUtils.createExecuteSyncByPageTrans(executeByPageTransName, sourceDatabaseMeta,
                 targetDatabaseMeta, etlSql, diScriptGenerationDTO.getTargetTableSchema(),
-                diScriptGenerationDTO.getTargetTableName(), 1000, fieldList);
+                diScriptGenerationDTO.getTargetTableName(), 1000, outputFieldList);
         executeByPageTrans.setRepositoryDirectory(directory);
         executeByPageTrans.setName(executeByPageTransName);
         abstractRepository.save(executeByPageTrans, executeByPageTransName, null);
         // 创建计算分页转换流程
-        TransMeta queryPageTrans = ScriptUtils.creatQueryPageTrans(queryPageTransName, targetDatabaseMeta);
-        queryPageTrans.setRepositoryDirectory(directory);
-        queryPageTrans.setName(queryPageTransName);
-        abstractRepository.save(queryPageTrans, queryPageTransName, null);
+//        TransMeta queryPageTrans = ScriptUtils.creatQueryPageTrans(queryPageTransName, targetDatabaseMeta);
+//        queryPageTrans.setRepositoryDirectory(directory);
+//        queryPageTrans.setName(queryPageTransName);
+//        abstractRepository.save(queryPageTrans, queryPageTransName, null);
         // 创建循环分页执行工作流程
-        JobMeta loopExecuteJob = ScriptUtils.createLoopExecuteJob(abstractRepository, loopExecuteJobName, directoryPath, setValuesTransName, executeByPageTransName);
+        JobMeta loopExecuteJob = ScriptUtils.createLoopExecuteJob(abstractRepository, loopExecuteJobName, directoryPath,
+                publicDirectoryPath, setPageValueTransName, executeByPageTransName);
         loopExecuteJob.setRepositoryDirectory(directory);
         loopExecuteJob.setName(loopExecuteJobName);
         abstractRepository.save(loopExecuteJob, loopExecuteJobName, null);
 
-        return ScriptUtils.createIncrementSyncMainJob(abstractRepository, diScriptGenerationDTO.getName(), directoryPath, queryPageTransName, loopExecuteJobName);
+        return ScriptUtils.createPageExecuteMainJob(abstractRepository, diScriptGenerationDTO.getName(),
+                directoryPath, publicDirectoryPath, queryPageTransName, loopExecuteJobName, parameterDefinitionList);
     }
 
     /**

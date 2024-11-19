@@ -2,7 +2,11 @@ package com.egrand.sweetdata.kettle.server.script;
 
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import org.pentaho.di.base.AbstractMeta;
+import org.pentaho.di.core.database.DatabaseMeta;
 import org.pentaho.di.repository.AbstractRepository;
+import org.pentaho.di.repository.RepositoryDirectoryInterface;
+
+import java.util.List;
 
 /**
  * 同步脚本服务接口
@@ -12,11 +16,18 @@ public interface SyncScriptService {
     /**
      * 生成转换脚本
      * @param abstractRepository 资源库
+     * @param directory 资源库目录
+     * @param sourceDatabaseMeta 源数据库
+     * @param targetDatabaseMeta 目标数据库
+     * @param outputFieldList 输出字段配置
+     * @param etlSql 同步SQL
      * @param diScriptGenerationDTO 脚本生成DTO
      * @return
      * @throws Exception
      */
-    AbstractMeta generate(AbstractRepository abstractRepository, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
+    AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory,
+                          DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
+                          String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
 
     /**
      * 判断是否符合运行
