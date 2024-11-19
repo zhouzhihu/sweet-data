@@ -26,11 +26,67 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
 
     @Override
     public Object preViewPage(String dsCode, String sql, long page, long limit) throws Exception {
-        String script = "";
+        StringBuffer scriptBuffer = new StringBuffer();
+        scriptBuffer.append("let result = db");
         if (StrUtil.isNotEmpty(dsCode))
-            script = "let result = db.ds('" + dsCode + "').camel().page1('" + sql + "'," + page + "," + limit + ");return result;";
-        else
-            script = "let result = db.camel().page1('" + sql + "'," + page + "," + limit + ");return result;";
-        return sweetApiExecutor.execute(script);
+            scriptBuffer.append(".ds('" + dsCode + "')");
+        scriptBuffer.append(".camel()");
+        scriptBuffer.append(".page1('" + sql + "'," + page + "," + limit + ");");
+        scriptBuffer.append("return result;");
+        return sweetApiExecutor.execute(scriptBuffer.toString());
+    }
+
+    @Override
+    public Object preViewPage(String dsCode, String tableName, String[] columns, long page, long limit) throws Exception {
+        StringBuffer scriptBuffer = new StringBuffer();
+        scriptBuffer.append("let result = db");
+        if (StrUtil.isNotEmpty(dsCode))
+            scriptBuffer.append(".ds('" + dsCode + "')");
+        scriptBuffer.append(".camel()");
+        scriptBuffer.append(".table('" + tableName + "')");
+        if (null != columns && columns.length != 0) {
+            scriptBuffer.append(".columns(");
+            for (int i = 0; i < columns.length; i++) {
+                if (i == 0)
+                    scriptBuffer.append("'" + columns[i] + "'");
+                else
+                    scriptBuffer.append(",'" + columns[i] + "'");
+            }
+            scriptBuffer.append(")");
+        }
+        scriptBuffer.append(".page1(" + page + "," + limit + ");");
+        scriptBuffer.append("return result;");
+        return sweetApiExecutor.execute(scriptBuffer.toString());
+    }
+
+    @Override
+    public int getCountByTableName(String dsCode, String tableName) throws Exception {
+        StringBuffer scriptBuffer = new StringBuffer();
+        scriptBuffer.append("let result = db");
+        scriptBuffer.append(".table('" + tableName + "')");
+        scriptBuffer.append(".count();");
+        scriptBuffer.append("return result;");
+        return sweetApiExecutor.execute(scriptBuffer.toString());
+    }
+
+    @Override
+    public int getCountBySql(String dsCode, String sql) throws Exception {
+        StringBuffer scriptBuffer = new StringBuffer();
+        scriptBuffer.append("let result = db");
+        scriptBuffer.append(".sql('" + sql + "')");
+        scriptBuffer.append(".count();");
+        scriptBuffer.append("return result;");
+        return sweetApiExecutor.execute(scriptBuffer.toString());
+    }
+
+    @Override
+    public int deleteByTableName(String dsCode, String tableName) throws Exception {
+        StringBuffer scriptBuffer = new StringBuffer();
+        scriptBuffer.append("let result = db");
+        scriptBuffer.append(".table('" + tableName + "')");
+        scriptBuffer.append(".where().eq('1', '1')");
+        scriptBuffer.append(".delete();");
+        scriptBuffer.append("return result;");
+        return sweetApiExecutor.execute(scriptBuffer.toString());
     }
 }
