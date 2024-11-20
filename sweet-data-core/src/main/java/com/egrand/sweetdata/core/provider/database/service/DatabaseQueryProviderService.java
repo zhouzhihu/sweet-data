@@ -1,5 +1,8 @@
 package com.egrand.sweetdata.core.provider.database.service;
 
+
+import com.egrand.sweetdata.core.page.PageParams;
+
 import java.util.List;
 import java.util.Map;
 
@@ -20,23 +23,20 @@ public interface DatabaseQueryProviderService {
      * 根据语句sql查询数据分页
      * @param dsCode 数据源编码
      * @param sql SQL语句
-     * @param page 当前页
-     * @param limit 限制条数
+     * @param pageParams 分页参数
      * @return 模型数据
      */
-    Object preViewPage(String dsCode, String sql, long page, long limit) throws Exception;
+    Object preViewPageBySql(String dsCode, String sql, PageParams pageParams) throws Exception;
 
     /**
      * 根据表名和查询字段查询数据分页
      * @param dsCode 数据源编码
      * @param tableName 表名
-     * @param columns 显示列集合
-     * @param page 当前页
-     * @param limit 限制条数
+     * @param pageParams 分页参数
      * @return 模型数据
      * @throws Exception
      */
-    Object preViewPage(String dsCode, String tableName, String[] columns, long page, long limit) throws Exception;
+    Object preViewPageByTableName(String dsCode, String tableName, PageParams pageParams) throws Exception;
 
     /**
      * 获取记录数

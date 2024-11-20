@@ -2,6 +2,7 @@ package com.egrand.sweetdata.database.service;
 
 import cn.hutool.core.util.StrUtil;
 import com.egrand.sweetdata.api.service.SweetApiExecutor;
+import com.egrand.sweetdata.core.page.PageParams;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,36 +26,37 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
     }
 
     @Override
-    public Object preViewPage(String dsCode, String sql, long page, long limit) throws Exception {
+    public Object preViewPageBySql(String dsCode, String sql, PageParams pageParams) throws Exception {
         StringBuffer scriptBuffer = new StringBuffer();
         scriptBuffer.append("let result = db");
         if (StrUtil.isNotEmpty(dsCode))
             scriptBuffer.append(".ds('" + dsCode + "')");
         scriptBuffer.append(".camel()");
-        scriptBuffer.append(".page1('" + sql + "'," + page + "," + limit + ");");
+        scriptBuffer.append(".page1('" + sql + "'," + pageParams.getPage() + "," + pageParams.getLimit() + ");");
         scriptBuffer.append("return result;");
         return sweetApiExecutor.execute(scriptBuffer.toString());
     }
 
     @Override
-    public Object preViewPage(String dsCode, String tableName, String[] columns, long page, long limit) throws Exception {
+    public Object preViewPageByTableName(String dsCode, String tableName, PageParams pageParams) throws Exception {
         StringBuffer scriptBuffer = new StringBuffer();
         scriptBuffer.append("let result = db");
         if (StrUtil.isNotEmpty(dsCode))
             scriptBuffer.append(".ds('" + dsCode + "')");
         scriptBuffer.append(".camel()");
         scriptBuffer.append(".table('" + tableName + "')");
-        if (null != columns && columns.length != 0) {
+        List<String> columns = pageParams.getFieldList();
+        if (null != columns && columns.size() != 0) {
             scriptBuffer.append(".columns(");
-            for (int i = 0; i < columns.length; i++) {
+            for (int i = 0; i < columns.size(); i++) {
                 if (i == 0)
-                    scriptBuffer.append("'" + columns[i] + "'");
+                    scriptBuffer.append("'" + columns.get(i) + "'");
                 else
-                    scriptBuffer.append(",'" + columns[i] + "'");
+                    scriptBuffer.append(",'" + columns.get(i) + "'");
             }
             scriptBuffer.append(")");
         }
-        scriptBuffer.append(".page1(" + page + "," + limit + ");");
+        scriptBuffer.append(".page1(" + pageParams.getPage() + "," + pageParams.getLimit() + ");");
         scriptBuffer.append("return result;");
         return sweetApiExecutor.execute(scriptBuffer.toString());
     }
