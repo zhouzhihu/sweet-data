@@ -6,12 +6,11 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetapi.core.model.PageResult;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.web.EgdUser;
-import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.core.page.PageParams;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.ModelInterfaceRunDTO;
 import com.egrand.sweetdata.web.model.dto.ModelSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelUpdateDTO;
-import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.model.vo.ModelVO;
 
@@ -77,7 +76,7 @@ public interface ModelService extends IService<Model> {
      * @param categoryId 分类ID
      * @return 分页信息
      */
-    IPage<Model> getPageByCategory(EgdUser egdUser, Page<Model> page, String categoryId);
+    IPage<Model> getPageByCategory(EgdUser egdUser, PageParams<Model> page, String categoryId);
 
     /**
      * 根据项目分类获取数据模型列表数据

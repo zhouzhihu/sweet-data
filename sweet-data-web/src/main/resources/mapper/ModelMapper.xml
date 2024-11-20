@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.egrand.sweetdata.web.mapper.ModelMapper">
+
+    <!--自定义关联查询-->
+    <!-- 别名 -->
+    <sql id="t_alias">egd_data_model as model</sql>
+    <!--外键表关联定义 -->
+    <sql id="join"></sql>
+    <!-- 自定义关联查询分页 -->
+    <select id="pageList" resultType="com.egrand.sweetdata.web.model.entity.Model">
+        SELECT ${ew.select} FROM
+        <include refid="t_alias"/>
+        <include refid="join"/>
+        ${ew.customSqlSegment}
+    </select>
+
     <!-- 获取资源库所有ID集合 -->
     <select id="getPageByProject" resultType="com.egrand.sweetdata.web.model.entity.Model">
         SELECT

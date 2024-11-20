@@ -6,7 +6,7 @@ import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
-import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.core.page.PageParams;
 import com.egrand.sweetdata.web.model.dto.DatabaseSaveDTO;
 import com.egrand.sweetdata.web.model.dto.DatabaseUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.Database;

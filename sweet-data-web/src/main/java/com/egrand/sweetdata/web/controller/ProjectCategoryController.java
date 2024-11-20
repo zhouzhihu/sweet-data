@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
-import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.core.page.PageParams;
 import com.egrand.sweetdata.web.model.dto.ProjectCategorySaveDTO;
 import com.egrand.sweetdata.web.model.dto.ProjectCategoryUpdateDTO;
 import com.egrand.sweetdata.web.model.entity.ProjectCategory;

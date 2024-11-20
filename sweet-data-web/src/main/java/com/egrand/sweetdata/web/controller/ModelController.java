@@ -6,7 +6,7 @@ import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
-import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.core.page.PageParams;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.*;
 import com.egrand.sweetdata.web.model.entity.*;

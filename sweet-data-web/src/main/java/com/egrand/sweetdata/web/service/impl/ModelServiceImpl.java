@@ -14,6 +14,7 @@ import com.egrand.sweetdata.api.service.SweetApiExecutor;
 import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.mybatis.CriteriaQuery;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
@@ -26,7 +27,7 @@ import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelMapper;
-import com.egrand.sweetdata.web.model.PageParams;
+import com.egrand.sweetdata.core.page.PageParams;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
 import com.egrand.sweetdata.web.model.dto.*;
 import com.egrand.sweetdata.web.model.entity.*;
@@ -379,10 +380,9 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public IPage<Model> getPageByCategory(EgdUser egdUser, Page<Model> page, String categoryId) {
-        LambdaQueryWrapper<Model> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Model::getProjectCategoryId, categoryId);
-        return this.baseMapper.selectPage(page, queryWrapper);
+    public IPage<Model> getPageByCategory(EgdUser egdUser, PageParams<Model> pageParams, String categoryId) {
+        CriteriaQuery criteriaQuery = pageParams.getQueryWrapper(new CriteriaQuery<>());
+        return this.baseMapper.pageList(pageParams, criteriaQuery);
     }
 
     @Override
@@ -419,8 +419,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             throw new SweetMessageException("查找模型不存在，执行失败！");
         String sql = this.getModelSelectSQL(model, modelMetaDataList);
         try {
-            PageResult pageResult = (PageResult) databaseQueryProviderService.preViewPage(model.getDatabaseCode(), sql,
-                    pageParams.getPage(), pageParams.getLimit());
+            PageResult pageResult = (PageResult) databaseQueryProviderService.preViewPageBySql(model.getDatabaseCode(), sql, pageParams);
             LinkedHashMap<String, Object> colMapping = new LinkedHashMap<>();
             modelMetaDataList.forEach(modelMetaData -> {
                 colMapping.put(modelMetaData.getColumnName(), modelMetaData.getColumnChineseName());
