@@ -382,7 +382,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     @Override
     public IPage<Model> getPageByCategory(EgdUser egdUser, PageParams<Model> pageParams, String categoryId) {
         CriteriaQuery criteriaQuery = pageParams.getQueryWrapper(new CriteriaQuery<>());
-        return this.baseMapper.pageList(pageParams, criteriaQuery);
+        return this.baseMapper.selectPage(pageParams, criteriaQuery);
     }
 
     @Override
