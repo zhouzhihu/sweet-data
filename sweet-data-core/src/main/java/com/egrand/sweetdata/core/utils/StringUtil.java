@@ -12,6 +12,8 @@ import java.util.UUID;
  */
 public class StringUtil extends StringUtils {
 
+    private static final char SEPARATOR = '_';
+
     /**
      * 生成一个全局唯一的标识符（UUID）并移除其中的连字符。
      *
@@ -22,6 +24,31 @@ public class StringUtil extends StringUtils {
         return new StringBuilder()
                 .append(uuid.toString().replace("-", ""))
                 .toString();
+    }
+
+    /**
+     * 驼峰转下划线
+     * createTime > create_time
+     *
+     * @param param
+     * @return
+     */
+    public static String camelToUnderline(String param) {
+        if (param == null || "".equals(param.trim())) {
+            return "";
+        }
+        int len = param.length();
+        StringBuilder sb = new StringBuilder(len);
+        for (int i = 0; i < len; i++) {
+            char c = param.charAt(i);
+            if (Character.isUpperCase(c)) {
+                sb.append(SEPARATOR);
+                sb.append(Character.toLowerCase(c));
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
 }
