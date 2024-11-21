@@ -173,6 +173,8 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
     public int getCountByTableName(String dsCode, String tableName) throws Exception {
         StringBuffer scriptBuffer = new StringBuffer();
         scriptBuffer.append("let result = db");
+        if (StrUtil.isNotEmpty(dsCode))
+            scriptBuffer.append(".ds('" + dsCode + "')");
         scriptBuffer.append(".table('" + tableName + "')");
         scriptBuffer.append(".count();");
         scriptBuffer.append("return result;");
@@ -183,6 +185,8 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
     public int getCountBySql(String dsCode, String sql) throws Exception {
         StringBuffer scriptBuffer = new StringBuffer();
         scriptBuffer.append("let result = db");
+        if (StrUtil.isNotEmpty(dsCode))
+            scriptBuffer.append(".ds('" + dsCode + "')");
         scriptBuffer.append(".sql('" + sql + "')");
         scriptBuffer.append(".count();");
         scriptBuffer.append("return result;");
@@ -193,6 +197,8 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
     public int deleteByTableName(String dsCode, String tableName) throws Exception {
         StringBuffer scriptBuffer = new StringBuffer();
         scriptBuffer.append("let result = db");
+        if (StrUtil.isNotEmpty(dsCode))
+            scriptBuffer.append(".ds('" + dsCode + "')");
         scriptBuffer.append(".table('" + tableName + "')");
         scriptBuffer.append(".where().eq('1', '1')");
         scriptBuffer.append(".delete();");
