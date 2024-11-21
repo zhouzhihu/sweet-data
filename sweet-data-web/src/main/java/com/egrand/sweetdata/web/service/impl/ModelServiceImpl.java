@@ -417,7 +417,27 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
         if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
             throw new SweetMessageException("查找模型不存在，执行失败！");
-        String sql = this.getModelSelectSQL(model, modelMetaDataList);
+
+        //******************************************************************
+        // 计算需要显示的字段
+        List<String> fieldList = pageParams.getFieldList();
+        String sql;
+        if (null == fieldList || fieldList.size() == 0)
+            sql = this.getModelSelectSQL(model, modelMetaDataList);
+        else {
+            List<ModelMetaData> newModelMetaDataList = new ArrayList<>();
+            for (String field : fieldList) {
+                for (ModelMetaData modelMetaData : modelMetaDataList) {
+                    if (modelMetaData.getColumnName().equals(field))
+                        newModelMetaDataList.add(modelMetaData);
+                }
+            }
+            if (newModelMetaDataList.size() == 0)
+                throw new SweetMessageException("显示字段未指定，执行失败！");
+            sql = this.getModelSelectSQL(model, newModelMetaDataList);
+        }
+        //******************************************************************
+
         try {
             PageResult pageResult = (PageResult) databaseQueryProviderService.preViewPageBySql(model.getDatabaseCode(), sql, pageParams);
             LinkedHashMap<String, Object> colMapping = new LinkedHashMap<>();
