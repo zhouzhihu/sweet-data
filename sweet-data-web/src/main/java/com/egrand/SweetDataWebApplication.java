@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Import;
 
 @SpringBootApplication
 @Import({SweetDataInitializerImpl.class})
-@MapperScan(basePackages = "com.egrand.sweetdata.web.mapper")
+@MapperScan(basePackages = { "com.egrand.sweetdata.web.mapper", "com.egrand.sweetdata.api.mapper" })
 public class SweetDataWebApplication {
     public static void main(String[] args) {
         SpringApplication.run(SweetDataWebApplication.class, args);
