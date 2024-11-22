@@ -84,6 +84,8 @@ public class ShiroConfiguration {
         filterChainDefinitionMap.put("/webjars/**", "anon");
         filterChainDefinitionMap.put("/v2/**", "anon");
         filterChainDefinitionMap.put("/swagger-resources/**", "anon");
+        // 设置服务API可以访问
+        filterChainDefinitionMap.put("/api/**", "anon");
         // 需要登录才能访问
         if (sweetDataProperties.isShouldLogin()) {
             // 设置需要管理员才能访问
