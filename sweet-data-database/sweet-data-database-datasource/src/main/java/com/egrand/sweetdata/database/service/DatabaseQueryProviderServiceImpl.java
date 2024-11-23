@@ -31,6 +31,44 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
     }
 
     @Override
+    public String getPageScriptBySql(String dsCode, String sql, JSONObject filtersJsonObject) throws Exception {
+        StringBuffer scriptBuffer = new StringBuffer();
+        scriptBuffer.append("let { ascs = '', descs = '', limit = 25, page = 1 } = this.body;");
+        scriptBuffer.append("let result = db");
+        if (StrUtil.isNotEmpty(dsCode))
+            scriptBuffer.append(".ds('" + dsCode + "')");
+        scriptBuffer.append(".camel()");
+        scriptBuffer.append(".sql('" + sql + "')");
+        // 添加where语句
+        this.appendWhereCondition(scriptBuffer, filtersJsonObject);
+        scriptBuffer.append(".orderBy(ascs.split(','))");
+        scriptBuffer.append(".orderByDesc(descs.split(','))");
+        scriptBuffer.append(".page1(page, limit);");
+        scriptBuffer.append("return result;");
+        return scriptBuffer.toString();
+    }
+
+    @Override
+    public String getPageScriptByTableName(String dsCode, String tableName, List<String> columnList, JSONObject filtersJsonObject) throws Exception {
+        StringBuffer scriptBuffer = new StringBuffer();
+        scriptBuffer.append("let { ascs = '', descs = '', limit = 25, page = 1 } = this.body;");
+        scriptBuffer.append("let result = db");
+        if (StrUtil.isNotEmpty(dsCode))
+            scriptBuffer.append(".ds('" + dsCode + "')");
+        scriptBuffer.append(".camel()");
+        scriptBuffer.append(".table('" + tableName + "')");
+        // 添加显示列语句
+        this.appendColumnsCondition(scriptBuffer, columnList);
+        // 添加where语句
+        this.appendWhereCondition(scriptBuffer, filtersJsonObject);
+        scriptBuffer.append(".orderBy(ascs.split(','))");
+        scriptBuffer.append(".orderByDesc(descs.split(','))");
+        scriptBuffer.append(".page1(page, limit);");
+        scriptBuffer.append("return result;");
+        return scriptBuffer.toString();
+    }
+
+    @Override
     public Object preViewPageBySql(String dsCode, String sql, PageParams pageParams) throws Exception {
         StringBuffer scriptBuffer = new StringBuffer();
         scriptBuffer.append("let result = db");
@@ -38,13 +76,12 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
             scriptBuffer.append(".ds('" + dsCode + "')");
         scriptBuffer.append(".camel()");
         scriptBuffer.append(".sql('" + sql + "')");
-        JSONObject filtersJsonObject = pageParams.getFilters();
-        if (null != filtersJsonObject && !filtersJsonObject.isEmpty()) {
-            scriptBuffer.append(".where()");
-            StringBuffer whereCondition = new StringBuffer();
-            parseWhereCondition(whereCondition, filtersJsonObject);
-            scriptBuffer.append(whereCondition);
-        }
+        // 添加where语句
+        this.appendWhereCondition(scriptBuffer, pageParams.getFilters());
+        // 添加升序语句
+        this.appendOrderByCondition(scriptBuffer, pageParams.getAscs());
+        //添加降序语句
+        this.appendOrderByDescCondition(scriptBuffer, pageParams.getDescs());
         scriptBuffer.append(".page1(" + pageParams.getPage() + "," + pageParams.getLimit() + ");");
         scriptBuffer.append("return result;");
         return sweetApiExecutor.execute(scriptBuffer.toString());
@@ -58,27 +95,91 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
             scriptBuffer.append(".ds('" + dsCode + "')");
         scriptBuffer.append(".camel()");
         scriptBuffer.append(".table('" + tableName + "')");
-        List<String> columns = pageParams.getFieldList();
-        if (null != columns && columns.size() != 0) {
+        // 添加显示列语句
+        this.appendColumnsCondition(scriptBuffer, pageParams.getFieldList());
+        // 添加where语句
+        this.appendWhereCondition(scriptBuffer, pageParams.getFilters());
+        // 添加升序语句
+        this.appendOrderByCondition(scriptBuffer, pageParams.getAscs());
+        //添加降序语句
+        this.appendOrderByDescCondition(scriptBuffer, pageParams.getDescs());
+        scriptBuffer.append(".page1(" + pageParams.getPage() + "," + pageParams.getLimit() + ");");
+        scriptBuffer.append("return result;");
+        return sweetApiExecutor.execute(scriptBuffer.toString());
+    }
+
+    /**
+     * 添加显示列语句
+     * @param scriptBuffer 脚本
+     * @param columnList 显示列名
+     */
+    private void appendColumnsCondition(StringBuffer scriptBuffer, List<String> columnList) {
+        if (null != columnList && columnList.size() != 0) {
             scriptBuffer.append(".columns(");
-            for (int i = 0; i < columns.size(); i++) {
+            for (int i = 0; i < columnList.size(); i++) {
                 if (i == 0)
-                    scriptBuffer.append("'" + columns.get(i) + "'");
+                    scriptBuffer.append("'" + columnList.get(i) + "'");
                 else
-                    scriptBuffer.append(",'" + columns.get(i) + "'");
+                    scriptBuffer.append(",'" + columnList.get(i) + "'");
             }
             scriptBuffer.append(")");
         }
-        JSONObject filtersJsonObject = pageParams.getFilters();
+    }
+
+    /**
+     * 添加降序语句
+     * @param scriptBuffer 脚本
+     * @param descs 降序字段，多个用逗号隔开
+     */
+    private void appendOrderByDescCondition(StringBuffer scriptBuffer, String descs) {
+        if (StrUtil.isNotEmpty(descs)) {
+            String[] descArray = descs.split(",");
+            if (null != descArray && descArray.length > 0) {
+                scriptBuffer.append(".orderByDesc(");
+                for (int i = 0; i < descArray.length; i++) {
+                    if (i == 0)
+                        scriptBuffer.append("'" + descArray[i] + "'");
+                    else
+                        scriptBuffer.append(",'" + descArray[i] + "'");
+                }
+                scriptBuffer.append(")");
+            }
+        }
+    }
+
+    /**
+     * 添加升序语句
+     * @param scriptBuffer 脚本
+     * @param ascs 升序字段，多个用逗号隔开
+     */
+    private void appendOrderByCondition(StringBuffer scriptBuffer, String ascs) {
+        if (StrUtil.isNotEmpty(ascs)) {
+            String[] ascArray = ascs.split(",");
+            if (null != ascArray && ascArray.length > 0) {
+                scriptBuffer.append(".orderBy(");
+                for (int i = 0; i < ascArray.length; i++) {
+                    if (i == 0)
+                        scriptBuffer.append("'" + ascArray[i] + "'");
+                    else
+                        scriptBuffer.append(",'" + ascArray[i] + "'");
+                }
+                scriptBuffer.append(")");
+            }
+        }
+    }
+
+    /**
+     * 添加Where条件
+     * @param scriptBuffer 脚本
+     * @param filtersJsonObject 搜索条件
+     */
+    private void appendWhereCondition(StringBuffer scriptBuffer, JSONObject filtersJsonObject) {
         if (null != filtersJsonObject && !filtersJsonObject.isEmpty()) {
             scriptBuffer.append(".where()");
             StringBuffer whereCondition = new StringBuffer();
             parseWhereCondition(whereCondition, filtersJsonObject);
             scriptBuffer.append(whereCondition);
         }
-        scriptBuffer.append(".page1(" + pageParams.getPage() + "," + pageParams.getLimit() + ");");
-        scriptBuffer.append("return result;");
-        return sweetApiExecutor.execute(scriptBuffer.toString());
     }
 
     /**

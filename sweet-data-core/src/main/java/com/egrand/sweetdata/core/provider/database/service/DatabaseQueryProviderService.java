@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.core.provider.database.service;
 
 
+import cn.hutool.json.JSONObject;
 import com.egrand.sweetdata.core.page.PageParams;
 
 import java.util.List;
@@ -18,6 +19,27 @@ public interface DatabaseQueryProviderService {
      * @return 模型数据
      */
     List<Map<String, Object>> preViewList(String dsCode, String sql) throws Exception;
+
+    /**
+     * 根据sql获取分页执行脚本
+     * @param dsCode 数据源编码
+     * @param sql SQL语句
+     * @param filtersJsonObject 搜索条件JSONObject
+     * @return 执行脚本
+     * @throws Exception
+     */
+    String getPageScriptBySql(String dsCode, String sql, JSONObject filtersJsonObject) throws Exception;
+
+    /**
+     * 根据表名获取分页执行脚本
+     * @param dsCode 数据源编码
+     * @param tableName 表名
+     * @param columnList 显示列名
+     * @param filtersJsonObject 搜索条件JSONObject
+     * @return 执行脚本
+     * @throws Exception
+     */
+    String getPageScriptByTableName(String dsCode, String tableName, List<String> columnList, JSONObject filtersJsonObject) throws Exception;
 
     /**
      * 根据语句sql查询数据分页
