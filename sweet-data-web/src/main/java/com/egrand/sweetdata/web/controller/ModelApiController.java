@@ -34,7 +34,7 @@ public class ModelApiController {
 
     @ApiOperation(value = "根据ID获取模型API", notes = "根据ID获取模型API")
     @ResponseBody
-    @PutMapping("/{apiId}")
+    @GetMapping("/{apiId}")
     public Result<ModelApiVO> loadByApiId(@EgdCurUser EgdUser egdUser, @PathVariable Long apiId){
         return Result.ok(this.modelApiService.loadByApiId(egdUser, apiId));
     }
