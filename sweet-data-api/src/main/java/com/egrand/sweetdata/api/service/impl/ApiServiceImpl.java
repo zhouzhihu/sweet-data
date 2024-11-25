@@ -1,13 +1,11 @@
 package com.egrand.sweetdata.api.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.egrand.sweetapi.core.TenantService;
 import com.egrand.sweetapi.core.event.ApiEvent;
 import com.egrand.sweetapi.core.event.EventAction;
 import com.egrand.sweetapi.core.event.GroupEvent;
@@ -42,9 +40,6 @@ import static com.egrand.sweetdata.core.utils.EgdAssert.isFalse;
 public class ApiServiceImpl extends ServiceImpl<ApiMapper, Api> implements ApiService {
 
     @Autowired
-    private TenantService tenantService;
-
-    @Autowired
     public ApplicationContext applicationContext;
 
     @Autowired
@@ -74,10 +69,6 @@ public class ApiServiceImpl extends ServiceImpl<ApiMapper, Api> implements ApiSe
     public List<Api> listByType(String type) {
         QueryWrapper<Api> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda().eq(Api::getType, type);
-        String tenant = this.tenantService.getTenant();
-        if (StrUtil.isNotEmpty(tenant)) {
-            queryWrapper.lambda().eq(Api::getTenant, tenant);
-        }
         return this.list(queryWrapper);
     }
 
@@ -106,12 +97,6 @@ public class ApiServiceImpl extends ServiceImpl<ApiMapper, Api> implements ApiSe
         // 保存API
         Api api = new Api();
         BeanUtil.copyProperties(apiSaveDTO, api, false);
-        //--- 添加租户标记
-        String tenant = this.tenantService.getTenant();
-        if (StrUtil.isNotEmpty(tenant)) {
-            api.setTenant(tenant);
-        }
-        api.setUnid(IdUtil.fastSimpleUUID());
         this.save(api);
         if (isApi) {
             // 保存API脚本和字段
@@ -135,13 +120,6 @@ public class ApiServiceImpl extends ServiceImpl<ApiMapper, Api> implements ApiSe
         Api api = this.getById(apiSaveDTO.getId());
         boolean isApi = Api.TYPE_API.equalsIgnoreCase(api.getType()) ? true : false;
         BeanUtil.copyProperties(apiSaveDTO, api, false);
-        // 添加租户标记
-        if (StrUtil.isEmpty(api.getTenant())) {
-            String tenant = this.tenantService.getTenant();
-            if (StrUtil.isNotEmpty(tenant)) {
-                api.setTenant(tenant);
-            }
-        }
         this.updateById(api);
         if (isApi) {
             this.apiFieldService.deleteByApiId(api.getId(), null);
