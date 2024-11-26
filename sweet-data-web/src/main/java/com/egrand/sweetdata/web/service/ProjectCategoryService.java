@@ -30,7 +30,7 @@ public interface ProjectCategoryService extends IService<ProjectCategory> {
      * @param projectCategoryUpdateDTO 项目分类信息
      * @return 是否更新成功
      */
-    Boolean update(EgdUser egdUser, String id, ProjectCategoryUpdateDTO projectCategoryUpdateDTO);
+    Boolean update(EgdUser egdUser, Long id, ProjectCategoryUpdateDTO projectCategoryUpdateDTO);
 
     /**
      * 删除项目分类
@@ -38,7 +38,7 @@ public interface ProjectCategoryService extends IService<ProjectCategory> {
      * @param ids 项目ID集合
      * @return 是否成功
      */
-    Boolean delete(EgdUser egdUser, List<String> ids);
+    Boolean delete(EgdUser egdUser, List<Long> ids);
 
     /**
      * 获取所有项目分类
@@ -53,7 +53,7 @@ public interface ProjectCategoryService extends IService<ProjectCategory> {
      * @param parentId 父项目分类ID
      * @return 子项目分类
      */
-    List<ProjectCategoryVO> listChildren(EgdUser egdUser, String parentId);
+    List<ProjectCategoryVO> listChildren(EgdUser egdUser, Long parentId);
 
     /**
      * 根据项目ID获取第一层项目分类
@@ -78,5 +78,5 @@ public interface ProjectCategoryService extends IService<ProjectCategory> {
      * @param id 项目分类id
      * @return 分页信息
      */
-    IPage<ProjectCategory> page(EgdUser egdUser, Page<ProjectCategory> page, String id);
+    IPage<ProjectCategory> page(EgdUser egdUser, Page<ProjectCategory> page, Long id);
 }

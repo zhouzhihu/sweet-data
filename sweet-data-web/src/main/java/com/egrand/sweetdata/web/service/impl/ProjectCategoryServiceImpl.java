@@ -28,29 +28,31 @@ public class ProjectCategoryServiceImpl extends ServiceImpl<ProjectCategoryMappe
     @Override
     public ProjectCategory save(EgdUser egdUser, ProjectCategorySaveDTO projectCategorySaveDTO) {
         ProjectCategory projectCategory = BeanUtil.toBean(projectCategorySaveDTO, ProjectCategory.class);
-        projectCategory.setId(StringUtil.generateUniqueId());
         projectCategory.setAddTime(new Date());
         projectCategory.setAddUser(egdUser.getId());
+        projectCategory.setAddUserName(egdUser.getNickname());
         projectCategory.setEditTime(new Date());
         projectCategory.setEditUser(egdUser.getId());
+        projectCategory.setEditUserName(egdUser.getNickname());
         super.save(projectCategory);
         return projectCategory;
     }
 
     @Override
-    public Boolean update(EgdUser egdUser, String id, ProjectCategoryUpdateDTO projectCategoryUpdateDTO) {
+    public Boolean update(EgdUser egdUser, Long id, ProjectCategoryUpdateDTO projectCategoryUpdateDTO) {
         ProjectCategory projectCategory = super.getById(id);
         if (projectCategory == null) {
             throw new SweetMessageException("项目分类不存在");
         }
         projectCategory.setEditTime(new Date());
         projectCategory.setEditUser(egdUser.getId());
+        projectCategory.setEditUserName(egdUser.getNickname());
         BeanUtil.copyProperties(projectCategoryUpdateDTO, projectCategory, new CopyOptions().setIgnoreNullValue(true));
         return super.updateById(projectCategory);
     }
 
     @Override
-    public Boolean delete(EgdUser egdUser, List<String> ids) {
+    public Boolean delete(EgdUser egdUser, List<Long> ids) {
         if (null == ids || ids.size() == 0)
             return true;
         ids.forEach(id -> {
@@ -67,9 +69,9 @@ public class ProjectCategoryServiceImpl extends ServiceImpl<ProjectCategoryMappe
     }
 
     @Override
-    public List<ProjectCategoryVO> listChildren(EgdUser egdUser, String parentId) {
+    public List<ProjectCategoryVO> listChildren(EgdUser egdUser, Long parentId) {
         List<ProjectCategory> projectCategoryList;
-        if (!"-1".equals(parentId)) {
+        if (!(parentId.longValue() == -1)) {
             LambdaQueryWrapper<ProjectCategory> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.orderByAsc(ProjectCategory::getOrderNo);
             queryWrapper.eq(ProjectCategory::getParentId, parentId);
@@ -120,9 +122,9 @@ public class ProjectCategoryServiceImpl extends ServiceImpl<ProjectCategoryMappe
     }
 
     @Override
-    public IPage<ProjectCategory> page(EgdUser egdUser, Page<ProjectCategory> page, String id) {
+    public IPage<ProjectCategory> page(EgdUser egdUser, Page<ProjectCategory> page, Long id) {
         LambdaQueryWrapper<ProjectCategory> queryWrapper;
-        if (!"-1".equals(id)) {
+        if (!(id.longValue() == -1)) {
             queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.orderByAsc(ProjectCategory::getOrderNo);
             queryWrapper.eq(ProjectCategory::getParentId, id);
@@ -134,7 +136,7 @@ public class ProjectCategoryServiceImpl extends ServiceImpl<ProjectCategoryMappe
         return this.baseMapper.selectPage(page, queryWrapper);
     }
 
-    private Boolean isHaveChildren(String id) {
+    private Boolean isHaveChildren(Long id) {
         LambdaQueryWrapper<ProjectCategory> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(ProjectCategory::getParentId, id);
         return super.count(queryWrapper) > 0;

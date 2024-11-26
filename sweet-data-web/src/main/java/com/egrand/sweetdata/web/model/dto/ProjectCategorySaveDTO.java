@@ -12,7 +12,7 @@ public class ProjectCategorySaveDTO {
     private Long projectId;
 
     @ApiModelProperty(value = "父分类ID")
-    private String parentId;
+    private Long parentId;
 
     @ApiModelProperty(value = "分类名称")
     private String name;

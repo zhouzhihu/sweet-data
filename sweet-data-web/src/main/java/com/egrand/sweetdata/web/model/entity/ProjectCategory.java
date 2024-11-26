@@ -15,13 +15,13 @@ import java.util.Date;
 public class ProjectCategory {
 
     @TableField("id")
-    private String id;
+    private Long id;
 
     @TableField("project_id")
     private Long projectId;
 
     @TableField("parent_id")
-    private String parentId;
+    private Long parentId;
 
     @TableField("name")
     private String name;
@@ -39,10 +39,16 @@ public class ProjectCategory {
     @TableField("add_user")
     private String addUser;
 
+    @TableField("add_user_name")
+    private String addUserName;
+
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     @TableField("edit_time")
     private Date editTime;
 
     @TableField("edit_user")
     private String editUser;
+
+    @TableField("edit_user_name")
+    private String editUserName;
 }

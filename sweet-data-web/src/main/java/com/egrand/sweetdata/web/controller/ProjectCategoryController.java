@@ -46,7 +46,7 @@ public class ProjectCategoryController {
     })
     @ResponseBody
     @GetMapping("/{id}")
-    public Result<ProjectCategory> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<ProjectCategory> get(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         ProjectCategory entity = this.projectCategoryService.getById(id);
         if(null == entity)
             return Result.error("您查询的实体不存在！");
@@ -56,7 +56,7 @@ public class ProjectCategoryController {
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")
     @ResponseBody
     @PutMapping("/{id}")
-    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated ProjectCategoryUpdateDTO projectCategoryUpdateDTO){
+    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody @Validated ProjectCategoryUpdateDTO projectCategoryUpdateDTO){
         return Result.ok(this.projectCategoryService.update(egdUser, id, projectCategoryUpdateDTO));
     }
 
@@ -69,7 +69,7 @@ public class ProjectCategoryController {
             paramType = "form")
     })
     @DeleteMapping
-    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<String> ids) {
+    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<Long> ids) {
         return Result.ok(this.projectCategoryService.delete(egdUser, ids));
     }
 
@@ -81,13 +81,13 @@ public class ProjectCategoryController {
 
     @ApiOperation(value = "获取子分类列表", notes = "获取子分类列表")
     @GetMapping(value = "/{id}/children")
-    public Result<List<ProjectCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+    public Result<List<ProjectCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable Long id){
         return Result.ok(this.projectCategoryService.listChildren(egdUser, id));
     }
 
     @ApiOperation(value = "获取分页数据", notes = "获取分页数据")
     @PostMapping(value = "/{id}/page")
-    public Result<IPage> page(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated PageParams pageParams){
+    public Result<IPage> page(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody @Validated PageParams pageParams){
         return Result.ok(this.projectCategoryService.page(egdUser, pageParams.toPage(), id));
     }
 }

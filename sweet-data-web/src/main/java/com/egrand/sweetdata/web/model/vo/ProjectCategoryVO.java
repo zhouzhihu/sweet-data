@@ -9,13 +9,13 @@ import lombok.Data;
 public class ProjectCategoryVO {
 
     @ApiModelProperty(value = "分类ID")
-    private String id;
+    private Long id;
 
     @ApiModelProperty(value = "项目ID")
     private Long projectId;
 
     @ApiModelProperty(value = "父ID")
-    private String parentId;
+    private Long parentId;
 
     @ApiModelProperty(value = "分类名称")
     private String name;

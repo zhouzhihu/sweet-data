@@ -99,13 +99,13 @@ public class ModelController {
 
     @ApiOperation(value = "根据项目分类获取数据模型分页数据", notes = "根据项目分类获取数据模型分页数据")
     @PostMapping(value = "/category/{categoryId}/page")
-    public Result<IPage> page(@EgdCurUser EgdUser egdUser, @PathVariable String categoryId, @RequestBody @Validated PageParams pageParams){
+    public Result<IPage> page(@EgdCurUser EgdUser egdUser, @PathVariable Long categoryId, @RequestBody @Validated PageParams pageParams){
         return Result.ok(this.modelService.getPageByCategory(egdUser, pageParams.toPage(), categoryId));
     }
 
     @ApiOperation(value = "根据项目分类获取数据模型列表数据", notes = "根据项目分类获取数据模型列表数据")
     @PostMapping(value = "/category/{categoryId}/list")
-    public Result<List<Model>> listByCategory(@EgdCurUser EgdUser egdUser, @PathVariable String categoryId){
+    public Result<List<Model>> listByCategory(@EgdCurUser EgdUser egdUser, @PathVariable Long categoryId){
         return Result.ok(this.modelService.listByCategory(egdUser, categoryId));
     }
 

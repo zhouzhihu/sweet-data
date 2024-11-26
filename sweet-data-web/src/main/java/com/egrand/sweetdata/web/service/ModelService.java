@@ -76,7 +76,7 @@ public interface ModelService extends IService<Model> {
      * @param categoryId 分类ID
      * @return 分页信息
      */
-    IPage<Model> getPageByCategory(EgdUser egdUser, PageParams<Model> page, String categoryId);
+    IPage<Model> getPageByCategory(EgdUser egdUser, PageParams<Model> page, Long categoryId);
 
     /**
      * 根据项目分类获取数据模型列表数据
@@ -84,7 +84,7 @@ public interface ModelService extends IService<Model> {
      * @param categoryId 分类ID
      * @return 模型列表
      */
-    List<Model> listByCategory(EgdUser egdUser, String categoryId);
+    List<Model> listByCategory(EgdUser egdUser, Long categoryId);
 
     /**
      * 根据项目获取数据模型分页数据

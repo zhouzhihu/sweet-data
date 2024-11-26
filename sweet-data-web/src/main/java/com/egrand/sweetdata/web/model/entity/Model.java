@@ -22,7 +22,7 @@ public class Model {
     private String id;
 
     @TableField("project_category_id")
-    private String projectCategoryId;
+    private Long projectCategoryId;
 
     @TableField("database_code")
     private String databaseCode;

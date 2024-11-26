@@ -11,8 +11,8 @@ import java.util.List;
 @ApiModel(description = "模型更新DTO")
 public class ModelUpdateDTO {
 
-    @ApiModelProperty(value = "所属项目ID")
-    private String projectCategoryId;
+    @ApiModelProperty(value = "所属项目分类ID")
+    private Long projectCategoryId;
 
     @ApiModelProperty(value = "数据源编码")
     private String databaseCode;

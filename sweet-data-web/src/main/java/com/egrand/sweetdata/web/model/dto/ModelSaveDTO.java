@@ -11,7 +11,7 @@ import java.util.List;
 public class ModelSaveDTO {
 
     @ApiModelProperty(value = "所属项目ID")
-    private String projectCategoryId;
+    private Long projectCategoryId;
 
     @ApiModelProperty(value = "数据源编码")
     private String databaseCode;

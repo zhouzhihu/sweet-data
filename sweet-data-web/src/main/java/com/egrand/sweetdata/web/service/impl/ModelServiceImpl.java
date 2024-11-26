@@ -380,13 +380,13 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public IPage<Model> getPageByCategory(EgdUser egdUser, PageParams<Model> pageParams, String categoryId) {
+    public IPage<Model> getPageByCategory(EgdUser egdUser, PageParams<Model> pageParams, Long categoryId) {
         CriteriaQuery criteriaQuery = pageParams.getQueryWrapper(new CriteriaQuery<>());
         return this.baseMapper.selectPage(pageParams, criteriaQuery);
     }
 
     @Override
-    public List<Model> listByCategory(EgdUser egdUser, String categoryId) {
+    public List<Model> listByCategory(EgdUser egdUser, Long categoryId) {
         LambdaQueryWrapper<Model> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Model::getProjectCategoryId, categoryId);
         return super.list(queryWrapper);
