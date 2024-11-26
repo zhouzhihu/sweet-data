@@ -61,7 +61,7 @@ public interface ProjectCategoryService extends IService<ProjectCategory> {
      * @param projectId 项目ID
      * @return 项目分类ID
      */
-    List<ProjectCategoryVO> listFirstLevelByProject(EgdUser egdUser, String projectId);
+    List<ProjectCategoryVO> listFirstLevelByProject(EgdUser egdUser, Long projectId);
 
     /**
      * 根据项目ID获取第一层项目分类分页
@@ -69,7 +69,7 @@ public interface ProjectCategoryService extends IService<ProjectCategory> {
      * @param projectId 项目ID
      * @return 项目分类ID
      */
-    IPage<ProjectCategory> listFirstLevelPageByProject(EgdUser egdUser, Page<ProjectCategory> page, String projectId);
+    IPage<ProjectCategory> listFirstLevelPageByProject(EgdUser egdUser, Page<ProjectCategory> page, Long projectId);
 
     /**
      * 获取项目分类分页信息

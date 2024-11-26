@@ -12,7 +12,7 @@ public class ProjectCategoryVO {
     private String id;
 
     @ApiModelProperty(value = "项目ID")
-    private String projectId;
+    private Long projectId;
 
     @ApiModelProperty(value = "父ID")
     private String parentId;

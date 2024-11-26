@@ -54,7 +54,7 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
-    public List<Repository> getProjectRepository(EgdUser egdUser, String projectId) {
+    public List<Repository> getProjectRepository(EgdUser egdUser, Long projectId) {
         LambdaQueryWrapper<Repository> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.orderByDesc(Repository::getEditTime);
         queryWrapper.eq(Repository::getProjectId, projectId);

@@ -44,5 +44,5 @@ public interface ProjectApiCategoryService extends IService<ProjectApiCategory> 
      * @param projectId 项目ID
      * @return 项目API分类信息
      */
-    List<ProjectApiCategoryVO> listChildren(EgdUser egdUser, String projectId);
+    List<ProjectApiCategoryVO> listChildren(EgdUser egdUser, Long projectId);
 }

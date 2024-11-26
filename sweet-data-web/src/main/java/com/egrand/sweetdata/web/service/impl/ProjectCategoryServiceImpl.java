@@ -93,7 +93,7 @@ public class ProjectCategoryServiceImpl extends ServiceImpl<ProjectCategoryMappe
     }
 
     @Override
-    public List<ProjectCategoryVO> listFirstLevelByProject(EgdUser egdUser, String projectId) {
+    public List<ProjectCategoryVO> listFirstLevelByProject(EgdUser egdUser, Long projectId) {
         LambdaQueryWrapper<ProjectCategory> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.orderByAsc(ProjectCategory::getOrderNo);
         queryWrapper.eq(ProjectCategory::getProjectId, projectId);
@@ -111,7 +111,7 @@ public class ProjectCategoryServiceImpl extends ServiceImpl<ProjectCategoryMappe
     }
 
     @Override
-    public IPage<ProjectCategory> listFirstLevelPageByProject(EgdUser egdUser, Page<ProjectCategory> page, String projectId) {
+    public IPage<ProjectCategory> listFirstLevelPageByProject(EgdUser egdUser, Page<ProjectCategory> page, Long projectId) {
         LambdaQueryWrapper<ProjectCategory> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.orderByAsc(ProjectCategory::getOrderNo);
         queryWrapper.eq(ProjectCategory::getProjectId, projectId);

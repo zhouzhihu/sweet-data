@@ -20,7 +20,7 @@ public class Repository extends SweetRepository {
     private String id;
 
     @TableField("project_id")
-    private String projectId;
+    private Long projectId;
 
     @TableField("rep_name")
     private String repName;

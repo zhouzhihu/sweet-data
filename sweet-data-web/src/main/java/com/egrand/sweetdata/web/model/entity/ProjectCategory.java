@@ -18,7 +18,7 @@ public class ProjectCategory {
     private String id;
 
     @TableField("project_id")
-    private String projectId;
+    private Long projectId;
 
     @TableField("parent_id")
     private String parentId;

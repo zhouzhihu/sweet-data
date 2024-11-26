@@ -89,7 +89,7 @@ public class ProjectApiCategoryServiceImpl extends ServiceImpl<ProjectApiCategor
     }
 
     @Override
-    public List<ProjectApiCategoryVO> listChildren(EgdUser egdUser, String projectId) {
+    public List<ProjectApiCategoryVO> listChildren(EgdUser egdUser, Long projectId) {
         QueryWrapper<ProjectApiCategory> queryWrapper = new QueryWrapper<>();
         queryWrapper.in("project_id", projectId);
         List<ProjectApiCategory> projectApiCategoryList = this.list(queryWrapper);

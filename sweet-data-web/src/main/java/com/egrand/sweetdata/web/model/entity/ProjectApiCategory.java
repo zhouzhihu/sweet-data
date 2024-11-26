@@ -12,7 +12,7 @@ import lombok.Data;
 public class ProjectApiCategory {
 
     @TableField("project_id")
-    private String projectId;
+    private Long projectId;
 
     @TableField("api_folder_id")
     private Long apiFolderId;

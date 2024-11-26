@@ -13,7 +13,7 @@ import lombok.Data;
 public class ProjectDatabase {
 
     @TableField("project_id")
-    private String projectId;
+    private Long projectId;
 
     @TableField("database_id")
     private String databaseId;

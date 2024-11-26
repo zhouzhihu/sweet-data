@@ -13,7 +13,7 @@ public class ProjectDatabaseVO extends DatabaseSaveDTO {
     private String id;
 
     @ApiModelProperty(value = "项目ID")
-    private String projectId;
+    private Long projectId;
 
     @ApiModelProperty(value = "项目名称")
     private String projectName;

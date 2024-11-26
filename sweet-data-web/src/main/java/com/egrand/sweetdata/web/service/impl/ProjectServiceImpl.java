@@ -5,7 +5,6 @@ import cn.hutool.core.bean.copier.CopyOptions;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
-import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.mapper.ProjectDatabaseMapper;
 import com.egrand.sweetdata.web.mapper.ProjectMapper;
 import com.egrand.sweetdata.core.web.EgdUser;
@@ -32,29 +31,31 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
     @Override
     public Project save(EgdUser egdUser, ProjectSaveDTO projectSaveDTO) {
         Project project = BeanUtil.toBean(projectSaveDTO, Project.class);
-        project.setId(StringUtil.generateUniqueId());
         project.setAddTime(new Date());
         project.setAddUser(egdUser.getId());
+        project.setAddUserName(egdUser.getNickname());
         project.setEditTime(new Date());
         project.setEditUser(egdUser.getId());
+        project.setEditUserName(egdUser.getNickname());
         super.save(project);
         return project;
     }
 
     @Override
-    public Boolean update(EgdUser egdUser, String id, ProjectUpdateDTO projectUpdateDTO) {
+    public Boolean update(EgdUser egdUser, Long id, ProjectUpdateDTO projectUpdateDTO) {
         Project project = super.getById(id);
         if (project == null) {
             throw new SweetMessageException("当前项目不存在");
         }
         project.setEditTime(new Date());
         project.setEditUser(egdUser.getId());
+        project.setEditUserName(egdUser.getNickname());
         BeanUtil.copyProperties(projectUpdateDTO, project, new CopyOptions().setIgnoreNullValue(true));
         return super.updateById(project);
     }
 
     @Override
-    public Boolean delete(EgdUser egdUser, List<String> ids) {
+    public Boolean delete(EgdUser egdUser, List<Long> ids) {
         return super.removeByIds(ids);
     }
 
@@ -64,7 +65,7 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
     }
 
     @Override
-    public Boolean addDatabase(EgdUser egdUser, String id, String databaseId) {
+    public Boolean addDatabase(EgdUser egdUser, Long id, String databaseId) {
         ProjectDatabase projectDatabase = new ProjectDatabase();
         projectDatabase.setProjectId(id);
         projectDatabase.setDatabaseId(databaseId);
@@ -72,7 +73,7 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
     }
 
     @Override
-    public Boolean removeDatabase(EgdUser egdUser, String id, String databaseId) {
+    public Boolean removeDatabase(EgdUser egdUser, Long id, String databaseId) {
         LambdaQueryWrapper<ProjectDatabase> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(ProjectDatabase::getProjectId, id);
         queryWrapper.eq(ProjectDatabase::getDatabaseId, databaseId);
@@ -80,7 +81,7 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
     }
 
     @Override
-    public List<ProjectDatabaseVO> listDatabase(EgdUser egdUser, String id) {
+    public List<ProjectDatabaseVO> listDatabase(EgdUser egdUser, Long id) {
         return this.projectMapper.listDatabase(id);
     }
 }

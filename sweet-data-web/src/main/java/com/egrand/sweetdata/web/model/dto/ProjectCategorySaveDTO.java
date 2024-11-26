@@ -9,7 +9,7 @@ import lombok.Data;
 public class ProjectCategorySaveDTO {
 
     @ApiModelProperty(value = "所属项目ID")
-    private String projectId;
+    private Long projectId;
 
     @ApiModelProperty(value = "父分类ID")
     private String parentId;

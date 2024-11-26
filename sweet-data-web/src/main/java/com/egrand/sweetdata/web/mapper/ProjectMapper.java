@@ -11,5 +11,5 @@ public interface ProjectMapper extends BaseMapper<Project> {
      * @param id 项目ID
      * @return
      */
-    List<ProjectDatabaseVO> listDatabase(String id);
+    List<ProjectDatabaseVO> listDatabase(Long id);
 }

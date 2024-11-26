@@ -93,7 +93,7 @@ public interface ModelService extends IService<Model> {
      * @param projectId 项目ID
      * @return 分页信息
      */
-    IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, String projectId);
+    IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, Long projectId);
 
     /**
      * 获取预览模型数据列表

@@ -55,7 +55,7 @@ public class ProjectApiCategoryController {
 
     @ApiOperation(value = "获取项目下子分类列表", notes = "获取项目下子分类列表")
     @GetMapping(value = "/{projectId}/children")
-    public Result<List<ProjectApiCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable String projectId){
+    public Result<List<ProjectApiCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable Long projectId){
         return Result.ok(this.projectApiCategoryService.listChildren(egdUser, projectId));
     }
 }

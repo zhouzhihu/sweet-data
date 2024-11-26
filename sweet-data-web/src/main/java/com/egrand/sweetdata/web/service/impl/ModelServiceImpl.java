@@ -393,7 +393,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, String projectId) {
+    public IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, Long projectId) {
         return this.modelMapper.getPageByProject(page, projectId);
     }
 

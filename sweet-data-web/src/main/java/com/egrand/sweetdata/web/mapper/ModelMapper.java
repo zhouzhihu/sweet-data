@@ -6,5 +6,5 @@ import com.egrand.sweetdata.web.model.entity.Model;
 import org.apache.ibatis.annotations.Param;
 
 public interface ModelMapper extends BaseMapper<Model> {
-    Page<Model> getPageByProject(@Param("page") Page<Model> page, String projectId);
+    Page<Model> getPageByProject(@Param("page") Page<Model> page, Long projectId);
 }

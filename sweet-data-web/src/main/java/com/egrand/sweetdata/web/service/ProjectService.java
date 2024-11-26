@@ -28,7 +28,7 @@ public interface ProjectService extends IService<Project> {
      * @param projectUpdateDTO 项目信息
      * @return 是否更新成功
      */
-    Boolean update(EgdUser egdUser, String id, ProjectUpdateDTO projectUpdateDTO);
+    Boolean update(EgdUser egdUser, Long id, ProjectUpdateDTO projectUpdateDTO);
 
     /**
      * 删除项目
@@ -36,7 +36,7 @@ public interface ProjectService extends IService<Project> {
      * @param ids 项目ID集合
      * @return 是否成功
      */
-    Boolean delete(EgdUser egdUser, List<String> ids);
+    Boolean delete(EgdUser egdUser, List<Long> ids);
 
     /**
      * 获取所有项目
@@ -52,7 +52,7 @@ public interface ProjectService extends IService<Project> {
      * @param databaseId 数据连接ID
      * @return 是否成功
      */
-    Boolean addDatabase(EgdUser egdUser, String id, String databaseId);
+    Boolean addDatabase(EgdUser egdUser, Long id, String databaseId);
 
     /**
      * 删除项目数据连接
@@ -61,7 +61,7 @@ public interface ProjectService extends IService<Project> {
      * @param databaseId 数据连接ID
      * @return 是否成功
      */
-    Boolean removeDatabase(EgdUser egdUser, String id, String databaseId);
+    Boolean removeDatabase(EgdUser egdUser, Long id, String databaseId);
 
     /**
      * 获取项目关联数据源信息
@@ -69,5 +69,5 @@ public interface ProjectService extends IService<Project> {
      * @param id 项目ID
      * @return 项目关联数据源信息列表
      */
-    List<ProjectDatabaseVO> listDatabase(EgdUser egdUser, String id);
+    List<ProjectDatabaseVO> listDatabase(EgdUser egdUser, Long id);
 }

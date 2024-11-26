@@ -58,7 +58,7 @@ public class ProjectController {
     })
     @ResponseBody
     @GetMapping("/{id}")
-    public Result<Project> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<Project> get(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         Project entity = this.projectService.getById(id);
         if(null == entity)
             return Result.error("您查询的实体不存在！");
@@ -68,7 +68,7 @@ public class ProjectController {
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")
     @ResponseBody
     @PutMapping("/{id}")
-    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated ProjectUpdateDTO projectUpdateDTO){
+    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody @Validated ProjectUpdateDTO projectUpdateDTO){
         return Result.ok(this.projectService.update(egdUser, id, projectUpdateDTO));
     }
 
@@ -81,7 +81,7 @@ public class ProjectController {
             paramType = "form")
     })
     @DeleteMapping
-    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<String> ids) {
+    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<Long> ids) {
         return Result.ok(this.projectService.delete(egdUser, ids));
     }
 
@@ -93,44 +93,44 @@ public class ProjectController {
 
     @ApiOperation(value = "添加数据连接", notes = "添加数据连接")
     @GetMapping(value = "/{id}/database/{databaseId}/add")
-    public Result<Boolean> addDatabase(@EgdCurUser EgdUser egdUser, @PathVariable String id, @PathVariable String databaseId) {
+    public Result<Boolean> addDatabase(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @PathVariable String databaseId) {
         return Result.ok(this.projectService.addDatabase(egdUser, id, databaseId));
     }
 
     @ApiOperation(value = "删除数据连接", notes = "删除数据连接")
     @GetMapping(value = "/{id}/database/{databaseId}/remove")
-    public Result<Boolean> removeDatabase(@EgdCurUser EgdUser egdUser, @PathVariable String id, @PathVariable String databaseId) {
+    public Result<Boolean> removeDatabase(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @PathVariable String databaseId) {
         return Result.ok(this.projectService.removeDatabase(egdUser, id, databaseId));
     }
 
     @ApiOperation(value = "获取项目关联的数据连接", notes = "获取项目关联的数据连接")
     @GetMapping(value = "/{id}/database")
-    public Result<List<ProjectDatabaseVO>> listDatabase(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+    public Result<List<ProjectDatabaseVO>> listDatabase(@EgdCurUser EgdUser egdUser, @PathVariable Long id){
         return Result.ok(this.projectService.listDatabase(egdUser, id));
     }
 
     @ApiOperation(value = "获取项目关联的资源库", notes = "获取项目关联的资源库")
     @GetMapping(value = "/{id}/repository")
-    public Result<List<Repository>> listRepository(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+    public Result<List<Repository>> listRepository(@EgdCurUser EgdUser egdUser, @PathVariable Long id){
         return Result.ok(this.repositoryService.getProjectRepository(egdUser, id));
     }
 
     @ApiOperation(value = "获取项目第一层子分类列表", notes = "获取项目第一层子分类列表")
     @GetMapping(value = "/{id}/category")
-    public Result<List<ProjectCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+    public Result<List<ProjectCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable Long id){
         return Result.ok(this.projectCategoryService.listFirstLevelByProject(egdUser, id));
     }
 
     @ApiOperation(value = "获取项目第一层分类分页", notes = "获取项目第一层分类分页")
     @PostMapping(value = "/{id}/category/page")
-    public Result<IPage> listChildrenPage(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<IPage> listChildrenPage(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                           @RequestBody @Validated PageParams pageParams){
         return Result.ok(this.projectCategoryService.listFirstLevelPageByProject(egdUser, pageParams.toPage(), id));
     }
 
     @ApiOperation(value = "获取项目数据模型分页", notes = "获取项目数据模型分页")
     @PostMapping(value = "/{id}/model/page")
-    public Result<IPage> listModelPage(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<IPage> listModelPage(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                           @RequestBody @Validated PageParams pageParams){
         return Result.ok(this.modelService.getPageByProject(egdUser, pageParams.toPage(), id));
     }
