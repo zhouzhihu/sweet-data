@@ -11,6 +11,16 @@ import lombok.Data;
 @Data
 public class ModelApi {
 
+    /**
+     * 下线
+     */
+    public static final int STATUS_OFFLINE = 0;
+
+    /**
+     * 上线
+     */
+    public static final int STATUS_ONLINE = 1;
+
     @TableField("model_id")
     private String modelId;
 
@@ -22,4 +32,7 @@ public class ModelApi {
 
     @TableField("api_id")
     private Long apiId;
+
+    @TableField("status")
+    private int status;
 }

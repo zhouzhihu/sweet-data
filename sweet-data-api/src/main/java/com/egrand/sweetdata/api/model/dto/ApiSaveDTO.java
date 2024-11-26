@@ -12,6 +12,7 @@ import org.hibernate.validator.constraints.Length;
 
 import javax.validation.constraints.NotEmpty;
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -72,4 +73,22 @@ public class ApiSaveDTO implements Serializable {
 
     @ApiModelProperty(value = "输出结果属性")
     private List<BaseDefinition> responseBodyDefinition;
+
+    @ApiModelProperty(value = "添加时间")
+    private Date addTime;
+
+    @ApiModelProperty(value = "添加者")
+    private String addUser;
+
+    @ApiModelProperty(value = "添加者昵称")
+    private String addUserName;
+
+    @ApiModelProperty(value = "编辑时间")
+    private Date editTime;
+
+    @ApiModelProperty(value = "编辑者")
+    private String editUser;
+
+    @ApiModelProperty(value = "编辑者昵称")
+    private String editUserName;
 }

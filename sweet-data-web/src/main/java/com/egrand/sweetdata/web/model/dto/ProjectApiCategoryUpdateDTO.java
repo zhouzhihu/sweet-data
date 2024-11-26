@@ -8,9 +8,6 @@ import lombok.Data;
 @ApiModel(description = "项目API分类更新DTO")
 public class ProjectApiCategoryUpdateDTO {
 
-    @ApiModelProperty(value = "API ID")
-    private Long id;
-
     @ApiModelProperty(value = "父分类ID")
     private Long parentId;
 

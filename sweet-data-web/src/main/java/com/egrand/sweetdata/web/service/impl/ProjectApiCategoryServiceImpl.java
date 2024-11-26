@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -43,6 +44,12 @@ public class ProjectApiCategoryServiceImpl extends ServiceImpl<ProjectApiCategor
                 .type(Api.TYPE_FOLDER)
                 .name(projectApiCategorySaveDTO.getName())
                 .path(projectApiCategorySaveDTO.getPath())
+                .addTime(new Date())
+                .addUser(egdUser.getId())
+                .addUserName(egdUser.getNickname())
+                .editTime(new Date())
+                .editUser(egdUser.getId())
+                .editUserName(egdUser.getNickname())
                 .build());
         projectApiCategoryVO.setId(api.getId());
         projectApiCategoryVO.setType(Api.TYPE_FOLDER);
@@ -59,11 +66,14 @@ public class ProjectApiCategoryServiceImpl extends ServiceImpl<ProjectApiCategor
     @Override
     public Boolean update(EgdUser egdUser, Long apiId, ProjectApiCategoryUpdateDTO projectApiCategoryUpdateDTO) {
         this.apiService.save(ApiSaveDTO.builder()
-                .id(projectApiCategoryUpdateDTO.getId())
+                .id(apiId)
                 .parentId(projectApiCategoryUpdateDTO.getParentId())
                 .type(Api.TYPE_FOLDER)
                 .name(projectApiCategoryUpdateDTO.getName())
                 .path(projectApiCategoryUpdateDTO.getPath())
+                .editTime(new Date())
+                .editUser(egdUser.getId())
+                .editUserName(egdUser.getNickname())
                 .build());
         return true;
     }
