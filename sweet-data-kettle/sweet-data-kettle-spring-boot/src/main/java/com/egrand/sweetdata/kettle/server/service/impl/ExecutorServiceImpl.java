@@ -141,7 +141,7 @@ public class ExecutorServiceImpl implements ExecutorService {
 
     private void execute(AbstractMeta meta, ExecutorParam executorParam, ExecuteCallback executeCallback) {
         executorParam.setStartTime(new Date());
-        final String executorId = executorParam.getExecutorId();
+        final String executorId = String.valueOf(executorParam.getExecutorId());
         Executor executor = null;
         try {
             // 执行

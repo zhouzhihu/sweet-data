@@ -42,7 +42,7 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
             Map jsonToMap = JSON.parseObject(scriptParams);
             params.putAll(jsonToMap);
         }
-        String scriptId = script.getId();
+        Long scriptId = script.getId();
         try {
             // 创建执行参数对象
             ExecutorParam executorParam = new ExecutorParam();

@@ -24,7 +24,7 @@ public class ExecutorParam {
     /**
      * 执行器id
      */
-    private String executorId;
+    private Long executorId;
 
     /**
      * 运行类型
