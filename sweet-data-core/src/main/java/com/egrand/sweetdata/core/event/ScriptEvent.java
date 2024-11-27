@@ -13,7 +13,7 @@ public class ScriptEvent extends SweetEvent {
 	/**
 	 * 脚本ID
 	 */
-	private String scriptId;
+	private Long scriptId;
 
 	/**
 	 * 执行时间
@@ -35,13 +35,13 @@ public class ScriptEvent extends SweetEvent {
 	 */
 	private String logText;
 
-	public ScriptEvent(String type, EventAction action, String scriptId, Date executeTime) {
+	public ScriptEvent(String type, EventAction action, Long scriptId, Date executeTime) {
 		super(type, action);
 		this.scriptId = scriptId;
 		this.executeTime = executeTime;
 	}
 
-	public ScriptEvent(String type, EventAction action, String scriptId,
+	public ScriptEvent(String type, EventAction action, Long scriptId,
 					   Date executeTime, Date nextExecuteTime, String logText,
 					   List<TransExecutorStepDTO> executorSteps) {
 		super(type, action);
@@ -52,7 +52,7 @@ public class ScriptEvent extends SweetEvent {
 		this.executorSteps = executorSteps;
 	}
 
-	public ScriptEvent(String type, EventAction action, String scriptId,
+	public ScriptEvent(String type, EventAction action, Long scriptId,
 					   Date executeTime, Date nextExecuteTime, String logText) {
 		super(type, action);
 		this.scriptId = scriptId;
@@ -61,17 +61,17 @@ public class ScriptEvent extends SweetEvent {
 		this.logText = logText;
 	}
 
-	public ScriptEvent(String type, EventAction action, String scriptId, String logText) {
+	public ScriptEvent(String type, EventAction action, Long scriptId, String logText) {
 		super(type, action);
 		this.scriptId = scriptId;
 		this.logText = logText;
 	}
 
-	public String getScriptId() {
+	public Long getScriptId() {
 		return scriptId;
 	}
 
-	public void setScriptId(String scriptId) {
+	public void setScriptId(Long scriptId) {
 		this.scriptId = scriptId;
 	}
 

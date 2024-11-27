@@ -10,7 +10,7 @@ public class ModelFilterVO {
     /**
      * 模型id.
      */
-    private String modelId;
+    private Long modelId;
 
     /**
      * 模型字段.

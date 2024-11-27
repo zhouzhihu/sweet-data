@@ -7,7 +7,7 @@ public abstract class SweetScript {
      * 脚本ID
      * @return
      */
-    public abstract String getId();
+    public abstract Long getId();
 
     /**
      * 脚本执行类型(rep:资源库方式运行;file:文件方式运行;ftp:FTP方式运行)
