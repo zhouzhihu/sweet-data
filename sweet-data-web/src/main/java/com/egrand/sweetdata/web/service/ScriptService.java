@@ -38,7 +38,7 @@ public interface ScriptService extends IService<Script> {
      */
     Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, String repId, String scriptId,
                           String scriptName, String scriptType, String scriptPath,
-                          String quartzId, String runLogLevel, Map<String, String> scriptParams);
+                          Long quartzId, String runLogLevel, Map<String, String> scriptParams);
 
     /**
      * 删除模型脚本任务

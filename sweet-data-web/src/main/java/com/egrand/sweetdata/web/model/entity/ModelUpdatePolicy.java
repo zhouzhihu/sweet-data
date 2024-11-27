@@ -86,7 +86,7 @@ public class ModelUpdatePolicy {
     private String runPolicy;
 
     @TableField("script_quartz")
-    private String scriptQuartz;
+    private Long scriptQuartz;
 
     @TableField("run_log_level")
     private String runLogLevel;

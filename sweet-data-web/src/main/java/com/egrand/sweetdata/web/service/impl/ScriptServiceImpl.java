@@ -71,9 +71,9 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     @Override
     public Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, String repId, String scriptId,
                                   String scriptName, String scriptType, String scriptPath,
-                                  String quartzId, String runLogLevel, Map<String, String> scriptParams) {
+                                  Long quartzId, String runLogLevel, Map<String, String> scriptParams) {
         Script script = new Script();
-        if (StrUtil.isNotEmpty(quartzId)) {
+        if (null != quartzId) {
             script.setScriptStatus(RunStatusEnum.RUN.getCode());
             script.setScriptQuartz(quartzId);
         } else {
@@ -109,7 +109,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         // TODO 删除监控记录
         // TODO 删除执行记录
         // 移除周期性任务
-        if (StrUtil.isNotEmpty(script.getScriptQuartz()))
+        if (null != script.getScriptQuartz())
             this.scriptSchedulerFactory.removeJob(script);
         QueryWrapper<Script> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);

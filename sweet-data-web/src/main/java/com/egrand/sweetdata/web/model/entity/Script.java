@@ -38,7 +38,7 @@ public class Script extends SweetScript {
     private String scriptId;
     private String scriptPath;
     private String scriptRepositoryId;
-    private String scriptQuartz;
+    private Long scriptQuartz;
     @TableField(exist = false)
     private String quartzDescription;
     private String syncStrategy;

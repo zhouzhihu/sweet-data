@@ -31,8 +31,6 @@ public class QuartzController {
     @ApiOperation(value = "添加定时任务")
     @PostMapping("/add")
     Result add(@RequestBody Quartz quartz) {
-        quartz.setId(StringUtil.generateUniqueId());
-        quartz.setAddTime(new Date());
         boolean result = quartzService.save(quartz);
         if (!result) {
             return Result.error("9999", "新增失败");
