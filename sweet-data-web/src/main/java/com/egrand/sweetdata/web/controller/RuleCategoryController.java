@@ -79,13 +79,13 @@ public class RuleCategoryController {
 
     @ApiOperation(value = "获取子分类列表", notes = "获取子分类列表")
     @GetMapping(value = "/{id}/children")
-    public Result<List<RuleCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable String id){
+    public Result<List<RuleCategoryVO>> listChildren(@EgdCurUser EgdUser egdUser, @PathVariable Long id){
         return Result.ok(this.ruleCategoryService.listChildren(egdUser, id));
     }
 
     @ApiOperation(value = "获取分页数据", notes = "获取分页数据")
     @PostMapping(value = "/{id}/page")
-    public Result<IPage> page(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated PageParams pageParams){
+    public Result<IPage> page(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody @Validated PageParams pageParams){
         return Result.ok(this.ruleCategoryService.page(egdUser, pageParams.toPage(), id));
     }
 }

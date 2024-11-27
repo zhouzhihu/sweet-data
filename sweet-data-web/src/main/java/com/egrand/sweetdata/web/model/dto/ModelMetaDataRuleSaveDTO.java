@@ -11,13 +11,13 @@ import java.util.List;
 public class ModelMetaDataRuleSaveDTO {
 
     @ApiModelProperty(value = "绑定规则ID")
-    private String id;
+    private Long id;
 
     @ApiModelProperty(value = "列ID")
     private Long columnId;
 
     @ApiModelProperty(value = "规则ID")
-    private String ruleId;
+    private Long ruleId;
 
     @ApiModelProperty(value = "错误编码")
     private String errorCode;

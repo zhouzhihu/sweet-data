@@ -37,7 +37,7 @@ public class ModelMetaDataRule {
     private String ruleType;
 
     @TableField("rule_id")
-    private String ruleId;
+    private Long ruleId;
 
     @TableField("error_code")
     private String errorCode;

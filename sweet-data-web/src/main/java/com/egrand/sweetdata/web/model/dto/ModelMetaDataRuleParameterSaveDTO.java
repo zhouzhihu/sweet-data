@@ -9,7 +9,7 @@ import lombok.Data;
 public class ModelMetaDataRuleParameterSaveDTO {
 
     @ApiModelProperty(value = "参数ID")
-    private String paramId;
+    private Long paramId;
 
     @ApiModelProperty(value = "参数值")
     private String paramValue;

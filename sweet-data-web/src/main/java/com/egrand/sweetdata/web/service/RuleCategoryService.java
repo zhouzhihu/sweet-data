@@ -53,7 +53,7 @@ public interface RuleCategoryService extends IService<RuleCategory> {
      * @param parentId 父分类ID
      * @return 子分类
      */
-    List<RuleCategoryVO> listChildren(EgdUser egdUser, String parentId);
+    List<RuleCategoryVO> listChildren(EgdUser egdUser, Long parentId);
 
     /**
      * 获取分类分页信息
@@ -62,5 +62,5 @@ public interface RuleCategoryService extends IService<RuleCategory> {
      * @param id 分类id
      * @return 分页信息
      */
-    IPage<RuleCategory> page(EgdUser egdUser, Page<RuleCategory> page, String id);
+    IPage<RuleCategory> page(EgdUser egdUser, Page<RuleCategory> page, Long id);
 }

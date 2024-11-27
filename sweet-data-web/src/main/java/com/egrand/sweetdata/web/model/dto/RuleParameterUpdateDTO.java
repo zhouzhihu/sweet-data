@@ -9,5 +9,5 @@ import lombok.Data;
 public class RuleParameterUpdateDTO extends RuleParameterSaveDTO {
 
     @ApiModelProperty(value = "主键")
-    private String id;
+    private Long id;
 }

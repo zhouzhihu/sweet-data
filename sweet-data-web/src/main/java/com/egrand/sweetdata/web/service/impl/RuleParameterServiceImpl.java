@@ -18,14 +18,14 @@ import java.util.List;
 public class RuleParameterServiceImpl extends ServiceImpl<RuleParameterMapper, RuleParameter> implements RuleParameterService {
 
     @Override
-    public Boolean deleteByRuleId(String ruleId) {
+    public Boolean deleteByRuleId(Long ruleId) {
         LambdaQueryWrapper<RuleParameter> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(RuleParameter::getRuleId, ruleId);
         return super.remove(queryWrapper);
     }
 
     @Override
-    public List<RuleParameter> listByRuleId(String ruleId) {
+    public List<RuleParameter> listByRuleId(Long ruleId) {
         LambdaQueryWrapper<RuleParameter> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(RuleParameter::getRuleId, ruleId);
         return super.list(queryWrapper);

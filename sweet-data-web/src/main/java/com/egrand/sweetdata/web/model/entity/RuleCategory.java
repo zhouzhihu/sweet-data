@@ -15,10 +15,10 @@ import java.util.Date;
 public class RuleCategory {
 
     @TableField("id")
-    private String id;
+    private Long id;
 
     @TableField("parent_id")
-    private String parentId;
+    private Long parentId;
 
     @TableField("name")
     private String name;

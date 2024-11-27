@@ -44,8 +44,6 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
     @Transactional
     public Rule save(EgdUser egdUser, RuleSaveDTO ruleSaveDTO) {
         Rule rule = BeanUtil.toBean(ruleSaveDTO, Rule.class);
-        String ruleId = StringUtil.generateUniqueId();
-        rule.setId(ruleId);
         rule.setAddTime(new Date());
         rule.setAddUser(egdUser.getId());
         rule.setAddUserName(egdUser.getNickname());
@@ -58,8 +56,7 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
             List<RuleParameter> ruleParameterList = new ArrayList<>();
             ruleParameterSaveDTOList.forEach(ruleParameterSaveDTO -> {
                 RuleParameter ruleParameter = new RuleParameter();
-                ruleParameter.setId(StringUtil.generateUniqueId());
-                ruleParameter.setRuleId(ruleId);
+                ruleParameter.setRuleId(rule.getId());
                 BeanUtil.copyProperties(ruleParameterSaveDTO, ruleParameter, new CopyOptions().setIgnoreNullValue(true));
                 ruleParameterList.add(ruleParameter);
             });
@@ -69,7 +66,7 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
     }
 
     @Override
-    public RuleVO getById(EgdUser egdUser, String id) {
+    public RuleVO getById(EgdUser egdUser, Long id) {
         Rule rule = super.getById(id);
         if (rule == null) {
             throw new SweetMessageException("规则不存在");
@@ -93,7 +90,7 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
 
     @Override
     @Transactional
-    public Boolean update(EgdUser egdUser, String id, RuleUpdateDTO ruleUpdateDTO) {
+    public Boolean update(EgdUser egdUser, Long id, RuleUpdateDTO ruleUpdateDTO) {
         Rule rule = super.getById(id);
         if (rule == null) {
             throw new SweetMessageException("规则不存在");
@@ -109,14 +106,14 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
             return true;
         }
         // 计算需要删除数据模型结构
-        List<String> delRuleParameterIdList = new ArrayList<>();
+        List<Long> delRuleParameterIdList = new ArrayList<>();
         List<RuleParameter> ruleParameterList = this.ruleParameterService.listByRuleId(rule.getId());
         if (null != ruleParameterList && ruleParameterList.size() != 0) {
             ruleParameterList.forEach(ruleParameter -> {
                 boolean isHave = false;
                 for (int i = 0; i < ruleParameterUpdateDTOList.size(); i++) {
                     RuleParameterUpdateDTO ruleParameterUpdateDTO = ruleParameterUpdateDTOList.get(i);
-                    if (ruleParameter.getId().equals(ruleParameterUpdateDTO.getId()))
+                    if (null != ruleParameterUpdateDTO.getId() && ruleParameter.getId().longValue() == ruleParameterUpdateDTO.getId().longValue())
                         isHave = true;
                 }
                 if (!isHave) {
@@ -128,7 +125,7 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
         // 计算需要更新和增加的数据模型结构
         List<RuleParameter> addRuleParameterList = new ArrayList<>();
         ruleParameterUpdateDTOList.forEach(ruleParameterUpdateDTO -> {
-            if (StrUtil.isNotEmpty(ruleParameterUpdateDTO.getId())) {
+            if (null != ruleParameterUpdateDTO.getId()) {
                 // 存在则更新规则参数
                 RuleParameter ruleParameter = this.ruleParameterService.getById(ruleParameterUpdateDTO.getId());
                 if (null != ruleParameter) {
@@ -138,7 +135,6 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
             } else {
                 // 不存在则增加规则参数
                 RuleParameter ruleParameter = BeanUtil.toBean(ruleParameterUpdateDTO, RuleParameter.class);
-                ruleParameter.setId(StringUtil.generateUniqueId());
                 ruleParameter.setRuleId(id);
                 addRuleParameterList.add(ruleParameter);
             }
@@ -190,10 +186,10 @@ public class RuleServiceImpl extends ServiceImpl<RuleMapper, Rule> implements Ru
     }
 
     @Override
-    public IPage<Rule> page(EgdUser egdUser, Page<Rule> page, String categoryId) {
+    public IPage<Rule> page(EgdUser egdUser, Page<Rule> page, Long categoryId) {
         LambdaQueryWrapper<Rule> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.orderByAsc(Rule::getRuleCategoryId);
-        if (StrUtil.isNotEmpty(categoryId))
+        if (null != categoryId)
             queryWrapper.eq(Rule::getRuleCategoryId, categoryId);
         return this.baseMapper.selectPage(page, queryWrapper);
     }

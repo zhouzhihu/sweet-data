@@ -15,10 +15,10 @@ import java.util.Date;
 public class RuleParameter {
 
     @TableField("id")
-    private String id;
+    private Long id;
 
     @TableField("rule_id")
-    private String ruleId;
+    private Long ruleId;
 
     @TableField("param_code")
     private String paramCode;

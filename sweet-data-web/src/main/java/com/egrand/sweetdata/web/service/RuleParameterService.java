@@ -16,12 +16,12 @@ public interface RuleParameterService extends IService<RuleParameter> {
      * @param ruleId 规则列表
      * @return 是否成功
      */
-    Boolean deleteByRuleId(String ruleId);
+    Boolean deleteByRuleId(Long ruleId);
 
     /**
      * 根据规则ID获取规则参数列表
      * @param ruleId 规则ID
      * @return 参数列表
      */
-    List<RuleParameter> listByRuleId(String ruleId);
+    List<RuleParameter> listByRuleId(Long ruleId);
 }

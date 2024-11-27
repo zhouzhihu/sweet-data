@@ -642,7 +642,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                         boolean isHave = false;
                         if (null != ruleParameterUpdateDTOList && ruleParameterUpdateDTOList.size() != 0) {
                             for (RuleParameterUpdateDTO ruleParameterUpdateDTO : ruleParameterUpdateDTOList) {
-                                if (modelMetaDataRuleParameterSaveDTO.getParamId().equals(ruleParameterUpdateDTO.getId())) {
+                                if (modelMetaDataRuleParameterSaveDTO.getParamId().longValue() == ruleParameterUpdateDTO.getId().longValue()) {
                                     paramMap.put(ruleParameterUpdateDTO.getParamCode(), modelMetaDataRuleParameterSaveDTO.getParamValue());
                                     isHave = true;
                                 }

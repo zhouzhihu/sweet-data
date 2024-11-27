@@ -11,7 +11,7 @@ import java.util.List;
 public class RuleSaveDTO {
 
     @ApiModelProperty(value = "规则分类ID")
-    private String ruleCategoryId;
+    private Long ruleCategoryId;
 
     @ApiModelProperty(value = "规则类型(trans:清洗转换;check:校验)")
     private String ruleType;

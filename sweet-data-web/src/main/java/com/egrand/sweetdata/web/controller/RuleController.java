@@ -44,7 +44,7 @@ public class RuleController {
     })
     @ResponseBody
     @GetMapping("/{id}")
-    public Result<RuleVO> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<RuleVO> get(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         RuleVO ruleVO = this.ruleService.getById(egdUser, id);
         if(null == ruleVO)
             return Result.error("您查询的实体不存在！");
@@ -54,7 +54,7 @@ public class RuleController {
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")
     @ResponseBody
     @PutMapping("/{id}")
-    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated RuleUpdateDTO ruleUpdateDTO){
+    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody @Validated RuleUpdateDTO ruleUpdateDTO){
         return Result.ok(this.ruleService.update(egdUser, id, ruleUpdateDTO));
     }
 
@@ -86,7 +86,7 @@ public class RuleController {
     @ApiOperation(value = "获取分页数据", notes = "获取分页数据")
     @PostMapping(value = "/page")
     public Result<IPage> page(@EgdCurUser EgdUser egdUser,
-                              @RequestParam(value = "categoryId", required = false, defaultValue = "") String categoryId,
+                              @RequestParam(value = "categoryId", required = false) Long categoryId,
                               @RequestBody @Validated PageParams pageParams) {
         return Result.ok(this.ruleService.page(egdUser, pageParams.toPage(), categoryId));
     }

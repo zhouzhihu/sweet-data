@@ -10,6 +10,6 @@ import lombok.Data;
 public class RuleVO extends RuleUpdateDTO {
 
     @ApiModelProperty(value = "规则ID")
-    private String ruleId;
+    private Long ruleId;
 
 }

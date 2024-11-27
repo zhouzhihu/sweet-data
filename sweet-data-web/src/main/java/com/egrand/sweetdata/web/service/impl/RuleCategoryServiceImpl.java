@@ -30,7 +30,6 @@ public class RuleCategoryServiceImpl extends ServiceImpl<RuleCategoryMapper, Rul
     @Override
     public RuleCategory save(EgdUser egdUser, RuleCategorySaveDTO ruleCategorySaveDTO) {
         RuleCategory ruleCategory = BeanUtil.toBean(ruleCategorySaveDTO, RuleCategory.class);
-        ruleCategory.setId(StringUtil.generateUniqueId());
         ruleCategory.setAddTime(new Date());
         ruleCategory.setAddUser(egdUser.getId());
         ruleCategory.setAddUserName(egdUser.getNickname());
@@ -72,9 +71,9 @@ public class RuleCategoryServiceImpl extends ServiceImpl<RuleCategoryMapper, Rul
     }
 
     @Override
-    public List<RuleCategoryVO> listChildren(EgdUser egdUser, String parentId) {
+    public List<RuleCategoryVO> listChildren(EgdUser egdUser, Long parentId) {
         List<RuleCategory> ruleCategoryList;
-        if (!"-1".equals(parentId)) {
+        if (-1 != parentId) {
             LambdaQueryWrapper<RuleCategory> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.orderByAsc(RuleCategory::getCode);
             queryWrapper.eq(RuleCategory::getParentId, parentId);
@@ -98,9 +97,9 @@ public class RuleCategoryServiceImpl extends ServiceImpl<RuleCategoryMapper, Rul
     }
 
     @Override
-    public IPage<RuleCategory> page(EgdUser egdUser, Page<RuleCategory> page, String id) {
+    public IPage<RuleCategory> page(EgdUser egdUser, Page<RuleCategory> page, Long id) {
         LambdaQueryWrapper<RuleCategory> queryWrapper;
-        if (!"-1".equals(id)) {
+        if (-1 != id) {
             queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.orderByAsc(RuleCategory::getCode);
             queryWrapper.eq(RuleCategory::getParentId, id);
@@ -112,7 +111,7 @@ public class RuleCategoryServiceImpl extends ServiceImpl<RuleCategoryMapper, Rul
         return this.baseMapper.selectPage(page, queryWrapper);
     }
 
-    private Boolean isHaveChildren(String id) {
+    private Boolean isHaveChildren(Long id) {
         LambdaQueryWrapper<RuleCategory> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(RuleCategory::getParentId, id);
         return super.count(queryWrapper) > 0;

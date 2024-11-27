@@ -18,7 +18,7 @@ public class ModelMetaDataRuleParameter {
     private Long metadataRuleId;
 
     @TableField("param_id")
-    private String paramId;
+    private Long paramId;
 
     @TableField("param_value")
     private String paramValue;

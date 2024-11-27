@@ -30,7 +30,7 @@ public interface RuleService extends IService<Rule> {
      * @param id
      * @return
      */
-    RuleVO getById(EgdUser egdUser, String id);
+    RuleVO getById(EgdUser egdUser, Long id);
 
     /**
      * 更新规则
@@ -39,7 +39,7 @@ public interface RuleService extends IService<Rule> {
      * @param ruleUpdateDTO 规则信息
      * @return 是否更新成功
      */
-    Boolean update(EgdUser egdUser, String id, RuleUpdateDTO ruleUpdateDTO);
+    Boolean update(EgdUser egdUser, Long id, RuleUpdateDTO ruleUpdateDTO);
 
     /**
      * 删除规则
@@ -72,5 +72,5 @@ public interface RuleService extends IService<Rule> {
      * @param categoryId 分类id
      * @return 分页信息
      */
-    IPage<Rule> page(EgdUser egdUser, Page<Rule> page, String categoryId);
+    IPage<Rule> page(EgdUser egdUser, Page<Rule> page, Long categoryId);
 }
