@@ -70,7 +70,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}")
-    public Result<ModelVO> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<ModelVO> get(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         ModelVO modelVO = this.modelService.getById(egdUser, id);
         if(null == modelVO)
             return Result.error("您查询的实体不存在！");
@@ -80,7 +80,7 @@ public class ModelController {
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")
     @ResponseBody
     @PutMapping("/{id}")
-    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated ModelUpdateDTO modelUpdateDTO){
+    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody @Validated ModelUpdateDTO modelUpdateDTO){
         return Result.ok(this.modelService.update(egdUser, id, modelUpdateDTO));
     }
 
@@ -93,7 +93,7 @@ public class ModelController {
             paramType = "form")
     })
     @DeleteMapping
-    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<String> ids) {
+    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<Long> ids) {
         return Result.ok(this.modelService.delete(egdUser, ids));
     }
 
@@ -118,7 +118,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}/modelMetaData")
-    public Result<List<ModelMetaData>> listModelMetaData(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<List<ModelMetaData>> listModelMetaData(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.modelMetaDataService.listByModelId(egdUser, id));
     }
 
@@ -131,7 +131,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}/modelMetaDataRule")
-    public Result<List<ModelMetaData>> listModelMetaDataRule(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<List<ModelMetaData>> listModelMetaDataRule(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                              @RequestParam(value = "ruleType", defaultValue = ModelMetaDataRule.RULE_TYPE_CHECK) String ruleType) {
         return Result.ok(this.modelMetaDataService.listRuleByModelId(egdUser, id, ruleType));
     }
@@ -145,7 +145,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}/ddl")
-    public Result<String> getCreateTableDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<String> getCreateTableDDL(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.modelDLLService.getCreateTableDDL(egdUser, id));
     }
 
@@ -158,7 +158,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/createDDL")
-    public Result<Boolean> executeCreateDDL(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody String ddl) {
+    public Result<Boolean> executeCreateDDL(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody String ddl) {
         return Result.ok(this.modelDLLService.executeCreateDDL(egdUser, id, ddl));
     }
 
@@ -171,7 +171,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}/list")
-    public Result<List<Map<String, Object>>> listModelData(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<List<Map<String, Object>>> listModelData(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.modelService.listModelData(egdUser, id));
     }
 
@@ -184,7 +184,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/page")
-    public Result<PageResult> getModelDataPage(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<PageResult> getModelDataPage(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                @RequestBody @Validated PageParams pageParams) {
         return Result.ok(this.modelService.getModelDataPage(egdUser, id, pageParams));
     }
@@ -205,7 +205,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/runScript")
-    public Result<List<String>> runScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<List<String>> runScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.modelService.runScript(egdUser, id));
     }
 
@@ -218,7 +218,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}/modelScript")
-    public Result<Script> getModelScript(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<Script> getModelScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                          @RequestParam(value = "scriptType", defaultValue = Script.MODEL_SCRIPT_TYPE_UPDATE) String scriptType) {
         return Result.ok(this.modelScriptService.getModelScript(egdUser, id, scriptType));
     }
@@ -232,7 +232,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/modelScript/run")
-    public Result<Boolean> runModelScript(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<Boolean> runModelScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                           @RequestParam(value = "scriptType", defaultValue = Script.MODEL_SCRIPT_TYPE_UPDATE) String scriptType) {
         return Result.ok(this.modelScriptService.runModelScript(egdUser, id, scriptType));
     }
@@ -246,7 +246,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}/modelScript/monitor")
-    public Result<ScriptMonitor> getModelScriptMonitor(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<ScriptMonitor> getModelScriptMonitor(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                        @RequestParam(value = "scriptType", defaultValue = Script.MODEL_SCRIPT_TYPE_UPDATE) String scriptType) {
         return Result.ok(this.modelScriptService.getModelScriptMonitor(egdUser, id, scriptType));
     }
@@ -260,7 +260,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/modelScript/monitorRecord")
-    public Result<IPage> getPageByScriptId(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<IPage> getPageByScriptId(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                            @RequestParam(value = "scriptType", defaultValue = Script.MODEL_SCRIPT_TYPE_UPDATE) String scriptType,
                                            @RequestBody @Validated PageParams pageParams) {
         return Result.ok(this.modelScriptService.getPageByScriptId(egdUser, id, pageParams.toPage(), scriptType));
@@ -275,7 +275,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}/updatePolicy")
-    public Result<ModelUpdatePolicy> getModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<ModelUpdatePolicy> getModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.modelUpdatePolicyService.getModelUpdatePolicy(egdUser, id));
     }
 
@@ -288,7 +288,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/updatePolicy/update")
-    public Result<Boolean> updateModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<Boolean> updateModelUpdatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                       @RequestBody @Validated ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
         return Result.ok(this.modelUpdatePolicyService.updateModelUpdatePolicy(egdUser, id, modelUpdatePolicyUpdateDTO));
     }
@@ -302,7 +302,7 @@ public class ModelController {
     })
     @ResponseBody
     @GetMapping("/{id}/validatePolicy")
-    public Result<ModelValidatePolicyVO> getModelValidatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<ModelValidatePolicyVO> getModelValidatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.modelValidatePolicyService.getModelValidatePolicy(egdUser, id));
     }
 
@@ -315,7 +315,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/validatePolicy")
-    public Result<Boolean> saveOrUpdateModelValidatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<Boolean> saveOrUpdateModelValidatePolicy(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                    @RequestBody @Validated ModelValidatePolicySaveDTO modelValidatePolicySaveDTO) {
         return Result.ok(this.modelValidatePolicyService.saveOrUpdateModelValidatePolicy(egdUser, id, modelValidatePolicySaveDTO));
     }
@@ -329,7 +329,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/modelColumnRule")
-    public Result<Boolean> saveModelColumnRule(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<Boolean> saveModelColumnRule(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                            @RequestBody List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
         return Result.ok(this.modelMetaDataRuleService.saveModelColumnRule(egdUser, id, modelMetaDataRuleSaveDTOList));
     }
@@ -356,7 +356,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/generate")
-    public Result<DiScriptVO> generateScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<DiScriptVO> generateScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.modelService.generateScript(egdUser, id));
     }
 
@@ -369,7 +369,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/generate/validate")
-    public Result<DiScriptVO> generateValidateScript(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<DiScriptVO> generateValidateScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.modelService.validateScript(egdUser, id));
     }
 
@@ -382,7 +382,7 @@ public class ModelController {
     })
     @ResponseBody
     @PostMapping("/{id}/encryptionUrl")
-    public Result<RepositoryUrlInfo> getEncryptionUrl(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<RepositoryUrlInfo> getEncryptionUrl(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                       @RequestParam(value = "scriptType", defaultValue = Script.MODEL_SCRIPT_TYPE_UPDATE) String scriptType) {
         return Result.ok(this.modelService.getEncryptionUrl(egdUser, id, scriptType));
     }

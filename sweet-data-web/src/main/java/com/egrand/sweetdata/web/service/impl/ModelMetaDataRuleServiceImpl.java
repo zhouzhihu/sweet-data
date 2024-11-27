@@ -32,7 +32,7 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
     private ModelMetaDataRuleParameterService modelMetaDataRuleParameterService;
 
     @Override
-    public List<ModelMetaDataRuleSaveDTO> listByModelId(EgdUser egdUser, String modelId, String ruleType) {
+    public List<ModelMetaDataRuleSaveDTO> listByModelId(EgdUser egdUser, Long modelId, String ruleType) {
         List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList = new ArrayList<>();
         QueryWrapper<ModelMetaDataRule> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
@@ -62,11 +62,11 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
     }
 
     @Override
-    public Boolean saveModelColumnRule(EgdUser egdUser, String modelId, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
+    public Boolean saveModelColumnRule(EgdUser egdUser, Long modelId, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
         // 先删除所有的校验规则和参数，再保存模型结构绑定规则和参数
         if (null == modelMetaDataRuleSaveDTOList || modelMetaDataRuleSaveDTOList.size() == 0)
             return true;
-        List<String> columnIdList = new ArrayList<>();
+        List<Long> columnIdList = new ArrayList<>();
         for (ModelMetaDataRuleSaveDTO modelMetaDataRuleSaveDTO : modelMetaDataRuleSaveDTOList) {
             columnIdList.add(modelMetaDataRuleSaveDTO.getColumnId());
         }
@@ -95,7 +95,7 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
      * @param columnIdList 列ID
      * @return 是否成功
      */
-    private Boolean removeByModelId(EgdUser egdUser, String modelId, String ruleType, List<String> columnIdList) {
+    private Boolean removeByModelId(EgdUser egdUser, Long modelId, String ruleType, List<Long> columnIdList) {
         QueryWrapper<ModelMetaDataRule> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         queryWrapper.eq("rule_type", ruleType);
@@ -116,7 +116,7 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
      * @param modelMetaDataRuleSaveDTOList 保存实体
      * @return 是否成功
      */
-    private Boolean save(EgdUser egdUser, String modelId, String ruleType, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
+    private Boolean save(EgdUser egdUser, Long modelId, String ruleType, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
         if (null == modelMetaDataRuleSaveDTOList && modelMetaDataRuleSaveDTOList.size() == 0)
             return true;
         List<ModelMetaDataRule> modelMetaDataRuleList = new ArrayList<>();

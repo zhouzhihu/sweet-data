@@ -20,14 +20,14 @@ public interface ModelValidatePolicyService extends IService<ModelValidatePolicy
      * @param modelId 模型ID
      * @return 模型更新策略
      */
-    ModelValidatePolicy loadByModelId(EgdUser egdUser, String modelId);
+    ModelValidatePolicy loadByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 根据模型ID删除实体
      * @param egdUser 当前用户
      * @param modelId 模型ID
      */
-    void removeByModelId(EgdUser egdUser, String modelId);
+    void removeByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 获取模型更新策略
@@ -35,7 +35,7 @@ public interface ModelValidatePolicyService extends IService<ModelValidatePolicy
      * @param modelId 模型ID
      * @return 模型更新策略
      */
-    ModelValidatePolicyVO getModelValidatePolicy(EgdUser egdUser, String modelId);
+    ModelValidatePolicyVO getModelValidatePolicy(EgdUser egdUser, Long modelId);
 
     /**
      * 保存模型更新策略
@@ -44,5 +44,5 @@ public interface ModelValidatePolicyService extends IService<ModelValidatePolicy
      * @param modelValidatePolicySaveDTO 模型更新DTO
      * @return 是否成功
      */
-    Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, String modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO);
+    Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, Long modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO);
 }

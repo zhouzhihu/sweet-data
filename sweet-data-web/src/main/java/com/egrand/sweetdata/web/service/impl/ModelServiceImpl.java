@@ -111,20 +111,19 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     @Transactional
     public Model save(EgdUser egdUser, ModelSaveDTO modelSaveDTO) {
         Model model = BeanUtil.toBean(modelSaveDTO, Model.class);
-        String modelId = StringUtil.generateUniqueId();
-        model.setId(modelId);
         model.setAddTime(new Date());
         model.setAddUser(egdUser.getId());
+        model.setAddUserName(egdUser.getNickname());
         model.setEditTime(new Date());
         model.setEditUser(egdUser.getId());
+        model.setEditUserName(egdUser.getNickname());
         super.save(model);
         List<ModelMetaDataSaveDTO> modelMetaDataSaveDTOList = modelSaveDTO.getModelMetaDataSaveDTOList();
         List<ModelMetaData> modelMetaDataList = new ArrayList<>();
         if (null != modelMetaDataSaveDTOList && modelMetaDataSaveDTOList.size() != 0) {
             modelMetaDataSaveDTOList.forEach(modelMetaDataSaveDTO -> {
                 ModelMetaData modelMetaData = BeanUtil.toBean(modelMetaDataSaveDTO, ModelMetaData.class);
-                modelMetaData.setId(StringUtil.generateUniqueId());
-                modelMetaData.setModelId(modelId);
+                modelMetaData.setModelId(model.getId());
                 modelMetaDataList.add(modelMetaData);
             });
             this.modelMetaDataService.saveBatch(modelMetaDataList);
@@ -188,7 +187,8 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public Boolean update(EgdUser egdUser, String id, ModelUpdateDTO modelUpdateDTO) {
+    @Transactional
+    public Boolean update(EgdUser egdUser, Long id, ModelUpdateDTO modelUpdateDTO) {
         Model model = super.getById(id);
         if (model == null) {
             throw new SweetMessageException("数据模型不存在");
@@ -201,13 +201,13 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         List<ModelMetaData> allModelMetaDataList = new ArrayList<>();
         if (null != modelMetaDataUpdateDTOList && modelMetaDataUpdateDTOList.size() != 0) {
             // 计算需要删除数据模型结构
-            List<String> delModelMetaDataIdList = new ArrayList<>();
+            List<Long> delModelMetaDataIdList = new ArrayList<>();
             List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
             modelMetaDataList.forEach(modelMetaData -> {
                 boolean isHave = false;
                 for (int i = 0; i < modelMetaDataUpdateDTOList.size(); i++) {
                     ModelMetaDataUpdateDTO modelMetaDataUpdateDTO = modelMetaDataUpdateDTOList.get(i);
-                    if (modelMetaData.getId().equals(modelMetaDataUpdateDTO.getId()))
+                    if (null != modelMetaDataUpdateDTO.getId() && modelMetaData.getId().longValue() == modelMetaDataUpdateDTO.getId().longValue())
                         isHave = true;
                 }
                 if (!isHave) {
@@ -218,7 +218,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             // 计算需要更新和增加的数据模型结构
             List<ModelMetaData> addModelMetaDataList = new ArrayList<>();
             modelMetaDataUpdateDTOList.forEach(modelMetaDataUpdateDTO -> {
-                if (StrUtil.isNotEmpty(modelMetaDataUpdateDTO.getId())) {
+                if (null != modelMetaDataUpdateDTO.getId()) {
                     // 存在则更新数据模型结构
                     ModelMetaData modelMetaData = this.modelMetaDataService.getById(modelMetaDataUpdateDTO.getId());
                     if (null != modelMetaData) {
@@ -229,7 +229,6 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                 } else {
                     // 不存在则增加数据模型结构
                     ModelMetaData modelMetaData = BeanUtil.toBean(modelMetaDataUpdateDTO, ModelMetaData.class);
-                    modelMetaData.setId(StringUtil.generateUniqueId());
                     modelMetaData.setModelId(id);
                     addModelMetaDataList.add(modelMetaData);
                     allModelMetaDataList.add(modelMetaData);
@@ -275,13 +274,13 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Override
     @Transactional
-    public Boolean delete(EgdUser egdUser, List<String> ids) {
+    public Boolean delete(EgdUser egdUser, List<Long> ids) {
         ids.forEach(id -> this.delete(egdUser, id));
         return true;
     }
 
     @Override
-    public ModelVO getById(EgdUser egdUser, String id) {
+    public ModelVO getById(EgdUser egdUser, Long id) {
         // 加载模型基本信息
         Model model = this.getById(id);
         if (model == null) {
@@ -327,7 +326,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Transactional
-    public void delete(EgdUser egdUser, String id) {
+    public void delete(EgdUser egdUser, Long id) {
         Model model = super.getById(id);
         if (model == null) {
             throw new SweetMessageException("数据模型不存在");
@@ -399,7 +398,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public List<Map<String, Object>> listModelData(EgdUser egdUser, String id) {
+    public List<Map<String, Object>> listModelData(EgdUser egdUser, Long id) {
         Model model = super.getById(id);
         List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
         if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
@@ -413,7 +412,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public PageResult getModelDataPage(EgdUser egdUser, String id, PageParams pageParams) {
+    public PageResult getModelDataPage(EgdUser egdUser, Long id, PageParams pageParams) {
         Model model = super.getById(id);
         List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
         if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
@@ -474,7 +473,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public List<String> runScript(EgdUser egdUser, String id) {
+    public List<String> runScript(EgdUser egdUser, Long id) {
         ModelInterface modelInterface = this.modelInterfaceService.loadByModelId(egdUser, id);
         if (null == modelInterface)
             throw new SweetMessageException("查找模型不存在，执行失败！");
@@ -486,7 +485,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Override
     @Transactional
-    public DiScriptVO generateScript(EgdUser egdUser, String id) {
+    public DiScriptVO generateScript(EgdUser egdUser, Long id) {
         Model model = super.getById(id);
         List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
         if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
@@ -559,7 +558,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
 
     @Override
     @Transactional
-    public DiScriptVO validateScript(EgdUser egdUser, String id) {
+    public DiScriptVO validateScript(EgdUser egdUser, Long id) {
         Model model = super.getById(id);
         List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
         if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
@@ -617,7 +616,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                 // 查询列信息
                 ModelMetaData modelMetaData = null;
                 for (ModelMetaData metaData : modelMetaDataList) {
-                    if (modelMetaDataRuleSaveDTO.getColumnId().equals(metaData.getId()))
+                    if (modelMetaDataRuleSaveDTO.getColumnId().longValue() == metaData.getId().longValue())
                         modelMetaData = metaData;
                 }
                 if (null == ruleVO)
@@ -718,7 +717,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
     }
 
     @Override
-    public RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, String id, String modelScriptType) {
+    public RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, Long id, String modelScriptType) {
         Script script = this.scriptService.getModelScript(egdUser, id, modelScriptType);
         if (null == script)
             throw new SweetMessageException("未查找到模型的脚本任务！");

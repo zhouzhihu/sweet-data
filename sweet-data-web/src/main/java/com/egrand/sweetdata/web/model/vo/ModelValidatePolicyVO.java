@@ -10,5 +10,5 @@ import lombok.Data;
 public class ModelValidatePolicyVO extends ModelValidatePolicySaveDTO {
 
     @ApiModelProperty(value = "模型ID")
-    private String modelId;
+    private Long modelId;
 }

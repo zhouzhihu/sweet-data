@@ -68,7 +68,7 @@ public class ModelUpdatePolicy {
     public static final int SPLIT_PAGE_NO = 0;
 
     @TableField("model_id")
-    private String modelId;
+    private Long modelId;
 
     @TableField("repository_id")
     private String repositoryId;

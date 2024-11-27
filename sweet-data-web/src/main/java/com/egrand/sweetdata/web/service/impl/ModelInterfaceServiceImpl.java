@@ -18,21 +18,21 @@ import org.springframework.stereotype.Service;
 public class ModelInterfaceServiceImpl extends ServiceImpl<ModelInterfaceMapper, ModelInterface> implements ModelInterfaceService {
 
     @Override
-    public ModelInterface loadByModelId(EgdUser egdUser, String modelId) {
+    public ModelInterface loadByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelInterface> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         return this.baseMapper.selectOne(queryWrapper);
     }
 
     @Override
-    public void removeByModelId(EgdUser egdUser, String modelId) {
+    public void removeByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelInterface> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         this.baseMapper.delete(queryWrapper);
     }
 
     @Override
-    public Boolean updateByModelId(EgdUser egdUser, String modelId, ModelInterface updateModeInterface) {
+    public Boolean updateByModelId(EgdUser egdUser, Long modelId, ModelInterface updateModeInterface) {
         ModelInterface modelInterface = this.loadByModelId(egdUser, modelId);
         BeanUtil.copyProperties(updateModeInterface, modelInterface, new CopyOptions().setIgnoreNullValue(true));
         UpdateWrapper<ModelInterface> updateWrapper = new UpdateWrapper<>();

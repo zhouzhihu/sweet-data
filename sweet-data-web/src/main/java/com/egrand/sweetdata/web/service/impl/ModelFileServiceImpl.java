@@ -17,21 +17,21 @@ import org.springframework.stereotype.Service;
 @Service
 public class ModelFileServiceImpl extends ServiceImpl<ModelFileMapper, ModelFile> implements ModelFileService {
     @Override
-    public ModelFile loadByModelId(EgdUser egdUser, String modelId) {
+    public ModelFile loadByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelFile> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         return this.baseMapper.selectOne(queryWrapper);
     }
 
     @Override
-    public void removeByModelId(EgdUser egdUser, String modelId) {
+    public void removeByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelFile> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         this.baseMapper.delete(queryWrapper);
     }
 
     @Override
-    public Boolean updateByModelId(EgdUser egdUser, String modelId, ModelFile updateModelFile) {
+    public Boolean updateByModelId(EgdUser egdUser, Long modelId, ModelFile updateModelFile) {
         ModelFile modelFile = this.loadByModelId(egdUser, modelId);
         BeanUtil.copyProperties(updateModelFile, modelFile, new CopyOptions().setIgnoreNullValue(true));
         UpdateWrapper<ModelFile> updateWrapper = new UpdateWrapper<>();

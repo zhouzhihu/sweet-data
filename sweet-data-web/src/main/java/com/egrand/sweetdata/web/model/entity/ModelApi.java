@@ -22,7 +22,7 @@ public class ModelApi {
     public static final int STATUS_ONLINE = 1;
 
     @TableField("model_id")
-    private String modelId;
+    private Long modelId;
 
     @TableField("model_columns")
     private String modelColumns;

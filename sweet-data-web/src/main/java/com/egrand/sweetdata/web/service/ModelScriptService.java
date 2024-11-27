@@ -19,7 +19,7 @@ public interface ModelScriptService {
      * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
      * @return 模型运行状态
      */
-    Script getModelScript(EgdUser egdUser, String id, String modelScriptType);
+    Script getModelScript(EgdUser egdUser, Long id, String modelScriptType);
 
     /**
      * 运行一次模型
@@ -28,7 +28,7 @@ public interface ModelScriptService {
      * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
      * @return 是否成功
      */
-    Boolean runModelScript(EgdUser egdUser, String id, String modelScriptType);
+    Boolean runModelScript(EgdUser egdUser, Long id, String modelScriptType);
 
     /**
      * 获取模型运行情况
@@ -37,7 +37,7 @@ public interface ModelScriptService {
      * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
      * @return 模型脚本运行情况
      */
-    ScriptMonitor getModelScriptMonitor(EgdUser egdUser, String id, String modelScriptType);
+    ScriptMonitor getModelScriptMonitor(EgdUser egdUser, Long id, String modelScriptType);
 
     /**
      * 获取模型运行情况记录
@@ -47,5 +47,5 @@ public interface ModelScriptService {
      * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
      * @return 模型运行情况记录
      */
-    IPage<ScriptRecord> getPageByScriptId(EgdUser egdUser, String id, Page<ScriptRecord> page, String modelScriptType);
+    IPage<ScriptRecord> getPageByScriptId(EgdUser egdUser, Long id, Page<ScriptRecord> page, String modelScriptType);
 }

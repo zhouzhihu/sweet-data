@@ -15,14 +15,14 @@ public interface ModelTableService extends IService<ModelTable> {
      * @param modelId 模型ID
      * @return 表格模型实体
      */
-    ModelTable loadByModelId(EgdUser egdUser, String modelId);
+    ModelTable loadByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 根据模型ID删除实体
      * @param egdUser 当前用户
      * @param modelId 模型ID
      */
-    void removeByModelId(EgdUser egdUser, String modelId);
+    void removeByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 根据模型ID更新实体
@@ -31,5 +31,5 @@ public interface ModelTableService extends IService<ModelTable> {
      * @param updateModelTable 需要更新的实体
      * @return 是否成功
      */
-    Boolean updateByModelId(EgdUser egdUser, String modelId, ModelTable updateModelTable);
+    Boolean updateByModelId(EgdUser egdUser, Long modelId, ModelTable updateModelTable);
 }

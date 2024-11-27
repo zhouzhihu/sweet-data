@@ -17,7 +17,7 @@ public interface ModelMetaDataService extends IService<ModelMetaData> {
      * @param modelId 模型ID
      * @return 是否成功
      */
-    Boolean deleteByModelId(EgdUser egdUser, String modelId);
+    Boolean deleteByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 根据模型ID获取模型结构
@@ -25,7 +25,7 @@ public interface ModelMetaDataService extends IService<ModelMetaData> {
      * @param modelId 模型ID
      * @return 模型结构列表
      */
-    List<ModelMetaData> listByModelId(EgdUser egdUser, String modelId);
+    List<ModelMetaData> listByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 根据模型ID获取模型结构及规则
@@ -34,5 +34,5 @@ public interface ModelMetaDataService extends IService<ModelMetaData> {
      * @param ruleType 规则类型
      * @return 模型结构列表
      */
-    List<ModelMetaData> listRuleByModelId(EgdUser egdUser, String modelId, String ruleType);
+    List<ModelMetaData> listRuleByModelId(EgdUser egdUser, Long modelId, String ruleType);
 }

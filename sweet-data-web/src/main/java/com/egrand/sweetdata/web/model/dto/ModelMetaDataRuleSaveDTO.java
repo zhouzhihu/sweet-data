@@ -14,7 +14,7 @@ public class ModelMetaDataRuleSaveDTO {
     private String id;
 
     @ApiModelProperty(value = "列ID")
-    private String columnId;
+    private Long columnId;
 
     @ApiModelProperty(value = "规则ID")
     private String ruleId;

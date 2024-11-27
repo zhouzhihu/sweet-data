@@ -13,7 +13,7 @@ public interface ModelDLLService {
      * @param id 模型ID
      * @return
      */
-    String getCreateTableDDL(EgdUser egdUser, String id);
+    String getCreateTableDDL(EgdUser egdUser, Long id);
 
     /**
      * 执行创建表语句
@@ -22,5 +22,5 @@ public interface ModelDLLService {
      * @param ddl 创建表语句
      * @return
      */
-    Boolean executeCreateDDL(EgdUser egdUser, String id, String ddl);
+    Boolean executeCreateDDL(EgdUser egdUser, Long id, String ddl);
 }

@@ -34,21 +34,21 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
     private RepositoryProviderService repositoryProviderService;
 
     @Override
-    public ModelUpdatePolicy loadByModelId(EgdUser egdUser, String modelId) {
+    public ModelUpdatePolicy loadByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelUpdatePolicy> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         return this.baseMapper.selectOne(queryWrapper);
     }
 
     @Override
-    public void removeByModelId(EgdUser egdUser, String modelId) {
+    public void removeByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelUpdatePolicy> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         this.baseMapper.delete(queryWrapper);
     }
 
     @Override
-    public ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, String id) {
+    public ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, Long id) {
         ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, id);
         Repository repository = this.repositoryService.loadById(modelUpdatePolicy.getRepositoryId());
         if (null != repository)
@@ -69,7 +69,7 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
     }
 
     @Override
-    public Boolean updateModelUpdatePolicy(EgdUser egdUser, String modelId, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
+    public Boolean updateModelUpdatePolicy(EgdUser egdUser, Long modelId, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
         ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, modelId);
         BeanUtil.copyProperties(modelUpdatePolicyUpdateDTO, modelUpdatePolicy, new CopyOptions().setIgnoreNullValue(true));
         UpdateWrapper<ModelUpdatePolicy> updateWrapper = new UpdateWrapper<>();

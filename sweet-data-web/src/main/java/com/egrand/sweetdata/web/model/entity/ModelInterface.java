@@ -12,7 +12,7 @@ import lombok.Data;
 public class ModelInterface {
 
     @TableField("model_id")
-    private String modelId;
+    private Long modelId;
 
     @TableField("script")
     private String script;

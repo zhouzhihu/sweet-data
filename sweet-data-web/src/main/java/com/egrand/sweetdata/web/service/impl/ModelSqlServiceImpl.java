@@ -17,21 +17,21 @@ import org.springframework.stereotype.Service;
 @Service
 public class ModelSqlServiceImpl extends ServiceImpl<ModelSqlMapper, ModelSql> implements ModelSqlService {
     @Override
-    public ModelSql loadByModelId(EgdUser egdUser, String modelId) {
+    public ModelSql loadByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelSql> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         return this.baseMapper.selectOne(queryWrapper);
     }
 
     @Override
-    public void removeByModelId(EgdUser egdUser, String modelId) {
+    public void removeByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelSql> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         this.baseMapper.delete(queryWrapper);
     }
 
     @Override
-    public Boolean updateByModelId(EgdUser egdUser, String modelId, ModelSql updateModelSql) {
+    public Boolean updateByModelId(EgdUser egdUser, Long modelId, ModelSql updateModelSql) {
         ModelSql modelSql = this.loadByModelId(egdUser, modelId);
         BeanUtil.copyProperties(updateModelSql, modelSql, new CopyOptions().setIgnoreNullValue(true));
         UpdateWrapper<ModelSql> updateWrapper = new UpdateWrapper<>();

@@ -3,7 +3,7 @@
 <mapper namespace="com.egrand.sweetdata.web.mapper.ScriptMapper">
     <resultMap id="BaseResultMap" type="com.egrand.sweetdata.web.model.entity.Script">
         <id column="id" jdbcType="VARCHAR" property="id"/>
-        <result column="model_id" jdbcType="VARCHAR" property="modelId"/>
+        <result column="model_id" jdbcType="BIGINT" property="modelId"/>
         <result column="model_script_type" jdbcType="VARCHAR" property="modelScriptType"/>
         <result column="category_id" jdbcType="VARCHAR" property="categoryId"/>
         <result column="script_name" jdbcType="VARCHAR" property="scriptName"/>

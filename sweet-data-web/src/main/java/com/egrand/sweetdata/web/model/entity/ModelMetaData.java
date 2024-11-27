@@ -13,10 +13,10 @@ import lombok.Data;
 public class ModelMetaData {
 
     @TableField("id")
-    private String id;
+    private Long id;
 
     @TableField("model_id")
-    private String modelId;
+    private Long modelId;
 
     @TableField("column_name")
     private String columnName;

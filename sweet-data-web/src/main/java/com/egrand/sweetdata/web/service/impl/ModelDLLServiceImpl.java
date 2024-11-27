@@ -39,7 +39,7 @@ public class ModelDLLServiceImpl implements ModelDLLService {
     private DataBaseProviderService dataBaseProviderService;
 
     @Override
-    public String getCreateTableDDL(EgdUser egdUser, String id) {
+    public String getCreateTableDDL(EgdUser egdUser, Long id) {
         Model model = this.modelService.getById(id);
         List<ModelMetaData> modelMetaDataList = this.modelMetaDataService.listByModelId(egdUser, id);
         if (null == model || null == modelMetaDataList || modelMetaDataList.size() == 0)
@@ -55,7 +55,7 @@ public class ModelDLLServiceImpl implements ModelDLLService {
     }
 
     @Override
-    public Boolean executeCreateDDL(EgdUser egdUser, String id, String ddl) {
+    public Boolean executeCreateDDL(EgdUser egdUser, Long id, String ddl) {
         Model model = this.modelService.getById(id);
         if (null == model)
             throw new SweetMessageException("查找模型不存在，执行失败！");

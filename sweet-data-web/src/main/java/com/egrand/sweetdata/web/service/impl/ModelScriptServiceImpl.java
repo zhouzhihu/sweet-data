@@ -40,12 +40,12 @@ public class ModelScriptServiceImpl implements ModelScriptService {
     private ScriptRecordMapper scriptRecordMapper;
 
     @Override
-    public Script getModelScript(EgdUser egdUser, String id, String modelScriptType) {
+    public Script getModelScript(EgdUser egdUser, Long id, String modelScriptType) {
         return this.scriptService.getModelScript(egdUser, id, modelScriptType);
     }
 
     @Override
-    public Boolean runModelScript(EgdUser egdUser, String id, String modelScriptType) {
+    public Boolean runModelScript(EgdUser egdUser, Long id, String modelScriptType) {
         // 查询转换信息
         Script script = this.getModelScript(egdUser, id, modelScriptType);
         if (null == script)
@@ -72,7 +72,7 @@ public class ModelScriptServiceImpl implements ModelScriptService {
     }
 
     @Override
-    public ScriptMonitor getModelScriptMonitor(EgdUser egdUser, String id, String modelScriptType) {
+    public ScriptMonitor getModelScriptMonitor(EgdUser egdUser, Long id, String modelScriptType) {
         // 查询转换信息
         Script script = this.getModelScript(egdUser, id, modelScriptType);
         if (null == script)
@@ -81,7 +81,7 @@ public class ModelScriptServiceImpl implements ModelScriptService {
     }
 
     @Override
-    public IPage<ScriptRecord> getPageByScriptId(EgdUser egdUser, String id, Page<ScriptRecord> page, String modelScriptType) {
+    public IPage<ScriptRecord> getPageByScriptId(EgdUser egdUser, Long id, Page<ScriptRecord> page, String modelScriptType) {
         // 查询转换信息
         Script script = this.getModelScript(egdUser, id, modelScriptType);
         if (null == script)

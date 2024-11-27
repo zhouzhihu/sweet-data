@@ -10,5 +10,5 @@ import lombok.Data;
 public class ModelVO extends ModelUpdateDTO {
 
     @ApiModelProperty(value = "模型ID")
-    private String modelId;
+    private Long modelId;
 }

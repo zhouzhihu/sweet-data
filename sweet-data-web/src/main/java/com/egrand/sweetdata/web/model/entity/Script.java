@@ -26,7 +26,7 @@ public class Script extends SweetScript {
     public final static String MODEL_SCRIPT_TYPE_VALIDATE = "validate";
 
     private String id;
-    private String modelId;
+    private Long modelId;
     private String modelScriptType;
     private String categoryId;
     @TableField(exist = false)

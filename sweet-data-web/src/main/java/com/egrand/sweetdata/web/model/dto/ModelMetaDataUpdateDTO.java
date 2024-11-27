@@ -9,5 +9,5 @@ import lombok.Data;
 public class ModelMetaDataUpdateDTO extends ModelMetaDataSaveDTO {
 
     @ApiModelProperty(value = "ID")
-    private String id;
+    private Long id;
 }

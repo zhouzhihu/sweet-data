@@ -28,10 +28,10 @@ public class ModelMetaDataRule {
     private String id;
 
     @TableField("model_id")
-    private String modelId;
+    private Long modelId;
 
     @TableField("column_id")
-    private String columnId;
+    private Long columnId;
 
     @TableField("rule_type")
     private String ruleType;

@@ -15,14 +15,14 @@ public interface ModelSqlService extends IService<ModelSql> {
      * @param modelId 模型ID
      * @return SQL模型实体
      */
-    ModelSql loadByModelId(EgdUser egdUser, String modelId);
+    ModelSql loadByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 根据模型ID删除实体
      * @param egdUser 当前用户
      * @param modelId 模型ID
      */
-    void removeByModelId(EgdUser egdUser, String modelId);
+    void removeByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 根据模型ID更新实体
@@ -31,5 +31,5 @@ public interface ModelSqlService extends IService<ModelSql> {
      * @param updateModelSql 需要更新的实体
      * @return 是否成功
      */
-    Boolean updateByModelId(EgdUser egdUser, String modelId, ModelSql updateModelSql);
+    Boolean updateByModelId(EgdUser egdUser, Long modelId, ModelSql updateModelSql);
 }

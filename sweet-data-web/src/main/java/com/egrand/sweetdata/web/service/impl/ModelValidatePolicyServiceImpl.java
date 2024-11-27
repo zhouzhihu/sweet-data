@@ -43,21 +43,21 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
     private ModelMetaDataRuleService modelMetaDataRuleService;
 
     @Override
-    public ModelValidatePolicy loadByModelId(EgdUser egdUser, String modelId) {
+    public ModelValidatePolicy loadByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelValidatePolicy> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         return this.baseMapper.selectOne(queryWrapper);
     }
 
     @Override
-    public void removeByModelId(EgdUser egdUser, String modelId) {
+    public void removeByModelId(EgdUser egdUser, Long modelId) {
         QueryWrapper<ModelValidatePolicy> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
         this.baseMapper.delete(queryWrapper);
     }
 
     @Override
-    public ModelValidatePolicyVO getModelValidatePolicy(EgdUser egdUser, String id) {
+    public ModelValidatePolicyVO getModelValidatePolicy(EgdUser egdUser, Long id) {
         ModelValidatePolicyVO modelValidatePolicyVO = new ModelValidatePolicyVO();
         modelValidatePolicyVO.setModelId(id);
         //查找模型校验基本配置
@@ -83,7 +83,7 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
 
     @Override
     @Transactional
-    public Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, String modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO) {
+    public Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, Long modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO) {
         // 保存或更新模型校验策略
         ModelValidatePolicy modelValidatePolicy = this.loadByModelId(egdUser, modelId);
         if (null == modelValidatePolicy) {

@@ -11,7 +11,7 @@ import lombok.Data;
 public class ModelApiSaveDTO extends ApiSaveDTO {
 
     @ApiModelProperty(value = "模型ID")
-    private String modelId;
+    private Long modelId;
 
     @ApiModelProperty(value = "模型展示列")
     private String modelColumns;

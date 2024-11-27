@@ -16,14 +16,14 @@ public interface ModelUpdatePolicyService extends IService<ModelUpdatePolicy> {
      * @param modelId 模型ID
      * @return 模型更新策略
      */
-    ModelUpdatePolicy loadByModelId(EgdUser egdUser, String modelId);
+    ModelUpdatePolicy loadByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 根据模型ID删除实体
      * @param egdUser 当前用户
      * @param modelId 模型ID
      */
-    void removeByModelId(EgdUser egdUser, String modelId);
+    void removeByModelId(EgdUser egdUser, Long modelId);
 
     /**
      * 获取模型更新策略
@@ -31,7 +31,7 @@ public interface ModelUpdatePolicyService extends IService<ModelUpdatePolicy> {
      * @param modelId 模型ID
      * @return 模型更新策略
      */
-    ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, String modelId);
+    ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, Long modelId);
 
     /**
      * 保存模型更新策略
@@ -40,5 +40,5 @@ public interface ModelUpdatePolicyService extends IService<ModelUpdatePolicy> {
      * @param modelUpdatePolicyUpdateDTO 模型更新DTO
      * @return 是否成功
      */
-    Boolean updateModelUpdatePolicy(EgdUser egdUser, String modelId, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO);
+    Boolean updateModelUpdatePolicy(EgdUser egdUser, Long modelId, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO);
 }

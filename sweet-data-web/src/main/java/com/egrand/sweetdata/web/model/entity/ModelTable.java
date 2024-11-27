@@ -12,7 +12,7 @@ import lombok.Data;
 public class ModelTable {
 
     @TableField("model_id")
-    private String modelId;
+    private Long modelId;
 
     @TableField("data_source_name")
     private String dataSourceName;

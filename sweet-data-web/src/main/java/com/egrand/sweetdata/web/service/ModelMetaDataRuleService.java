@@ -19,7 +19,7 @@ public interface ModelMetaDataRuleService extends IService<ModelMetaDataRule> {
      * @param ruleType 规则类型
      * @return 规则和对应参数列表
      */
-    List<ModelMetaDataRuleSaveDTO> listByModelId(EgdUser egdUser, String modelId, String ruleType);
+    List<ModelMetaDataRuleSaveDTO> listByModelId(EgdUser egdUser, Long modelId, String ruleType);
 
     /**
      * 保存模型列绑定规则
@@ -28,7 +28,7 @@ public interface ModelMetaDataRuleService extends IService<ModelMetaDataRule> {
      * @param modelMetaDataRuleSaveDTOList 模型列规则
      * @return
      */
-    Boolean saveModelColumnRule(EgdUser egdUser, String modelId, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList);
+    Boolean saveModelColumnRule(EgdUser egdUser, Long modelId, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList);
 
     /**
      * 删除指定ID的规则绑定

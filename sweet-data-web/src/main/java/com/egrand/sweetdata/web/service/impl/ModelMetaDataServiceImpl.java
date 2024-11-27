@@ -27,14 +27,14 @@ public class ModelMetaDataServiceImpl extends ServiceImpl<ModelMetaDataMapper, M
     private RuleService ruleService;
 
     @Override
-    public Boolean deleteByModelId(EgdUser egdUser, String modelId) {
+    public Boolean deleteByModelId(EgdUser egdUser, Long modelId) {
         LambdaQueryWrapper<ModelMetaData> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(ModelMetaData::getModelId, modelId);
         return super.remove(queryWrapper);
     }
 
     @Override
-    public List<ModelMetaData> listByModelId(EgdUser egdUser, String modelId) {
+    public List<ModelMetaData> listByModelId(EgdUser egdUser, Long modelId) {
         LambdaQueryWrapper<ModelMetaData> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(ModelMetaData::getModelId, modelId);
         queryWrapper.orderByAsc(ModelMetaData::getOrderNo);
@@ -42,7 +42,7 @@ public class ModelMetaDataServiceImpl extends ServiceImpl<ModelMetaDataMapper, M
     }
 
     @Override
-    public List<ModelMetaData> listRuleByModelId(EgdUser egdUser, String modelId, String ruleType) {
+    public List<ModelMetaData> listRuleByModelId(EgdUser egdUser, Long modelId, String ruleType) {
         List<ModelMetaData> modelMetaDataList = this.listByModelId(egdUser, modelId);
         List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList = this.modelMetaDataRuleService.listByModelId(egdUser, modelId, ruleType);
         if (null == modelMetaDataList || modelMetaDataList.size() == 0)
@@ -51,7 +51,7 @@ public class ModelMetaDataServiceImpl extends ServiceImpl<ModelMetaDataMapper, M
             return modelMetaDataList;
         for (ModelMetaData modelMetaData : modelMetaDataList) {
             for (ModelMetaDataRuleSaveDTO modelMetaDataRuleSaveDTO : modelMetaDataRuleSaveDTOList) {
-                if (modelMetaData.getId().equals(modelMetaDataRuleSaveDTO.getColumnId())) {
+                if (modelMetaData.getId().longValue() == modelMetaDataRuleSaveDTO.getColumnId().longValue()) {
                     JSONObject jsonObject = new JSONObject();
                     // 获取基本信息
                     jsonObject.putOnce("id", modelMetaDataRuleSaveDTO.getId());

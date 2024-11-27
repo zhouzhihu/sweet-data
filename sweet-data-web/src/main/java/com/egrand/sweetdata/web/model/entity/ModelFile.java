@@ -12,7 +12,7 @@ import lombok.Data;
 public class ModelFile {
 
     @TableField("model_id")
-    private String modelId;
+    private Long modelId;
 
     @TableField("data_file_path")
     private String dataFilePath;
