@@ -12,10 +12,10 @@ import lombok.Data;
 public class ScriptStepRecord {
 
     @TableField("script_id")
-    private String scriptId;
+    private Long scriptId;
 
     @TableField("record_id")
-    private String recordId;
+    private Long recordId;
 
     @TableField("step_name")
     private String stepName;

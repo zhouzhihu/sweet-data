@@ -119,17 +119,14 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
     private Boolean save(EgdUser egdUser, Long modelId, String ruleType, List<ModelMetaDataRuleSaveDTO> modelMetaDataRuleSaveDTOList) {
         if (null == modelMetaDataRuleSaveDTOList && modelMetaDataRuleSaveDTOList.size() == 0)
             return true;
-        List<ModelMetaDataRule> modelMetaDataRuleList = new ArrayList<>();
         List<ModelMetaDataRuleParameter> modelMetaDataRuleParameterList = new ArrayList<>();
         modelMetaDataRuleSaveDTOList.forEach(modelMetaDataRuleSaveDTO -> {
             // 新建模型结构绑定规则
             ModelMetaDataRule modelMetaDataRule = new ModelMetaDataRule();
             BeanUtil.copyProperties(modelMetaDataRuleSaveDTO, modelMetaDataRule, new CopyOptions().setIgnoreNullValue(true));
-            String modelMetaDataRuleId = StringUtil.generateUniqueId();
-            modelMetaDataRule.setId(modelMetaDataRuleId);
             modelMetaDataRule.setModelId(modelId);
             modelMetaDataRule.setRuleType(ruleType);
-            modelMetaDataRuleList.add(modelMetaDataRule);
+            this.save(modelMetaDataRule);
             // 新建模型结构绑定规则
             List<ModelMetaDataRuleParameterSaveDTO> modelMetaDataRuleParameterSaveDTOList = modelMetaDataRuleSaveDTO
                     .getModelMetaDataRuleParameterSaveDTOList();
@@ -137,14 +134,11 @@ public class ModelMetaDataRuleServiceImpl extends ServiceImpl<ModelMetaDataRuleM
                 modelMetaDataRuleParameterSaveDTOList.forEach(modelMetaDataRuleParameterSaveDTO -> {
                     ModelMetaDataRuleParameter modelMetaDataRuleParameter = new ModelMetaDataRuleParameter();
                     BeanUtil.copyProperties(modelMetaDataRuleParameterSaveDTO, modelMetaDataRuleParameter, new CopyOptions().setIgnoreNullValue(true));
-                    modelMetaDataRuleParameter.setId(StringUtil.generateUniqueId());
-                    modelMetaDataRuleParameter.setMetadataRuleId(modelMetaDataRuleId);
+                    modelMetaDataRuleParameter.setMetadataRuleId(modelMetaDataRule.getId());
                     modelMetaDataRuleParameterList.add(modelMetaDataRuleParameter);
                 });
             }
         });
-        if (modelMetaDataRuleList.size() != 0)
-            this.saveBatch(modelMetaDataRuleList);
         if (modelMetaDataRuleParameterList.size() != 0)
             this.modelMetaDataRuleParameterService.saveBatch(modelMetaDataRuleParameterList);
         return true;

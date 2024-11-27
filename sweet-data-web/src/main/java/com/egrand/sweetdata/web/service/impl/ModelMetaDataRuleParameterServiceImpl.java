@@ -20,14 +20,14 @@ public class ModelMetaDataRuleParameterServiceImpl extends ServiceImpl<ModelMeta
         implements ModelMetaDataRuleParameterService {
 
     @Override
-    public List<ModelMetaDataRuleParameter> listByMetaDataRuleId(EgdUser egdUser, String metadataRuleId) {
+    public List<ModelMetaDataRuleParameter> listByMetaDataRuleId(EgdUser egdUser, Long metadataRuleId) {
         QueryWrapper<ModelMetaDataRuleParameter> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("metadata_rule_id", metadataRuleId);
         return this.list(queryWrapper);
     }
 
     @Override
-    public Boolean removeByMetaDataRuleId(EgdUser egdUser, String metadataRuleId) {
+    public Boolean removeByMetaDataRuleId(EgdUser egdUser, Long metadataRuleId) {
         QueryWrapper<ModelMetaDataRuleParameter> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("metadata_rule_id", metadataRuleId);
         return this.remove(queryWrapper);

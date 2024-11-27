@@ -53,7 +53,6 @@ public class ModelScriptServiceImpl implements ModelScriptService {
         ScriptMonitor kScriptMonitor = this.scriptMonitorMapper.selectBySid(script.getId());
         if (kScriptMonitor == null) {
             kScriptMonitor = new ScriptMonitor();
-            kScriptMonitor.setId(StringUtil.generateUniqueId());
             kScriptMonitor.setMonitorFail(0);
             kScriptMonitor.setMonitorSuccess(0);
             kScriptMonitor.setMonitorScriptId(script.getId());

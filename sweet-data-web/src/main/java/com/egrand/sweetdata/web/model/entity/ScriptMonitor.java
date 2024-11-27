@@ -14,8 +14,8 @@ import java.util.Date;
 @TableName("egd_data_script_monitor")
 public class ScriptMonitor {
 
-    private String id;
-    private String monitorScriptId;
+    private Long id;
+    private Long monitorScriptId;
     @TableField(exist = false)
     private String scriptName;
     @TableField(exist = false)

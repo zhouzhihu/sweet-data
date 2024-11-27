@@ -25,7 +25,7 @@ public class ModelMetaDataRule {
     public final static String RULE_TYPE_CHECK = "check";
 
     @TableField("id")
-    private String id;
+    private Long id;
 
     @TableField("model_id")
     private Long modelId;

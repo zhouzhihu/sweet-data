@@ -25,6 +25,6 @@ public interface ScriptMonitorMapper extends BaseMapper<ScriptMonitor> {
      * @param id 脚本任务ID
      * @return
      */
-    ScriptMonitor selectBySid(String id);
+    ScriptMonitor selectBySid(Long id);
 
 }

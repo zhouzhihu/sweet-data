@@ -3,7 +3,7 @@
 <mapper namespace="com.egrand.sweetdata.web.mapper.ScriptRecordMapper">
     <resultMap id="BaseResultMap" type="com.egrand.sweetdata.web.model.entity.ScriptRecord">
         <result column="id" jdbcType="VARCHAR" property="id"/>
-        <result column="record_script_id" jdbcType="VARCHAR" property="recordScriptId"/>
+        <result column="record_script_id" jdbcType="BIGINT" property="recordScriptId"/>
         <result column="start_time" jdbcType="TIMESTAMP" property="startTime"/>
         <result column="stop_time" jdbcType="TIMESTAMP" property="stopTime"/>
         <result column="record_status" jdbcType="DECIMAL" property="recordStatus"/>
@@ -19,7 +19,7 @@
 
     <resultMap id="ErrorResultMap" type="com.egrand.sweetdata.web.model.entity.ScriptRecord">
         <result column="id" jdbcType="VARCHAR" property="id"/>
-        <result column="record_script_id" jdbcType="VARCHAR" property="recordScriptId"/>
+        <result column="record_script_id" jdbcType="BIGINT" property="recordScriptId"/>
         <result column="script_name" jdbcType="TIMESTAMP" property="scriptName"/>
         <result column="script_description" jdbcType="TIMESTAMP" property="scriptDescription"/>
         <result column="category_name" jdbcType="DECIMAL" property="categoryName"/>

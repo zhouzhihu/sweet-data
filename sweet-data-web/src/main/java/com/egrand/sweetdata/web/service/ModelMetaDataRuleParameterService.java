@@ -17,7 +17,7 @@ public interface ModelMetaDataRuleParameterService extends IService<ModelMetaDat
      * @param metadataRuleId 规则绑定ID
      * @return 规则参数列表
      */
-    List<ModelMetaDataRuleParameter> listByMetaDataRuleId(EgdUser egdUser, String metadataRuleId);
+    List<ModelMetaDataRuleParameter> listByMetaDataRuleId(EgdUser egdUser, Long metadataRuleId);
 
     /**
      * 根据规则绑定ID删除规则绑定参数
@@ -25,5 +25,5 @@ public interface ModelMetaDataRuleParameterService extends IService<ModelMetaDat
      * @param metadataRuleId 规则绑定ID
      * @return 是否成功
      */
-    Boolean removeByMetaDataRuleId(EgdUser egdUser, String metadataRuleId);
+    Boolean removeByMetaDataRuleId(EgdUser egdUser, Long metadataRuleId);
 }

@@ -16,7 +16,7 @@ public interface ScriptRecordMapper extends BaseMapper<ScriptRecord> {
      * @param page 分页信息
      * @return
      */
-    IPage<ScriptRecord> selectPageByScriptId(String recordScriptId, Page<ScriptRecord> page);
+    IPage<ScriptRecord> selectPageByScriptId(Long recordScriptId, Page<ScriptRecord> page);
 
     /**
      * 查询转换监控错误明细

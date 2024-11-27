@@ -12,7 +12,6 @@ import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.page.QueryHelper;
 import com.egrand.sweetdata.core.utils.FileUtil;
-import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
@@ -71,12 +70,13 @@ public class ScriptController {
             json.put(paramName, ParamValue);
         }
         Script script = JSON.toJavaObject(json, Script.class);
-        script.setId(StringUtil.generateUniqueId());
         script.setScriptStatus(RunStatusEnum.STOP.getCode());
         script.setAddTime(new Date());
         script.setAddUser(egdUser.getId());
+        script.setAddUserName(egdUser.getNickname());
         script.setEditTime(new Date());
         script.setEditUser(egdUser.getId());
+        script.setEditUserName(egdUser.getNickname());
         // 保存上传文件
         if (RunTypeEnum.FILE.getCode().equals(script.getExecuteType())) {
             if (files == null || files.size() == 0) {

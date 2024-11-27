@@ -73,7 +73,6 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
                                   String scriptName, String scriptType, String scriptPath,
                                   String quartzId, String runLogLevel, Map<String, String> scriptParams) {
         Script script = new Script();
-        script.setId(StringUtil.generateUniqueId());
         if (StrUtil.isNotEmpty(quartzId)) {
             script.setScriptStatus(RunStatusEnum.RUN.getCode());
             script.setScriptQuartz(quartzId);
@@ -91,8 +90,10 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         script.setScriptLogLevel(runLogLevel);
         script.setAddTime(new Date());
         script.setAddUser(egdUser.getId());
+        script.setAddUserName(egdUser.getNickname());
         script.setEditTime(new Date());
         script.setEditUser(egdUser.getId());
+        script.setEditUserName(egdUser.getNickname());
         script.setScriptParams(JSONUtil.toJsonStr(scriptParams));
         this.scriptMapper.insert(script);
         return script;
@@ -125,7 +126,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     }
 
     @Override
-    public Script getById(String id) {
+    public Script getById(Long id) {
         return scriptMapper.selectById(id);
     }
 
@@ -163,13 +164,12 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     }
 
     @Override
-    public void startScriptOnce(EgdUser egdUser, String id) {
+    public void startScriptOnce(EgdUser egdUser, Long id) {
         // 查询转换信息
         Script script = scriptMapper.selectById(id);
         ScriptMonitor kScriptMonitor = kScriptMonitorMapper.selectBySid(script.getId());
         if (kScriptMonitor == null) {
             kScriptMonitor = new ScriptMonitor();
-            kScriptMonitor.setId(StringUtil.generateUniqueId());
             kScriptMonitor.setMonitorFail(0);
             kScriptMonitor.setMonitorSuccess(0);
             kScriptMonitor.setMonitorScriptId(script.getId());
@@ -193,7 +193,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void startScript(EgdUser egdUser, String id) {
+    public void startScript(EgdUser egdUser, Long id) {
         // 查询转换信息
         Script script = scriptMapper.selectById(id);
         if (script == null) {
@@ -227,7 +227,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void stopScript(EgdUser egdUser, String id) {
+    public void stopScript(EgdUser egdUser, Long id) {
         // 查询作业信息
         Script script = scriptMapper.selectById(id);
         if (script == null) {
@@ -255,11 +255,10 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
      * @param scriptId   脚本ID
      * @param statusEnum 状态枚举
      */
-    private void updateScriptMonitorStatus(EgdUser egdUser, String scriptId, RunStatusEnum statusEnum) {
+    private void updateScriptMonitorStatus(EgdUser egdUser, Long scriptId, RunStatusEnum statusEnum) {
         ScriptMonitor kScriptMonitor = kScriptMonitorMapper.selectBySid(scriptId);
         if (kScriptMonitor == null) {
             kScriptMonitor = new ScriptMonitor();
-            kScriptMonitor.setId(StringUtil.generateUniqueId());
             kScriptMonitor.setMonitorFail(0);
             kScriptMonitor.setMonitorSuccess(0);
             kScriptMonitor.setMonitorScriptId(scriptId);

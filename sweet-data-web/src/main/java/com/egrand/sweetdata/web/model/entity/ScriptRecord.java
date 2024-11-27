@@ -15,8 +15,8 @@ import java.util.List;
 @TableName("egd_data_script_record")
 public class ScriptRecord {
 
-    private String id;
-    private String recordScriptId;
+    private Long id;
+    private Long recordScriptId;
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")

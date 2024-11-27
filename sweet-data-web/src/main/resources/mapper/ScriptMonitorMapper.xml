@@ -39,7 +39,7 @@
         SELECT count(1) total, sum(monitor_success) success, sum(monitor_fail) fail
         FROM egd_data_script_monitor
     </select>
-    <select id="selectBySid" parameterType="java.lang.String"
+    <select id="selectBySid" parameterType="java.lang.Long"
             resultType="com.egrand.sweetdata.web.model.entity.ScriptMonitor">
         select *
         from egd_data_script_monitor

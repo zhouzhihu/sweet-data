@@ -25,7 +25,7 @@ public class Script extends SweetScript {
      */
     public final static String MODEL_SCRIPT_TYPE_VALIDATE = "validate";
 
-    private String id;
+    private Long id;
     private Long modelId;
     private String modelScriptType;
     private String categoryId;
@@ -48,9 +48,11 @@ public class Script extends SweetScript {
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date addTime;
     private String addUser;
+    private String addUserName;
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date editTime;
     private String editUser;
+    private String editUserName;
     private int failRetryTime;
     private String failRetryScriptPath;
     private String failRetryParams;

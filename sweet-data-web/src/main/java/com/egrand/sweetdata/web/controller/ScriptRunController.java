@@ -40,7 +40,7 @@ public class ScriptRunController {
      */
     @ApiOperation(value = "单次启动")
     @GetMapping("/startScriptOnce")
-    Result startScriptOnce(@EgdCurUser EgdUser egdUser, @RequestParam("id") String id) {
+    Result startScriptOnce(@EgdCurUser EgdUser egdUser, @RequestParam("id") Long id) {
         scriptService.startScriptOnce(egdUser, id);
         return Result.ok();
     }
@@ -53,7 +53,7 @@ public class ScriptRunController {
      */
     @ApiOperation(value = "单个启动")
     @GetMapping("/startScript")
-    Result startScript(@EgdCurUser EgdUser egdUser, @RequestParam("id") String id) {
+    Result startScript(@EgdCurUser EgdUser egdUser, @RequestParam("id") Long id) {
         scriptService.startScript(egdUser, id);
         return Result.ok();
     }
@@ -78,7 +78,7 @@ public class ScriptRunController {
      */
     @ApiOperation(value = "单个停止")
     @GetMapping("/stopScript")
-    Result stopScript(@EgdCurUser EgdUser egdUser, @RequestParam("id") String id) {
+    Result stopScript(@EgdCurUser EgdUser egdUser, @RequestParam("id") Long id) {
         scriptService.stopScript(egdUser, id);
         return Result.ok();
     }

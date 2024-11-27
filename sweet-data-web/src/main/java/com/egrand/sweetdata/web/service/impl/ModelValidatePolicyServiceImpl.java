@@ -62,6 +62,8 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
         modelValidatePolicyVO.setModelId(id);
         //查找模型校验基本配置
         ModelValidatePolicy modelValidatePolicy = this.loadByModelId(egdUser, id);
+        if (null == modelValidatePolicy)
+            return modelValidatePolicyVO;
         Repository repository = this.repositoryService.loadById(modelValidatePolicy.getRepositoryId());
         if (null != repository)
             modelValidatePolicy.setRepositoryName(repository.getRepName());

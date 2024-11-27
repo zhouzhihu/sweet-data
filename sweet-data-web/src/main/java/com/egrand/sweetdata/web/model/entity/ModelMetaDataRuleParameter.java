@@ -12,10 +12,10 @@ import lombok.Data;
 public class ModelMetaDataRuleParameter {
 
     @TableField("id")
-    private String id;
+    private Long id;
 
     @TableField("metadata_rule_id")
-    private String metadataRuleId;
+    private Long metadataRuleId;
 
     @TableField("param_id")
     private String paramId;

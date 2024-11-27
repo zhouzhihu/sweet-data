@@ -61,7 +61,7 @@ public class SweetScriptListener {
      */
     @EventListener(condition = "#event.type == 'Script' && #event.action == T(com.egrand.sweetdata.core.event.EventAction).SCRIPT_STOP")
     public void onScriptStopEvent(ScriptEvent event) {
-        String scriptId = event.getScriptId();
+        Long scriptId = event.getScriptId();
         List<TransExecutorStepDTO> transExecutorStepDTOList = event.getExecutorSteps();
         Date executeTime = event.getExecuteTime();
         Date nextExecuteTime = event.getNextExecuteTime();
@@ -85,9 +85,7 @@ public class SweetScriptListener {
         monitorService.updateMonitor(scriptMonitor, true);
 
         // 添加作业执行记录
-        String scriptRecordId = IdUtil.simpleUUID();
         ScriptRecord scriptRecord = new ScriptRecord();
-        scriptRecord.setId(scriptRecordId);
         scriptRecord.setLogFilePath(logPath);
         scriptRecord.setRecordStatus(RunResultEnum.SUCCESS.getCode());
         scriptRecord.setRecordScriptId(scriptId);
@@ -100,7 +98,7 @@ public class SweetScriptListener {
             List<ScriptStepRecord> scriptStepRecordList = new ArrayList<>();
             for (TransExecutorStepDTO transExecutorStepDTO : transExecutorStepDTOList) {
                 ScriptStepRecord scriptStepRecord = new ScriptStepRecord();
-                scriptStepRecord.setRecordId(scriptRecordId);
+                scriptStepRecord.setRecordId(scriptRecord.getId());
                 scriptStepRecord.setScriptId(scriptId);
                 BeanUtil.copyProperties(transExecutorStepDTO, scriptStepRecord, new CopyOptions().setIgnoreNullValue(true));
                 scriptStepRecordList.add(scriptStepRecord);
@@ -116,18 +114,17 @@ public class SweetScriptListener {
      */
     @EventListener(condition = "#event.type == 'Script' && #event.action == T(com.egrand.sweetdata.core.event.EventAction).SCRIPT_FAILED")
     public void onScriptFailedEvent(ScriptEvent event) {
-        String scriptId = event.getScriptId();
+        Long scriptId = event.getScriptId();
         Date executeTime = event.getExecuteTime();
         Date nextExecuteTime = event.getNextExecuteTime();
         String logText = event.getLogText();
-        String recordId = IdUtil.simpleUUID();
         Script script = this.scriptService.getById(scriptId);
         //发送邮件
         sendMail(script, logText);
         //webhooks
         sendWebHook(script, logText);
         //失败重试
-        failRetry(script, recordId);
+        failRetry(script);
         // 执行结束时间
         Date stopDate = new Date();
         // 输出日志到文件中,返回输出路径
@@ -148,7 +145,6 @@ public class SweetScriptListener {
 
         // 添加作业执行记录
         ScriptRecord scriptRecord = new ScriptRecord();
-        scriptRecord.setId(recordId);
         scriptRecord.setLogFilePath(logPath);
         scriptRecord.setRecordStatus(RunResultEnum.FAIL.getCode());
         scriptRecord.setRecordScriptId(scriptId);
@@ -225,10 +221,9 @@ public class SweetScriptListener {
      * TODO 失败重试
      *
      * @param script
-     * @param recordId
      * @throws Exception
      */
-    private void failRetry(Script script, String recordId) {
+    private void failRetry(Script script) {
 //        FailRetryLogService kFailRetryLogService = SpringContextUtil.getBean(KFailRetryLogService.class);
 //        String failLogText = "";
 //        //判断是否有失败重试

@@ -73,14 +73,14 @@ public interface ScriptService extends IService<Script> {
      * @param egdUser 当前用户
      * @param id
      */
-    void startScriptOnce(EgdUser egdUser, String id);
+    void startScriptOnce(EgdUser egdUser, Long id);
 
     /**
      * 启动单个Script脚本
      * @param egdUser 当前用户
      * @param id 脚本ID
      */
-    void startScript(EgdUser egdUser, String id);
+    void startScript(EgdUser egdUser, Long id);
 
     /**
      * 停止所有Script脚本
@@ -93,14 +93,14 @@ public interface ScriptService extends IService<Script> {
      * @param egdUser 当前用户
      * @param id
      */
-    void stopScript(EgdUser egdUser, String id);
+    void stopScript(EgdUser egdUser, Long id);
 
     /**
      * 根据ID获取Script脚本信息
      * @param id 脚本ID
      * @return
      */
-    Script getById(String id);
+    Script getById(Long id);
 
     /**
      * 获取Script脚本总数
