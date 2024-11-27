@@ -12,7 +12,7 @@ import lombok.Data;
 public class DatabaseAccessType {
 
     @TableField("id")
-    private String id;
+    private Long id;
 
     @TableField("code")
     private String code;

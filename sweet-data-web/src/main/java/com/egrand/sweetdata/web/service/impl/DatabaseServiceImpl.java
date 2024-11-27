@@ -67,18 +67,18 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
             }
             database.setUrl(url);
         }
-
-        database.setId(StringUtil.generateUniqueId());
         database.setAddTime(new Date());
         database.setAddUser(egdUser.getId());
+        database.setAddUserName(egdUser.getNickname());
         database.setEditTime(new Date());
         database.setEditUser(egdUser.getId());
+        database.setEditUserName(egdUser.getNickname());
         super.save(database);
         return database;
     }
 
     @Override
-    public Boolean update(EgdUser egdUser, String id, DatabaseUpdateDTO databaseUpdateDTO) {
+    public Boolean update(EgdUser egdUser, Long id, DatabaseUpdateDTO databaseUpdateDTO) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -90,6 +90,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
         }
         database.setEditTime(new Date());
         database.setEditUser(egdUser.getId());
+        database.setEditUserName(egdUser.getNickname());
         BeanUtil.copyProperties(databaseUpdateDTO, database, new CopyOptions().setIgnoreNullValue(true));
         if ("GENERIC".equalsIgnoreCase(databaseUpdateDTO.getDbType())) {
             try {
@@ -112,7 +113,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public Boolean delete(EgdUser egdUser, List<String> ids) {
+    public Boolean delete(EgdUser egdUser, List<Long> ids) {
         return super.removeByIds(ids);
     }
 
@@ -127,7 +128,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public Boolean testConnection(EgdUser egdUser, String id) {
+    public Boolean testConnection(EgdUser egdUser, Long id) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -141,7 +142,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public List<String> getSchemas(EgdUser egdUser, String id) {
+    public List<String> getSchemas(EgdUser egdUser, Long id) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -154,7 +155,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public List<String> getTables(EgdUser egdUser, String id, String schema) {
+    public List<String> getTables(EgdUser egdUser, Long id, String schema) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -167,7 +168,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public List<String> getViews(EgdUser egdUser, String id, String schema) {
+    public List<String> getViews(EgdUser egdUser, Long id, String schema) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -180,7 +181,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public List<String> getSynonyms(EgdUser egdUser, String id, String schema) {
+    public List<String> getSynonyms(EgdUser egdUser, Long id, String schema) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -193,7 +194,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public List<String> getProcedures(EgdUser egdUser, String id) {
+    public List<String> getProcedures(EgdUser egdUser, Long id) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -206,7 +207,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public TableAndViewVO getTableAndView(EgdUser egdUser, String id, String schema) {
+    public TableAndViewVO getTableAndView(EgdUser egdUser, Long id, String schema) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -222,7 +223,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public BasicModelDTO getTableBasicModel(EgdUser egdUser, String id, String schema, String tableName) {
+    public BasicModelDTO getTableBasicModel(EgdUser egdUser, Long id, String schema, String tableName) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -235,7 +236,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public List<BasicModelDTO> getTableBasicModel(EgdUser egdUser, String id, String schema, List<String> tableNameList) {
+    public List<BasicModelDTO> getTableBasicModel(EgdUser egdUser, Long id, String schema, List<String> tableNameList) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -248,7 +249,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public List<BasicModelMetaDataDTO> getSqlModelMetaData(EgdUser egdUser, String id, String sql) {
+    public List<BasicModelMetaDataDTO> getSqlModelMetaData(EgdUser egdUser, Long id, String sql) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -261,7 +262,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public String getTableQuerySql(EgdUser egdUser, String id, String schema, String tableName) {
+    public String getTableQuerySql(EgdUser egdUser, Long id, String schema, String tableName) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -274,7 +275,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public List<Map<String, Object>> query(EgdUser egdUser, String id, String querySql) {
+    public List<Map<String, Object>> query(EgdUser egdUser, Long id, String querySql) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");
@@ -287,7 +288,7 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
-    public Boolean dropTable(EgdUser egdUser, String id, String schema, String tableName) {
+    public Boolean dropTable(EgdUser egdUser, Long id, String schema, String tableName) {
         Database database = super.getById(id);
         if (database == null) {
             throw new SweetMessageException("数据连接不存在");

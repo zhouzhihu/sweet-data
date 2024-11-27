@@ -41,7 +41,7 @@ public interface DatabaseService extends IService<Database> {
      * @param databaseUpdateDTO 数据连接信息
      * @return 是否更新成功
      */
-    Boolean update(EgdUser egdUser, String id, DatabaseUpdateDTO databaseUpdateDTO);
+    Boolean update(EgdUser egdUser, Long id, DatabaseUpdateDTO databaseUpdateDTO);
 
     /**
      * 删除数据连接
@@ -49,7 +49,7 @@ public interface DatabaseService extends IService<Database> {
      * @param ids 数据连接ID集合
      * @return 是否成功
      */
-    Boolean delete(EgdUser egdUser, List<String> ids);
+    Boolean delete(EgdUser egdUser, List<Long> ids);
 
     /**
      * 获取所有数据连接
@@ -72,7 +72,7 @@ public interface DatabaseService extends IService<Database> {
      * @param id 数据连接ID
      * @return 是否成功
      */
-    Boolean testConnection(EgdUser egdUser, String id);
+    Boolean testConnection(EgdUser egdUser, Long id);
 
     /**
      * 获取所有schema
@@ -80,7 +80,7 @@ public interface DatabaseService extends IService<Database> {
      * @param id 数据连接ID
      * @return 所有schema
      */
-    List<String> getSchemas(EgdUser egdUser, String id);
+    List<String> getSchemas(EgdUser egdUser, Long id);
 
     /**
      * 获取所有表
@@ -89,7 +89,7 @@ public interface DatabaseService extends IService<Database> {
      * @param schema 模式
      * @return 返回所有表
      */
-    List<String> getTables(EgdUser egdUser, String id, String schema);
+    List<String> getTables(EgdUser egdUser, Long id, String schema);
 
     /**
      * 获取所有视图
@@ -98,7 +98,7 @@ public interface DatabaseService extends IService<Database> {
      * @param schema 模式
      * @return 返回所有视图
      */
-    List<String> getViews(EgdUser egdUser, String id, String schema);
+    List<String> getViews(EgdUser egdUser, Long id, String schema);
 
     /**
      * 获取所有同义词
@@ -107,7 +107,7 @@ public interface DatabaseService extends IService<Database> {
      * @param schema 模式
      * @return 返回所有同义词
      */
-    List<String> getSynonyms(EgdUser egdUser, String id, String schema);
+    List<String> getSynonyms(EgdUser egdUser, Long id, String schema);
 
     /**
      * 获取所有存储过程
@@ -115,7 +115,7 @@ public interface DatabaseService extends IService<Database> {
      * @param id 数据连接ID
      * @return 返回所有存储过程
      */
-    List<String> getProcedures(EgdUser egdUser, String id);
+    List<String> getProcedures(EgdUser egdUser, Long id);
 
     /**
      * 获取所有表和视图
@@ -124,7 +124,7 @@ public interface DatabaseService extends IService<Database> {
      * @param schema 模式
      * @return 返回表和视图
      */
-    TableAndViewVO getTableAndView(EgdUser egdUser, String id, String schema);
+    TableAndViewVO getTableAndView(EgdUser egdUser, Long id, String schema);
 
     /**
      * 获取表基础模型信息
@@ -134,7 +134,7 @@ public interface DatabaseService extends IService<Database> {
      * @param tableName 表名
      * @return 返回表基础模型信息
      */
-    BasicModelDTO getTableBasicModel(EgdUser egdUser, String id, String schema, String tableName);
+    BasicModelDTO getTableBasicModel(EgdUser egdUser, Long id, String schema, String tableName);
 
     /**
      * 获取表基础模型信息
@@ -144,7 +144,7 @@ public interface DatabaseService extends IService<Database> {
      * @param tableNameList 表名列表
      * @return 返回表基础模型信息集合
      */
-    List<BasicModelDTO> getTableBasicModel(EgdUser egdUser, String id, String schema, List<String> tableNameList);
+    List<BasicModelDTO> getTableBasicModel(EgdUser egdUser, Long id, String schema, List<String> tableNameList);
 
     /**
      * 从SQL中获取模型结构
@@ -153,7 +153,7 @@ public interface DatabaseService extends IService<Database> {
      * @param sql sql语句
      * @return 返回模型结构
      */
-    List<BasicModelMetaDataDTO> getSqlModelMetaData(EgdUser egdUser, String id, String sql);
+    List<BasicModelMetaDataDTO> getSqlModelMetaData(EgdUser egdUser, Long id, String sql);
 
     /**
      * 获取表的查询sql
@@ -163,7 +163,7 @@ public interface DatabaseService extends IService<Database> {
      * @param tableName 表名
      * @return 返回表基础模型信息
      */
-    String getTableQuerySql(EgdUser egdUser, String id, String schema, String tableName);
+    String getTableQuerySql(EgdUser egdUser, Long id, String schema, String tableName);
 
     /**
      * 根据SQL查询数据
@@ -172,7 +172,7 @@ public interface DatabaseService extends IService<Database> {
      * @param querySql 模式
      * @return 查询结果数据
      */
-    List<Map<String, Object>> query(EgdUser egdUser, String id, String querySql);
+    List<Map<String, Object>> query(EgdUser egdUser, Long id, String querySql);
 
     /**
      * 删除表
@@ -182,5 +182,5 @@ public interface DatabaseService extends IService<Database> {
      * @param tableName 表名
      * @return 是否成功
      */
-    Boolean dropTable(EgdUser egdUser, String id, String schema, String tableName);
+    Boolean dropTable(EgdUser egdUser, Long id, String schema, String tableName);
 }

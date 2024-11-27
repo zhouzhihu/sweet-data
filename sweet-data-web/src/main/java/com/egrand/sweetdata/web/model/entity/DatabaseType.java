@@ -8,16 +8,16 @@ import com.baomidou.mybatisplus.annotation.TableName;
 @TableName("egd_data_database_type")
 public class DatabaseType {
 
-  private String id;
+  private Long id;
   private String code;
   private String description;
 
 
-  public String getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(String id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

@@ -46,7 +46,7 @@ public class DataBaseController {
     })
     @ResponseBody
     @GetMapping("/{id}")
-    public Result<Database> get(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<Database> get(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         Database entity = this.databaseService.getById(id);
         if(null == entity)
             return Result.error("您查询的实体不存在！");
@@ -56,7 +56,7 @@ public class DataBaseController {
     @ApiOperation(value = "根据ID更新数据", notes = "根据ID更新数据")
     @ResponseBody
     @PutMapping("/{id}")
-    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody @Validated DatabaseUpdateDTO databaseUpdateDTO){
+    public Result<Boolean> update(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody @Validated DatabaseUpdateDTO databaseUpdateDTO){
         return Result.ok(this.databaseService.update(egdUser, id, databaseUpdateDTO));
     }
 
@@ -69,7 +69,7 @@ public class DataBaseController {
             paramType = "form")
     })
     @DeleteMapping
-    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<String> ids) {
+    public Result<Boolean> delete(@EgdCurUser EgdUser egdUser, @RequestParam("ids") List<Long> ids) {
         return Result.ok(this.databaseService.delete(egdUser, ids));
     }
 
@@ -88,21 +88,21 @@ public class DataBaseController {
     @ApiOperation(value = "数据连接测试连接是否成功", notes = "数据连接测试连接是否成功")
     @ResponseBody
     @GetMapping("/{id}/test")
-    public Result<Boolean> testConnection(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<Boolean> testConnection(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.databaseService.testConnection(egdUser, id));
     }
 
     @ApiOperation(value = "查询所有schema模式", notes = "查询所有schema模式")
     @ResponseBody
     @GetMapping("/{id}/schema")
-    public Result<List<String>> allSchema(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<List<String>> allSchema(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.databaseService.getSchemas(egdUser, id));
     }
 
     @ApiOperation(value = "查询所有table表", notes = "查询所有table表")
     @ResponseBody
     @GetMapping("/{id}/table")
-    public Result<List<String>> allTable(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<List<String>> allTable(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                          @RequestParam(required = false, value = "schema") String schema) {
         return Result.ok(this.databaseService.getTables(egdUser, id, schema));
     }
@@ -110,7 +110,7 @@ public class DataBaseController {
     @ApiOperation(value = "查询所有view视图", notes = "查询所有view视图")
     @ResponseBody
     @GetMapping("/{id}/view")
-    public Result<List<String>> allView(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<List<String>> allView(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                          @RequestParam(required = false, value = "schema") String schema) {
         return Result.ok(this.databaseService.getViews(egdUser, id, schema));
     }
@@ -118,7 +118,7 @@ public class DataBaseController {
     @ApiOperation(value = "查询所有synonyms同义词", notes = "查询所有synonyms同义词")
     @ResponseBody
     @GetMapping("/{id}/synonyms")
-    public Result<List<String>> allSynonyms(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<List<String>> allSynonyms(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                         @RequestParam(required = false, value = "schema") String schema) {
         return Result.ok(this.databaseService.getSynonyms(egdUser, id, schema));
     }
@@ -126,14 +126,14 @@ public class DataBaseController {
     @ApiOperation(value = "查询所有procedure存储过程", notes = "查询所有procedure存储过程")
     @ResponseBody
     @GetMapping("/{id}/procedure")
-    public Result<List<String>> allProcedure(@EgdCurUser EgdUser egdUser, @PathVariable String id) {
+    public Result<List<String>> allProcedure(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.databaseService.getProcedures(egdUser, id));
     }
 
     @ApiOperation(value = "查询所有table表和view视图", notes = "查询所有table表和view视图")
     @ResponseBody
     @GetMapping("/{id}/tableAndView")
-    public Result<TableAndViewVO> allTableAndView(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<TableAndViewVO> allTableAndView(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                   @RequestParam(required = false, value = "schema") String schema) {
         return Result.ok(this.databaseService.getTableAndView(egdUser, id, schema));
     }
@@ -141,7 +141,7 @@ public class DataBaseController {
     @ApiOperation(value = "查询表基础模型信息", notes = "查询表基础模型信息")
     @ResponseBody
     @GetMapping("/{id}/table/{tableName}/basicModel")
-    public Result<BasicModelDTO> tableBasicModel(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<BasicModelDTO> tableBasicModel(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                  @RequestParam(required = false, value = "schema") String schema,
                                                  @PathVariable String tableName) {
         return Result.ok(this.databaseService.getTableBasicModel(egdUser, id, schema, tableName));
@@ -150,7 +150,7 @@ public class DataBaseController {
     @ApiOperation(value = "查询多个表基础模型信息", notes = "查询多个表基础模型信息")
     @ResponseBody
     @GetMapping("/{id}/table/basicModel")
-    public Result<List<BasicModelDTO>> tablesBasicModel(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<List<BasicModelDTO>> tablesBasicModel(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                   @RequestParam(required = false, value = "schema") String schema,
                                                   @RequestParam("tableNames") List<String> tableNameList) {
         return Result.ok(this.databaseService.getTableBasicModel(egdUser, id, schema, tableNameList));
@@ -159,14 +159,14 @@ public class DataBaseController {
     @ApiOperation(value = "从SQL中获取模型结构", notes = "从SQL中获取模型结构")
     @ResponseBody
     @PostMapping("/{id}/sql/basicModelMetaData")
-    public Result<List<BasicModelMetaDataDTO>> tableBasicModel(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody String sql) {
+    public Result<List<BasicModelMetaDataDTO>> tableBasicModel(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody String sql) {
         return Result.ok(this.databaseService.getSqlModelMetaData(egdUser, id, sql));
     }
 
     @ApiOperation(value = "获取表的查询sql", notes = "获取表的查询sql")
     @ResponseBody
     @GetMapping("/{id}/table/{tableName}/select")
-    public Result<String> tableSelect(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<String> tableSelect(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                  @RequestParam(required = false, value = "schema") String schema,
                                                  @PathVariable String tableName) {
         return Result.ok(this.databaseService.getTableQuerySql(egdUser, id, schema, tableName));
@@ -175,14 +175,14 @@ public class DataBaseController {
     @ApiOperation(value = "根据SQL查询数据", notes = "根据SQL查询数据")
     @ResponseBody
     @PostMapping("/{id}/query")
-    public Result<List<Map<String, Object>>> query(@EgdCurUser EgdUser egdUser, @PathVariable String id, @RequestBody String sql) {
+    public Result<List<Map<String, Object>>> query(@EgdCurUser EgdUser egdUser, @PathVariable Long id, @RequestBody String sql) {
         return Result.ok(this.databaseService.query(egdUser, id, sql));
     }
 
     @ApiOperation(value = "删除table表", notes = "删除table表")
     @ResponseBody
     @PostMapping("/{id}/table/{tableName}/dropTable")
-    public Result<Boolean> dropTable(@EgdCurUser EgdUser egdUser, @PathVariable String id,
+    public Result<Boolean> dropTable(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                  @RequestParam(required = false, value = "schema") String schema,
                                                  @PathVariable String tableName) {
         return Result.ok(this.databaseService.dropTable(egdUser, id, schema, tableName));
