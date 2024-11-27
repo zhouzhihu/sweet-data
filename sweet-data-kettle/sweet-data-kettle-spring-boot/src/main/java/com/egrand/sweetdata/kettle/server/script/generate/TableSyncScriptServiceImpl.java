@@ -4,7 +4,6 @@ import cn.hutool.core.util.StrUtil;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
-import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import com.egrand.sweetdata.kettle.server.utils.JdbcUtils;
@@ -31,20 +30,17 @@ import java.util.Map;
  */
 public class TableSyncScriptServiceImpl implements SyncScriptService {
 
-    @Autowired
-    private DataBaseProviderService dataBaseProviderService;
-
     @Override
     public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory,
                                  DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
                                  String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         List<String> matchFieldList = diScriptGenerationDTO.getMatchFieldList();
-        Map<String, DatasourceDTO> datasourceDTOMap = diScriptGenerationDTO.getDatasourceDTOList();
 
         //******************************************************************
         // 数据检查
         if (null == matchFieldList || matchFieldList.size() == 0)
             throw new SweetMessageException("匹配字段未设置，不能生成脚本！");
+        Map<String, DatasourceDTO> datasourceDTOMap = diScriptGenerationDTO.getDatasourceDTOList();
         String targetSql = JdbcUtils.getTableQuerySql(datasourceDTOMap.get("target"), diScriptGenerationDTO.getTargetTableSchema(),
                 diScriptGenerationDTO.getTargetTableName());
         if (StrUtil.isEmpty(targetSql))
@@ -55,9 +51,8 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         // 设置转化的名称
         transMeta.setName(diScriptGenerationDTO.getName());
         // 添加转换的数据库连接
-        for (DatasourceDTO datasourceDTO : datasourceDTOMap.values()) {
-            transMeta.addDatabase(new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTO)));
-        }
+        transMeta.addDatabase(sourceDatabaseMeta);
+        transMeta.addDatabase(targetDatabaseMeta);
         // registry是给每个步骤生成一个标识Id用
         PluginRegistry registry = PluginRegistry.getInstance();
 
@@ -72,7 +67,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         StepMeta sourceTableInputMetaStep = new StepMeta(sourceTableInputPluginId, "源表输入", sourceTableInput);
         // 给步骤添加在spoon工具中的显示位置
         sourceTableInputMetaStep.setDraw(true);
-        sourceTableInputMetaStep.setLocation(160, 128);
+        sourceTableInputMetaStep.setLocation(208, 176);
         transMeta.addStep(sourceTableInputMetaStep);
         //******************************************************************
 
@@ -87,7 +82,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         StepMeta targetTableInputMetaStep = new StepMeta(targetTableInputPluginId, "目标表输入", targetTableInput);
         // 给步骤添加在spoon工具中的显示位置
         targetTableInputMetaStep.setDraw(true);
-        targetTableInputMetaStep.setLocation(160, 240);
+        targetTableInputMetaStep.setLocation(208, 256);
         transMeta.addStep(targetTableInputMetaStep);
         //******************************************************************
 
@@ -106,14 +101,8 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         transMeta.addStep(mergeRowsMetaStep);
         // 给步骤添加在spoon工具中的显示位置
         targetTableInputMetaStep.setDraw(true);
-        targetTableInputMetaStep.setLocation(368, 208);
+        targetTableInputMetaStep.setLocation(368, 224);
         transMeta.addStep(targetTableInputMetaStep);
-        //******************************************************************
-
-        //******************************************************************
-        //添加HOP把两个输入和合并的步骤关联
-        transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, mergeRowsMetaStep));
-        transMeta.addTransHop(new TransHopMeta(targetTableInputMetaStep, mergeRowsMetaStep));
         //******************************************************************
 
         //******************************************************************
@@ -172,11 +161,14 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         transMeta.addStep(synchronizeAfterMetaStep);
         // 给步骤添加在spoon工具中的显示位置
         synchronizeAfterMetaStep.setDraw(true);
-        synchronizeAfterMetaStep.setLocation(528, 208);
+        synchronizeAfterMetaStep.setLocation(544, 224);
         transMeta.addStep(synchronizeAfterMetaStep);
         //******************************************************************
 
         //******************************************************************
+        //添加HOP把两个输入和合并的步骤关联
+        transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, mergeRowsMetaStep));
+        transMeta.addTransHop(new TransHopMeta(targetTableInputMetaStep, mergeRowsMetaStep));
         //添加HOP把合并和数据同步的步骤关联
         transMeta.addTransHop(new TransHopMeta(mergeRowsMetaStep, synchronizeAfterMetaStep));
         //******************************************************************
