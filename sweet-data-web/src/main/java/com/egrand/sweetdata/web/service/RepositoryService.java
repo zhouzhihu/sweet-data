@@ -24,7 +24,7 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @param id 资源ID
      * @return
      */
-    Repository loadById(String id);
+    Repository loadById(Long id);
 
     /**
      * 获取项目资源库信息
@@ -39,7 +39,7 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @param id 资源ID
      * @return
      */
-    RepositoryUrlInfo getRepositoryUrlInfoById(String id);
+    RepositoryUrlInfo getRepositoryUrlInfoById(Long id);
 
     /**
      * 添加资源库
@@ -52,7 +52,7 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * 删除资源库
      * @param id 资源库ID
      */
-    void delete(String id);
+    void delete(Long id);
 
     /**
      * 更新资源库
@@ -82,7 +82,7 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @param scriptId 作业/转换的ID
      * @return
      */
-    RepositoryUrlInfo getEncryptionUrl(String id, int type, String scriptId);
+    RepositoryUrlInfo getEncryptionUrl(Long id, int type, String scriptId);
 
     /**
      * 查询资源库目录树
@@ -123,7 +123,7 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @return
      * @throws Exception
      */
-    TreeDTO<String> findRepTreeById(String id, String type) throws Exception;
+    TreeDTO<String> findRepTreeById(Long id, String type) throws Exception;
 
     /**
      * 测试连接
@@ -137,7 +137,7 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @return
      * @throws Exception
      */
-    JSONArray getDatabasesByRepId(String id) throws Exception;
+    JSONArray getDatabasesByRepId(Long id) throws Exception;
 
     /**
      * 创建资源库

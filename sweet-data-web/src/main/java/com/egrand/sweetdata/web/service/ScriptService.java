@@ -36,7 +36,7 @@ public interface ScriptService extends IService<Script> {
      * @param scriptParams 运行参数
      * @return 是否成功
      */
-    Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, String repId, String scriptId,
+    Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, Long repId, String scriptId,
                           String scriptName, String scriptType, String scriptPath,
                           Long quartzId, String runLogLevel, Map<String, String> scriptParams);
 

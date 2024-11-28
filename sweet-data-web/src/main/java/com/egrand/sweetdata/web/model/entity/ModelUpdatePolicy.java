@@ -71,7 +71,7 @@ public class ModelUpdatePolicy {
     private Long modelId;
 
     @TableField("repository_id")
-    private String repositoryId;
+    private Long repositoryId;
 
     @TableField(exist = false)
     private String repositoryName;

@@ -65,7 +65,7 @@ public class RepositoryUtil {
      * @param sweetRepository 连接参数
      */
     public static AbstractRepository connection(SweetRepository sweetRepository) {
-        AbstractRepository repository = getRepository(sweetRepository.getId());
+        AbstractRepository repository = getRepository(sweetRepository.getIdStr());
         // 判断资源库是否在缓存中
         if (null != repository) {
             //判断资源库连接状态
@@ -205,8 +205,8 @@ public class RepositoryUtil {
             throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, msg);
         }
         // 缓存资源库信息
-        if (sweetRepository.getId() != null) {
-            DATABASE_REP.put(sweetRepository.getId(), repository);
+        if (sweetRepository.getIdStr() != null) {
+            DATABASE_REP.put(sweetRepository.getIdStr(), repository);
         }
         return repository;
     }
@@ -337,8 +337,8 @@ public class RepositoryUtil {
             throw new SweetMessageException(GlobalStatusEnum.KETTLE_ERROR, msg);
         }
         // 缓存资源库信息
-        if (sweetRepository.getId() != null) {
-            DATABASE_REP.put(sweetRepository.getId(), rep);
+        if (sweetRepository.getIdStr() != null) {
+            DATABASE_REP.put(sweetRepository.getIdStr(), rep);
         }
         return rep;
     }

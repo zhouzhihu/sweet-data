@@ -37,7 +37,7 @@ public class Script extends SweetScript {
     private String executeType;
     private String scriptId;
     private String scriptPath;
-    private String scriptRepositoryId;
+    private Long scriptRepositoryId;
     private Long scriptQuartz;
     @TableField(exist = false)
     private String quartzDescription;
@@ -62,4 +62,11 @@ public class Script extends SweetScript {
     @TableField(exist = false)
     //虚拟字段，仅用于首页统计
     private Integer num;
+
+    @Override
+    public String getScriptRepositoryIdStr() {
+        if (null == this.scriptRepositoryId)
+            return null;
+        return String.valueOf(this.scriptRepositoryId);
+    }
 }

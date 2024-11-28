@@ -496,8 +496,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         ModelUpdatePolicy modelUpdatePolicy = this.modelUpdatePolicyService.loadByModelId(egdUser, id);
         if (null == modelUpdatePolicy)
             throw new SweetMessageException("模型更新策略不存在，执行失败！");
-        String repId = modelUpdatePolicy.getRepositoryId();
-        if (StrUtil.isEmpty(repId))
+        if (null == modelUpdatePolicy.getRepositoryId())
             throw new SweetMessageException("模型更新策略资源库未设置，执行失败！");
         String dirId = modelUpdatePolicy.getDirId();
         if (StrUtil.isEmpty(dirId))
@@ -569,8 +568,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         ModelValidatePolicy modelValidatePolicy = this.modelValidatePolicyService.loadByModelId(egdUser, id);
         if (null == modelValidatePolicy)
             throw new SweetMessageException("模型更新策略不存在，执行失败！");
-        String repId = modelValidatePolicy.getRepositoryId();
-        if (StrUtil.isEmpty(repId))
+        if (null == modelValidatePolicy.getRepositoryId())
             throw new SweetMessageException("模型更新策略资源库未设置，执行失败！");
         String dirId = modelValidatePolicy.getDirId();
         if (StrUtil.isEmpty(dirId))
@@ -586,7 +584,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
 
         DiScriptValidatorDTO diScriptValidatorDTO = new DiScriptValidatorDTO();
-        diScriptValidatorDTO.setRepId(modelValidatePolicy.getRepositoryId());
+        diScriptValidatorDTO.setRepId(String.valueOf(modelValidatePolicy.getRepositoryId()));
         diScriptValidatorDTO.setDirId(modelValidatePolicy.getDirId());
         if (null != modelValidatePolicy.getPageLimit())
             diScriptValidatorDTO.setCommitSize(modelValidatePolicy.getPageLimit().intValue());

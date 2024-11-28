@@ -9,7 +9,7 @@ public abstract class SweetRepository {
      * 获取资源库ID
      * @return
      */
-    public abstract String getId();
+    public abstract String getIdStr();
 
     /**
      * 获取资源库类型

@@ -12,7 +12,7 @@
         <result column="execute_type" jdbcType="VARCHAR" property="executeType"/>
         <result column="script_id" jdbcType="VARCHAR" property="scriptId"/>
         <result column="script_path" jdbcType="VARCHAR" property="scriptPath"/>
-        <result column="script_repository_id" jdbcType="VARCHAR" property="scriptRepositoryId"/>
+        <result column="script_repository_id" jdbcType="BIGINT" property="scriptRepositoryId"/>
         <result column="script_quartz" jdbcType="BIGINT" property="scriptQuartz"/>
         <result column="sync_strategy" jdbcType="VARCHAR" property="syncStrategy"/>
         <result column="script_log_level" jdbcType="VARCHAR" property="scriptLogLevel"/>

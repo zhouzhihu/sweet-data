@@ -38,7 +38,7 @@ public class RepositoryController {
      */
     @GetMapping("/getRepositoryById")
     @ApiOperation("查询资源库明细")
-    public Result<Repository> getRepositoryById(String id) {
+    public Result<Repository> getRepositoryById(Long id) {
         return Result.ok(repositoryService.loadById(id));
     }
 
@@ -48,13 +48,13 @@ public class RepositoryController {
      */
     @ApiOperation(value = "查询资源库信息")
     @GetMapping("/getRepositoryUrlInfoById")
-    public Result<RepositoryUrlInfo> getRepositoryUrlInfoById(@RequestParam("id") String id) {
+    public Result<RepositoryUrlInfo> getRepositoryUrlInfoById(@RequestParam("id") Long id) {
         return Result.ok(repositoryService.getRepositoryUrlInfoById(id));
     }
 
     @ApiOperation(value = "获取加密后的webSpoon URL")
     @GetMapping("/getEncryptionUrl")
-    public Result<Object> getEncryptionUrl(@ApiParam(value = "资源库ID") @RequestParam("id") String id,
+    public Result<Object> getEncryptionUrl(@ApiParam(value = "资源库ID") @RequestParam("id") Long id,
                                            @ApiParam(value = "类型") @RequestParam("type") int type,
                                            @ApiParam(value = "脚本ID") @RequestParam("scriptId") String scriptId) {
         return Result.ok(repositoryService.getEncryptionUrl(id, type, scriptId));
@@ -81,7 +81,7 @@ public class RepositoryController {
      */
     @PostMapping("delete")
     @ApiOperation("通过id删除资源库")
-    public Result delete(@RequestParam String id) {
+    public Result delete(@RequestParam Long id) {
         repositoryService.delete(id);
         return Result.ok();
     }
@@ -132,7 +132,7 @@ public class RepositoryController {
      */
     @GetMapping("findJobRepTreeById")
     @ApiOperation("根据资源库id查询资源库中job作业内容树")
-    public Result<TreeDTO<String>> findJobRepTreeById(@RequestParam("id") String id, @RequestParam(value = "type", required = false) String type) throws Exception {
+    public Result<TreeDTO<String>> findJobRepTreeById(@RequestParam("id") Long id, @RequestParam(value = "type", required = false) String type) throws Exception {
         TreeDTO<String> treeDTO = null;
         treeDTO = repositoryService.findRepTreeById(id, type);
         return Result.ok(treeDTO);
@@ -160,14 +160,14 @@ public class RepositoryController {
      * @return 只能返回true或false
      */
     @PostMapping("repNameExist")
-    public String repNameExist(String repId, String repName) {
+    public String repNameExist(Long repId, String repName) {
         if (StringUtil.isEmpty(repName)) {
             return "true";
         } else {
             QueryWrapper<Repository> repWrapper = new QueryWrapper<>();
             repWrapper.eq("REP_NAME", repName);
             Repository rep = repositoryService.getOne(repWrapper);
-            if (rep != null && !rep.getId().equals(repId)) {
+            if (rep != null && rep.getId().longValue() != repId.longValue()) {
                 return "false";
             } else {
                 return "true";
@@ -195,7 +195,7 @@ public class RepositoryController {
      */
     @ApiOperation(value = "根据资源库id获取资源库下数据库连接")
     @GetMapping("/getDatabasesByRepId")
-    public Result<JSONArray> getDatabasesByRepId(@RequestParam("repId") String repId) throws Exception {
+    public Result<JSONArray> getDatabasesByRepId(@RequestParam("repId") Long repId) throws Exception {
         return Result.ok(repositoryService.getDatabasesByRepId(repId));
     }
 
@@ -211,8 +211,6 @@ public class RepositoryController {
         String result = repositoryService.createRepository(jsonObject);
         if (result != null) {
             Repository kRepository = new Repository();
-            kRepository.setId(StringUtil.generateUniqueId());
-            kRepository.setAddTime(new Date());
             kRepository.setDbHost(jsonObject.getString("hostname"));
             kRepository.setDbPort(jsonObject.getString("port"));
             kRepository.setDbType(jsonObject.getString("type"));

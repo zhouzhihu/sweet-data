@@ -26,7 +26,7 @@ public abstract class SweetScript {
      * 作业的资源库ID
      * @return
      */
-    public abstract String getScriptRepositoryId();
+    public abstract String getScriptRepositoryIdStr();
 
     /**
      * 脚本保存路径（可以是资源库中的路径也可以是服务器中保存作业文件的路径）

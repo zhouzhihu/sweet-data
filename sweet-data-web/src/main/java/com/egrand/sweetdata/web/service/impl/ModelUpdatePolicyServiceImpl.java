@@ -53,11 +53,11 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
         Repository repository = this.repositoryService.loadById(modelUpdatePolicy.getRepositoryId());
         if (null != repository)
             modelUpdatePolicy.setRepositoryName(repository.getRepName());
-        RepositoryCategoryBaseDTO repositoryCategoryBaseDTO = new RepositoryCategoryBaseDTO();
-        repositoryCategoryBaseDTO.setRepId(modelUpdatePolicy.getRepositoryId());
-        repositoryCategoryBaseDTO.setDirId(modelUpdatePolicy.getDirId());
         try {
-            if (StrUtil.isNotEmpty(modelUpdatePolicy.getRepositoryId()) && StrUtil.isNotEmpty(modelUpdatePolicy.getDirId())) {
+            if (null != modelUpdatePolicy.getRepositoryId() && StrUtil.isNotEmpty(modelUpdatePolicy.getDirId())) {
+                RepositoryCategoryBaseDTO repositoryCategoryBaseDTO = new RepositoryCategoryBaseDTO();
+                repositoryCategoryBaseDTO.setRepId(String.valueOf(modelUpdatePolicy.getRepositoryId()));
+                repositoryCategoryBaseDTO.setDirId(modelUpdatePolicy.getDirId());
                 List<String> resultList = this.repositoryProviderService.getCategory(repositoryCategoryBaseDTO);
                 if (null != resultList && resultList.size() == 3)
                     modelUpdatePolicy.setDirName(resultList.get(1));

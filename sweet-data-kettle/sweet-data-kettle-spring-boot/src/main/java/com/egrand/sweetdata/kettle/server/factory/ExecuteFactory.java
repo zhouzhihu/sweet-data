@@ -58,7 +58,7 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
             // 判断是执行资源库还是执行文件脚本
             switch (RunTypeEnum.getEnum(script.getExecuteType())) {
                 case REP:
-                    executorParam.setRep(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryId()));
+                    executorParam.setRep(RepositoryUtil.getAbstractRepository(script.getScriptRepositoryIdStr()));
                     executorService.asyncExecuteByRepository(script.getScriptPath(), script.getScriptName(),
                             executorParam, result -> executorDTOList.add((ExecutorDTO) result.getData())
                     );

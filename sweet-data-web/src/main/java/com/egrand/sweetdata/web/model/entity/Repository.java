@@ -17,7 +17,7 @@ public class Repository extends SweetRepository {
     private static final long serialVersionUID = 1L;
 
     @TableField("id")
-    private String id;
+    private Long id;
 
     @TableField("project_id")
     private Long projectId;
@@ -65,10 +65,21 @@ public class Repository extends SweetRepository {
     @TableField("add_user")
     private String addUser;
 
+    @TableField("add_user_name")
+    private String addUserName;
+
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     @TableField("edit_time")
     private Date editTime;
 
     @TableField("edit_user")
     private String editUser;
+
+    @TableField("edit_user_name")
+    private String editUserName;
+
+    @Override
+    public String getIdStr() {
+        return String.valueOf(this.id);
+    }
 }

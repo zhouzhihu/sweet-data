@@ -37,7 +37,7 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         //******************************************************************
         // 设置基础信息
         DiScriptGenerationDTO diScriptGenerationDTO = new DiScriptGenerationDTO();
-        diScriptGenerationDTO.setRepId(modelUpdatePolicy.getRepositoryId());
+        diScriptGenerationDTO.setRepId(String.valueOf(modelUpdatePolicy.getRepositoryId()));
         diScriptGenerationDTO.setDirId(modelUpdatePolicy.getDirId());
         diScriptGenerationDTO.setUpdateMethod(modelUpdatePolicy.getUpdateMethod());
         diScriptGenerationDTO.setSyncIncrementData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_INCREMENT));

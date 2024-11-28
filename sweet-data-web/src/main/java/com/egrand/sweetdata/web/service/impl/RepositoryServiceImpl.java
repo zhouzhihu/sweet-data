@@ -13,7 +13,6 @@ import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.utils.BeanUtil;
 import com.egrand.sweetdata.core.utils.FileUtil;
-import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
@@ -39,7 +38,8 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     @Autowired
     private RepositoryProviderService repositoryProviderService;
 
-    public Repository loadById(String id) {
+    @Override
+    public Repository loadById(Long id) {
         return repRepository.selectById(id);
     }
 
@@ -62,7 +62,7 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
-    public RepositoryUrlInfo getRepositoryUrlInfoById(String id) {
+    public RepositoryUrlInfo getRepositoryUrlInfoById(Long id) {
         Repository kRepository = repRepository.selectById(id);
         RepositoryUrlInfo repDto = null;
         if (kRepository != null) {
@@ -72,21 +72,25 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         return repDto;
     }
 
+    @Override
     public void add(EgdUser egdUser, Repository repository) {
-        repository.setId(StringUtil.generateUniqueId());
         repository.setAddTime(new Date());
         repository.setAddUser(egdUser.getId());
+        repository.setAddUserName(egdUser.getNickname());
         repository.setEditTime(new Date());
         repository.setEditUser(egdUser.getId());
+        repository.setEditUserName(egdUser.getNickname());
         // 添加资源库
         repository.setRepBasePath(FileUtil.replaceSeparator(repository.getRepBasePath()));
         repRepository.insert(repository);
     }
 
-    public void delete(String id) {
+    @Override
+    public void delete(Long id) {
         repRepository.deleteById(id);
     }
 
+    @Override
     public void update(Repository repository) {
         repRepository.updateById(repository);
     }
@@ -107,7 +111,7 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
-    public RepositoryUrlInfo getEncryptionUrl(String id, int type, String scriptId) {
+    public RepositoryUrlInfo getEncryptionUrl(Long id, int type, String scriptId) {
         // 通过id查询KRepository对象
         Repository kRepository = repRepository.selectById(id);
 
@@ -163,10 +167,11 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         return this.repositoryProviderService.updateCategory(repositoryCategoryOperateDTO);
     }
 
-    public TreeDTO<String> findRepTreeById(String id, String type) throws Exception {
+    @Override
+    public TreeDTO<String> findRepTreeById(Long id, String type) throws Exception {
         Repository kRepository = repRepository.selectById(id);
         if (kRepository != null) {
-            return this.repositoryProviderService.findRepTreeById(id, type);
+            return this.repositoryProviderService.findRepTreeById(String.valueOf(id), type);
         }
         return new TreeDTO<>();
     }
@@ -176,8 +181,8 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
-    public JSONArray getDatabasesByRepId(String id) throws Exception {
-        return this.repositoryProviderService.getDatabasesByRepId(id);
+    public JSONArray getDatabasesByRepId(Long id) throws Exception {
+        return this.repositoryProviderService.getDatabasesByRepId(String.valueOf(id));
     }
 
     @Override

@@ -67,11 +67,11 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
         Repository repository = this.repositoryService.loadById(modelValidatePolicy.getRepositoryId());
         if (null != repository)
             modelValidatePolicy.setRepositoryName(repository.getRepName());
-        RepositoryCategoryBaseDTO repositoryCategoryBaseDTO = new RepositoryCategoryBaseDTO();
-        repositoryCategoryBaseDTO.setRepId(modelValidatePolicy.getRepositoryId());
-        repositoryCategoryBaseDTO.setDirId(modelValidatePolicy.getDirId());
         try {
-            if (StrUtil.isNotEmpty(modelValidatePolicy.getRepositoryId()) && StrUtil.isNotEmpty(modelValidatePolicy.getDirId())) {
+            if (null != modelValidatePolicy.getRepositoryId() && StrUtil.isNotEmpty(modelValidatePolicy.getDirId())) {
+                RepositoryCategoryBaseDTO repositoryCategoryBaseDTO = new RepositoryCategoryBaseDTO();
+                repositoryCategoryBaseDTO.setRepId(String.valueOf(modelValidatePolicy.getRepositoryId()));
+                repositoryCategoryBaseDTO.setDirId(modelValidatePolicy.getDirId());
                 List<String> resultList = this.repositoryProviderService.getCategory(repositoryCategoryBaseDTO);
                 if (null != resultList && resultList.size() == 3)
                     modelValidatePolicy.setDirName(resultList.get(1));

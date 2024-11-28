@@ -69,7 +69,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     }
 
     @Override
-    public Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, String repId, String scriptId,
+    public Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, Long repId, String scriptId,
                                   String scriptName, String scriptType, String scriptPath,
                                   Long quartzId, String runLogLevel, Map<String, String> scriptParams) {
         Script script = new Script();
@@ -105,7 +105,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         if (null == script)
             return;
         // 删除资源库脚本
-        this.scriptProviderService.delete(script.getScriptRepositoryId(), script.getScriptId(), script.getScriptType());
+        this.scriptProviderService.delete(script.getScriptRepositoryIdStr(), script.getScriptId(), script.getScriptType());
         // TODO 删除监控记录
         // TODO 删除执行记录
         // 移除周期性任务
