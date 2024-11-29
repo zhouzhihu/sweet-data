@@ -80,6 +80,8 @@ public class Repository extends SweetRepository {
 
     @Override
     public String getIdStr() {
+        if (null == this.id)
+            return null;
         return String.valueOf(this.id);
     }
 }

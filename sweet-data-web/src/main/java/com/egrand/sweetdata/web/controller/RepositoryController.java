@@ -97,6 +97,7 @@ public class RepositoryController {
     public Result update(@EgdCurUser EgdUser egdUser, @RequestBody Repository repository) {
         repository.setEditUser(egdUser.getId());
         repository.setEditTime(new Date());
+        repository.setEditUserName(egdUser.getNickname());
         repositoryService.update(repository);
         return Result.ok();
     }
