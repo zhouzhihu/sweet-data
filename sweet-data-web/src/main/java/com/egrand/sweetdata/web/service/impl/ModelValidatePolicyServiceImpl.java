@@ -6,25 +6,25 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
 import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelValidatePolicyMapper;
-import com.egrand.sweetdata.web.model.dto.ModelMetaDataRuleSaveDTO;
 import com.egrand.sweetdata.web.model.dto.ModelValidatePolicySaveDTO;
-import com.egrand.sweetdata.web.model.entity.ModelMetaDataRule;
+import com.egrand.sweetdata.web.model.entity.Model;
 import com.egrand.sweetdata.web.model.entity.ModelValidatePolicy;
+import com.egrand.sweetdata.web.model.entity.ProjectCategory;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.model.vo.ModelValidatePolicyVO;
-import com.egrand.sweetdata.web.service.ModelMetaDataRuleService;
+import com.egrand.sweetdata.web.service.ModelService;
 import com.egrand.sweetdata.web.service.ModelValidatePolicyService;
+import com.egrand.sweetdata.web.service.ProjectCategoryService;
 import com.egrand.sweetdata.web.service.RepositoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -40,7 +40,10 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
     private RepositoryProviderService repositoryProviderService;
 
     @Autowired
-    private ModelMetaDataRuleService modelMetaDataRuleService;
+    private ModelService modelService;
+
+    @Autowired
+    private ProjectCategoryService projectCategoryService;
 
     @Override
     public ModelValidatePolicy loadByModelId(EgdUser egdUser, Long modelId) {
@@ -86,6 +89,25 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
     @Override
     @Transactional
     public Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, Long modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO) {
+        // 如果前端未设置资源库，则加载模型所属项目的默认仓库
+        if (StrUtil.isEmpty(modelValidatePolicySaveDTO.getRepositoryId())) {
+            // 根据模型获取项目默认资源库
+            Model model = this.modelService.getById(modelId);
+            if (null != model) {
+                ProjectCategory projectCategory = this.projectCategoryService.getById(model.getProjectCategoryId());
+                if (null != projectCategory) {
+                    List<Repository> repositoryList = this.repositoryService.getProjectRepository(egdUser, projectCategory.getProjectId());
+                    if (null != repositoryList && repositoryList.size() != 0) {
+                        // TODO 这里写死了资源库和资源库目录，需要修正
+                        modelValidatePolicySaveDTO.setRepositoryId(repositoryList.get(0).getIdStr());
+                        modelValidatePolicySaveDTO.setDirId("/数据校验/");
+                        modelValidatePolicySaveDTO.setRunLogLevel(LogLevelEnum.DETAILED.getCode());
+                    }
+                }
+            }
+            if (StrUtil.isEmpty(modelValidatePolicySaveDTO.getRepositoryId()))
+                throw new SweetMessageException("模型所属项目未指定资源库，请检查配置！");
+        }
         // 保存或更新模型校验策略
         ModelValidatePolicy modelValidatePolicy = this.loadByModelId(egdUser, modelId);
         if (null == modelValidatePolicy) {
