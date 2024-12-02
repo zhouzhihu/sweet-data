@@ -1,10 +1,12 @@
 package com.egrand.sweetdata.web.service.impl;
 
+import cn.hutool.core.bean.copier.CopyOptions;
 import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.egrand.sweetdata.core.enums.RepTypeEnum;
+import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryOperateDTO;
 import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
 import com.egrand.sweetdata.core.provider.repository.entity.SweetRepository;
@@ -16,11 +18,14 @@ import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
+import com.egrand.sweetdata.web.model.dto.RepositorySaveDTO;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.service.RepositoryService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.*;
 
 /**
@@ -176,7 +181,7 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         return new TreeDTO<>();
     }
 
-    public void testConnection(Repository repository) {
+    public void testConnection(Repository repository) throws Exception {
         this.repositoryProviderService.testConnection(repository);
     }
 
@@ -186,7 +191,24 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
     }
 
     @Override
-    public String createRepository(JSONObject jsonObject) throws Exception {
-        return this.repositoryProviderService.createRepository(jsonObject);
+    @Transactional
+    public Boolean createRepository(EgdUser egdUser, RepositorySaveDTO repositorySaveDTO) throws Exception {
+        RepTypeEnum repTypeEnum = RepTypeEnum.getEnum(repositorySaveDTO.getRepType());
+        if (null == repTypeEnum)
+            throw new SweetMessageException("仓库资源类型[" + repositorySaveDTO.getRepType() + "]不存在");
+        // 保存资源库
+        Repository repository = new Repository();
+        cn.hutool.core.bean.BeanUtil.copyProperties(repositorySaveDTO, repository, new CopyOptions().setIgnoreNullValue(true));
+        repository.setRepUsername("admin");
+        repository.setRepPassword("admin");
+        repository.setAddTime(new Date());
+        repository.setAddUser(egdUser.getId());
+        repository.setAddUserName(egdUser.getNickname());
+        repository.setEditTime(new Date());
+        repository.setEditUser(egdUser.getId());
+        repository.setEditUserName(egdUser.getNickname());
+        this.save(repository);
+        this.repositoryProviderService.createRepository(repository);
+        return true;
     }
 }

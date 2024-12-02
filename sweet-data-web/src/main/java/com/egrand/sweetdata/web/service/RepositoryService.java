@@ -1,7 +1,6 @@
 package com.egrand.sweetdata.web.service;
 
 import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryOperateDTO;
@@ -9,6 +8,7 @@ import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseD
 import com.egrand.sweetdata.core.provider.repository.service.SweetRepositoryService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
+import com.egrand.sweetdata.web.model.dto.RepositorySaveDTO;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.github.pagehelper.PageInfo;
 
@@ -129,7 +129,7 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * 测试连接
      * @param repository 资源库信息
      */
-    void testConnection(Repository repository);
+    void testConnection(Repository repository) throws Exception;
 
     /**
      * 获取资源库数据库
@@ -141,9 +141,10 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
 
     /**
      * 创建资源库
-     * @param jsonObject 资源库信息
-     * @return
+     * @param egdUser 当前用户
+     * @param repositorySaveDTO 资源库保存信息
+     * @return 是否成功
      * @throws Exception
      */
-    String createRepository(JSONObject jsonObject) throws Exception;
+    Boolean createRepository(EgdUser egdUser, RepositorySaveDTO repositorySaveDTO) throws Exception;
 }

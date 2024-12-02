@@ -1,7 +1,6 @@
 package com.egrand.sweetdata.web.controller;
 
 import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
@@ -10,6 +9,7 @@ import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdCurUser;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.RepositoryUrlInfo;
+import com.egrand.sweetdata.web.model.dto.RepositorySaveDTO;
 import com.egrand.sweetdata.web.model.entity.Repository;
 import com.egrand.sweetdata.web.service.RepositoryService;
 import com.github.pagehelper.PageInfo;
@@ -147,7 +147,7 @@ public class RepositoryController {
      */
     @PostMapping("testConnection")
     @ApiOperation("测试资源库链接")
-    public Result testConnection(@RequestBody Repository repository) {
+    public Result testConnection(@RequestBody Repository repository) throws Exception {
         // 测试链接
         repositoryService.testConnection(repository);
         return Result.ok();
@@ -200,31 +200,9 @@ public class RepositoryController {
         return Result.ok(repositoryService.getDatabasesByRepId(repId));
     }
 
-    /**
-     * 在指定数据库创建资源库
-     *
-     * @param jsonObject
-     * @return
-     */
     @ApiOperation(value = "创建一个新的资源库")
-    @PostMapping("createRepository")
-    public Result<Object> createRepository(@EgdCurUser EgdUser egdUser, @RequestBody JSONObject jsonObject) throws Exception {
-        String result = repositoryService.createRepository(jsonObject);
-        if (result != null) {
-            Repository kRepository = new Repository();
-            kRepository.setDbHost(jsonObject.getString("hostname"));
-            kRepository.setDbPort(jsonObject.getString("port"));
-            kRepository.setDbType(jsonObject.getString("type"));
-            kRepository.setDbName(jsonObject.getString("databaseName"));
-            kRepository.setDbUsername(jsonObject.getString("username"));
-            kRepository.setDbPassword(jsonObject.getString("password"));
-            kRepository.setRepName(jsonObject.getString("name"));
-            kRepository.setRepUsername("admin");
-            kRepository.setRepPassword("admin");
-            kRepository.setRepType("dbRep");
-            kRepository.setDbAccess("Native");
-            repositoryService.add(egdUser, kRepository);
-        }
-        return Result.ok();
+    @PostMapping("createNewRepository")
+    public Result<Boolean> createNewRepository(@EgdCurUser EgdUser egdUser, @RequestBody RepositorySaveDTO repositorySaveDTO) throws Exception {
+        return Result.ok(this.repositoryService.createRepository(egdUser, repositorySaveDTO));
     }
 }
