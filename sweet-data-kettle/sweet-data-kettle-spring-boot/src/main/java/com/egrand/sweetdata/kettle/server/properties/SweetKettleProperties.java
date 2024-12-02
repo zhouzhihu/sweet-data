@@ -1,9 +1,7 @@
 package com.egrand.sweetdata.kettle.server.properties;
 
-import com.egrand.sweetdata.core.utils.FileUtil;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import java.nio.charset.Charset;
 
 /**
  * 配置在yml文件中的常量数据
@@ -13,14 +11,19 @@ import java.nio.charset.Charset;
 public class SweetKettleProperties {
 
 	/**
-	 * ktr或kjb文件保存路径，单个文件执行的时候需要保存ktr、kjb文件
-	 */
-	public static String uploadPath;
-
-	/**
 	 * kettle所在路径，初始化会自动生成.kettle文件在该目录,kettle.properties,repositories.xml,shared.xml都在里面
 	 */
 	public static String kettleHome;
+
+	/**
+	 * kettle文件仓库路径
+	 */
+	private String kettleFileRepo;
+
+	/**
+	 * kettle数据库驱动路径
+	 */
+	private String drivesDir;
 
 	/**
 	 * kettle插件包所在路径 eg: D:\Development\kettle\8.3\data-integration\plugins
@@ -41,15 +44,6 @@ public class SweetKettleProperties {
 	 * Spoon界面URL
 	 */
 	private String spoonUrl;
-
-	/**
-	 * 驱动路径
-	 */
-	private String drivesDir;
-
-	public void setUploadPath(String uploadPath) {
-		SweetKettleProperties.uploadPath = uploadPath;
-	}
 
 	public void setKettleHome(String kettleHome) {
 		SweetKettleProperties.kettleHome = kettleHome;

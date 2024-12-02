@@ -53,49 +53,6 @@ public class ScriptController {
     SweetKettleProperties sweetKettleProperties;
 
     /**
-     * 添加转换
-     *
-     * @return
-     */
-    @ApiOperation(value = "添加转换")
-    @PostMapping("/add")
-    Result add(@EgdCurUser EgdUser egdUser, HttpServletRequest request) {
-        MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
-        List<MultipartFile> files = multipartRequest.getFiles("transFile");
-        Enumeration enumeration = request.getParameterNames();
-        JSONObject json = new JSONObject();
-        while (enumeration.hasMoreElements()) {
-            String paramName = enumeration.nextElement().toString();
-            String ParamValue = request.getParameter(paramName);
-            json.put(paramName, ParamValue);
-        }
-        Script script = JSON.toJavaObject(json, Script.class);
-        script.setScriptStatus(RunStatusEnum.STOP.getCode());
-        script.setAddTime(new Date());
-        script.setAddUser(egdUser.getId());
-        script.setAddUserName(egdUser.getNickname());
-        script.setEditTime(new Date());
-        script.setEditUser(egdUser.getId());
-        script.setEditUserName(egdUser.getNickname());
-        // 保存上传文件
-        if (RunTypeEnum.FILE.getCode().equals(script.getExecuteType())) {
-            if (files == null || files.size() == 0) {
-                throw new SweetMessageException(GlobalStatusEnum.ERROR_PARAM, "上传文件不能为空");
-            }
-            //获取文件后缀
-            String fileName = files.get(0).getOriginalFilename();
-            if (fileName.endsWith("ktr")) {
-                script.setScriptType(ScriptTypeEnum.TRANS.getCode());
-            } else if (fileName.endsWith("kjb")) {
-                script.setScriptType(ScriptTypeEnum.JOB.getCode());
-            }
-            script.setScriptPath(FileUtil.uploadFile(files.get(0), sweetKettleProperties.uploadPath));
-        }
-        scriptService.save(script);
-        return Result.ok();
-    }
-
-    /**
      * 通过id删除转换
      *
      * @param id 要删除的数据的id

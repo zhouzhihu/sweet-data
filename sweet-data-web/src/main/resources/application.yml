@@ -82,7 +82,7 @@ mybatis-plus:
   global-config:
     db-config:
       #定义id生成策略
-      id-type: NONE
+      id-type: AUTO
   configuration:
     mapUnderscoreToCamelCase: true
   typeAliasesPackage: com.egrand.sweetdata.web.mapper
@@ -105,12 +105,12 @@ sweet:
   kettle:
     #WebSpoon路径
     spoonUrl: 127.0.0.1:8080/spoon/spoon
-    #驱动包指定路径，用于扩展外部jar包，例如：数据库驱动等
-    drives-dir: /apps/var/file-rep/drives/
-    #ktr或kjb文件保存路径，单个文件执行的时候需要保存ktr、kjb文件
-    upload-path: /apps/var/kettle-script-file
     #kettle所在路径，初始化会自动生成.kettle文件在该目录,kettle.properties,repositories.xml,shared.xml都在里面
     kettle-home: /apps/var/file-rep
+    #kettle所在路径，初始化会自动生成.kettle文件在该目录,kettle.properties,repositories.xml,shared.xml都在里面
+    kettle-file-repo: /apps/var/file-rep/repo
+    #驱动包指定路径，用于扩展外部jar包，例如：数据库驱动等
+    drives-dir: /apps/var/file-rep/drives/
     #kettle插件包所在路径
     kettlePluginPackages: /apps/var/file-rep/plugin
     async:
