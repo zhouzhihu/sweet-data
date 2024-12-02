@@ -37,9 +37,9 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         // 公共设置值转换流程名称
         String setPageValueTransName = "set_page_value";
         // 循环执行工作流程名称
-        String loopExecuteJobName = "loop_execute";
+        String loopExecuteJobName = "loop_execute_" + diScriptGenerationDTO.getName();
         // 分页执行转换流程名称
-        String executeByPageTransName = "execute_by_page";
+        String executeByPageTransName = "execute_by_page_" + diScriptGenerationDTO.getName();
         // 设置运行参数
         List<ParameterDefinition> parameterDefinitionList = new ArrayList<>();
         parameterDefinitionList.add(new ParameterDefinition("PAGES", "", "总页数"));

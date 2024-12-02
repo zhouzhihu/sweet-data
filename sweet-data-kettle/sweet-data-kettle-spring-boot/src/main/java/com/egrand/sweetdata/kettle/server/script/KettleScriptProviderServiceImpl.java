@@ -259,9 +259,9 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         // 公共设置值转换流程名称
         String setPageValueTransName = "set_page_value";
         // 循环执行工作流程名称
-        String loopExecuteJobName = "loop_validate_execute";
+        String loopExecuteJobName = "loop_validate_execute_" + diScriptValidatorDTO.getName();
         // 分页执行转换流程名称
-        String executeByPageTransName = "execute_page_validate";
+        String executeByPageTransName = "execute_page_validate_" + diScriptValidatorDTO.getName();
         // 设置运行参数
         List<ParameterDefinition> parameterDefinitionList = new ArrayList<>();
         parameterDefinitionList.add(new ParameterDefinition("PAGES", "", "总页数"));

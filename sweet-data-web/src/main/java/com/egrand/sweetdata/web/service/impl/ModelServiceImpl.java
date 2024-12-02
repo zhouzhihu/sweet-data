@@ -588,7 +588,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         diScriptValidatorDTO.setDirId(modelValidatePolicy.getDirId());
         if (null != modelValidatePolicy.getPageLimit())
             diScriptValidatorDTO.setCommitSize(modelValidatePolicy.getPageLimit().intValue());
-        diScriptValidatorDTO.setName(model.getModelName() + "[数据校验脚本]");
+        diScriptValidatorDTO.setName("validate" + "_" + model.getId());
 
         //******************************************************************
         // 设置字段列

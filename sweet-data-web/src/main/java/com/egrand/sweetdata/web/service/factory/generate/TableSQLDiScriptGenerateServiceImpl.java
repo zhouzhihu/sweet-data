@@ -45,7 +45,7 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         diScriptGenerationDTO.setSyncDeleteData(modelUpdatePolicy.syncStatus(ModelUpdatePolicy.UPDATE_RANGE_DELETE));
         diScriptGenerationDTO.setSplitPage(modelUpdatePolicy.calSplitPage());
         diScriptGenerationDTO.setPageLimit(modelUpdatePolicy.getPageLimit());
-        diScriptGenerationDTO.setName(model.getModelName() + "[数据同步脚本]");
+        diScriptGenerationDTO.setName("update" + "_" + model.getId());
         diScriptGenerationDTO.setModelType(model.getModelType());
         // 设置字段列
         List<String> fieldList = new ArrayList<>();
