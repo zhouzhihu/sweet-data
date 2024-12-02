@@ -1,7 +1,6 @@
 package com.egrand.sweetdata.core.provider.repository.service;
 
 import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryOperateDTO;
 import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
@@ -66,7 +65,7 @@ public interface RepositoryProviderService {
      * 测试连接
      * @param sweetRepository 资源库信息
      */
-    void testConnection(SweetRepository sweetRepository);
+    void testConnection(SweetRepository sweetRepository) throws Exception;
 
     /**
      * 获取资源库数据库
@@ -78,9 +77,9 @@ public interface RepositoryProviderService {
 
     /**
      * 创建资源库
-     * @param jsonObject 资源库信息
-     * @return
+     * @param sweetRepository 资源库信息
+     * @return 是否成功
      * @throws Exception
      */
-    String createRepository(JSONObject jsonObject) throws Exception;
+    Boolean createRepository(SweetRepository sweetRepository) throws Exception;
 }

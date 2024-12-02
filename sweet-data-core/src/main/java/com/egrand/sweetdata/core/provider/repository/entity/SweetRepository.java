@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.core.provider.repository.entity;
 
+import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import lombok.Data;
 
 @Data
@@ -82,4 +83,22 @@ public abstract class SweetRepository {
      * @return
      */
     public abstract String getDbPassword();
+
+    /**
+     * 转换为数据源对象
+     * @return
+     */
+    public DatasourceDTO toDatasourceDTO() {
+        DatasourceDTO datasourceDTO = new DatasourceDTO();
+        datasourceDTO.setDsName(this.getRepName());
+        datasourceDTO.setDescribe(this.getRepName());
+        datasourceDTO.setDsType(this.getDbType());
+        datasourceDTO.setPort(this.getDbPort());
+        datasourceDTO.setDatabase(this.getDbName());
+        datasourceDTO.setDbhost(this.getDbHost());
+        datasourceDTO.setDsUsername(this.getDbUsername());
+        datasourceDTO.setDsPassword(this.getDbPassword());
+        datasourceDTO.setAccess(this.getDbAccess());
+        return datasourceDTO;
+    }
 }
