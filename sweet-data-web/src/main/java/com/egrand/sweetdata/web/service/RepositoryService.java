@@ -147,4 +147,14 @@ public interface RepositoryService extends IService<Repository>, SweetRepository
      * @throws Exception
      */
     Boolean createRepository(EgdUser egdUser, RepositorySaveDTO repositorySaveDTO) throws Exception;
+
+    /**
+     * 创建项目资源库
+     * @param egdUser 当前用户
+     * @param projectId 项目ID
+     * @param projectName 项目名称
+     * @return 是否成功
+     * @throws Exception
+     */
+    Boolean createProjectRepository(EgdUser egdUser, Long projectId, String projectName) throws Exception;
 }

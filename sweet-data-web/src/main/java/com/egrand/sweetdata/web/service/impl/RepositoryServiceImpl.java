@@ -25,7 +25,7 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.io.File;
 import java.util.*;
 
 /**
@@ -210,5 +210,20 @@ public class RepositoryServiceImpl extends ServiceImpl<RepositoryMapper, Reposit
         this.save(repository);
         this.repositoryProviderService.createRepository(repository);
         return true;
+    }
+
+    @Override
+    public Boolean createProjectRepository(EgdUser egdUser, Long projectId, String projectName) throws Exception {
+        RepositorySaveDTO repositorySaveDTO = new RepositorySaveDTO();
+        repositorySaveDTO.setProjectId(projectId);
+        repositorySaveDTO.setRepType(RepTypeEnum.FILE.getCode());
+        repositorySaveDTO.setRepName(projectName);
+        String repoPath = sweetKettleProperties.getKettleFileRepo() + File.separator + projectId;
+        // 创建仓库文件夹并复制模板到该文件夹下
+        FileUtil.forceMkdir(new File(repoPath));
+        String repoTplPath = sweetKettleProperties.kettleHome + File.separator + "repo-tpl";
+        FileUtil.copyDirectory(new File(repoTplPath), new File(repoPath));
+        repositorySaveDTO.setRepBasePath(FileUtil.replaceSeparator(repoPath));
+        return this.createRepository(egdUser, repositorySaveDTO);
     }
 }

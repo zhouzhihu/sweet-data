@@ -14,8 +14,11 @@ import com.egrand.sweetdata.web.model.dto.ProjectSaveDTO;
 import com.egrand.sweetdata.web.model.entity.ProjectDatabase;
 import com.egrand.sweetdata.web.model.vo.ProjectDatabaseVO;
 import com.egrand.sweetdata.web.service.ProjectService;
+import com.egrand.sweetdata.web.service.RepositoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.Date;
 import java.util.List;
 
@@ -28,7 +31,11 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
     @Autowired
     private ProjectDatabaseMapper projectDatabaseMapper;
 
+    @Autowired
+    private RepositoryService repositoryService;
+
     @Override
+    @Transactional
     public Project save(EgdUser egdUser, ProjectSaveDTO projectSaveDTO) {
         Project project = BeanUtil.toBean(projectSaveDTO, Project.class);
         project.setAddTime(new Date());
@@ -38,6 +45,12 @@ public class ProjectServiceImpl extends ServiceImpl<ProjectMapper, Project> impl
         project.setEditUser(egdUser.getId());
         project.setEditUserName(egdUser.getNickname());
         super.save(project);
+        // 构建文件资源库
+        try {
+            this.repositoryService.createProjectRepository(egdUser, project.getId(), project.getName());
+        } catch (Exception e) {
+            throw new SweetMessageException("资源库创建失败，请检查资源库文件路径配置是否正确！");
+        }
         return project;
     }
 
