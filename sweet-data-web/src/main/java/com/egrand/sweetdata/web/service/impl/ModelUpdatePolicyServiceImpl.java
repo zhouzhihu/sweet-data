@@ -10,6 +10,7 @@ import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.repository.dto.RepositoryCategoryBaseDTO;
 import com.egrand.sweetdata.core.provider.repository.service.RepositoryProviderService;
+import com.egrand.sweetdata.core.utils.SpringContextHolder;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelUpdatePolicyMapper;
 import com.egrand.sweetdata.web.model.dto.ModelUpdatePolicyUpdateDTO;
@@ -37,9 +38,6 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
 
     @Autowired
     private RepositoryProviderService repositoryProviderService;
-
-    @Autowired
-    private ModelService modelService;
 
     @Autowired
     private ProjectCategoryService projectCategoryService;
@@ -84,7 +82,8 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
         // 如果前端未设置资源库，则加载模型所属项目的默认仓库
         if (StrUtil.isEmpty(modelUpdatePolicyUpdateDTO.getRepositoryId())) {
             // 根据模型获取项目默认资源库
-            Model model = this.modelService.getById(modelId);
+            ModelService modelService = SpringContextHolder.getBean(ModelService.class);
+            Model model = modelService.getById(modelId);
             if (null != model) {
                 ProjectCategory projectCategory = this.projectCategoryService.getById(model.getProjectCategoryId());
                 if (null != projectCategory) {
