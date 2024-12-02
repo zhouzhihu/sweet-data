@@ -3,7 +3,7 @@ package com.egrand.sweetdata.kettle.server.utils;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import com.egrand.sweetdata.core.provider.script.FieldValidation;
-import com.egrand.sweetdata.kettle.dto.ParameterDefinition;
+import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.ObjectLocationSpecificationMethod;
 import org.pentaho.di.core.database.DatabaseMeta;

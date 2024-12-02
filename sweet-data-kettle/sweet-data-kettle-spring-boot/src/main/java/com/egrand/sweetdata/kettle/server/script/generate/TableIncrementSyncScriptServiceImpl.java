@@ -1,14 +1,9 @@
 package com.egrand.sweetdata.kettle.server.script.generate;
 
-import cn.hutool.core.util.StrUtil;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
-import com.egrand.sweetdata.core.exception.SweetMessageException;
-import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
-import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
-import com.egrand.sweetdata.kettle.dto.ParameterDefinition;
+import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
-import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
 import com.egrand.sweetdata.kettle.server.utils.ScriptUtils;
 import org.pentaho.di.base.AbstractMeta;
 import org.pentaho.di.core.database.DatabaseMeta;
@@ -16,11 +11,9 @@ import org.pentaho.di.job.JobMeta;
 import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransMeta;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
 

@@ -11,7 +11,7 @@ import com.egrand.sweetdata.core.provider.script.dto.*;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.DiCanstant;
 import com.egrand.sweetdata.core.utils.FileUtil;
-import com.egrand.sweetdata.kettle.dto.ParameterDefinition;
+import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
 import com.egrand.sweetdata.kettle.server.utils.ScriptUtils;
 import org.pentaho.di.base.AbstractMeta;

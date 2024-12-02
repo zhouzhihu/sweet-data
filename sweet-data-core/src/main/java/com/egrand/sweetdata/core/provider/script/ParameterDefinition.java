@@ -1,4 +1,4 @@
-package com.egrand.sweetdata.kettle.dto;
+package com.egrand.sweetdata.core.provider.script;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
