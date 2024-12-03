@@ -2,6 +2,7 @@ package com.egrand.sweetdata.core.provider.script.dto;
 
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.script.FieldValidation;
+import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import lombok.Data;
 import java.util.List;
 import java.util.Map;
@@ -71,4 +72,9 @@ public class DiScriptValidatorDTO {
      * 批量提交个数
      */
     private int commitSize;
+
+    /**
+     * 脚本参数
+     */
+    private List<ParameterDefinition> parameterDefinitionList;
 }

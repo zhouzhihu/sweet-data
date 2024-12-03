@@ -262,10 +262,6 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         String loopExecuteJobName = "loop_validate_execute_" + diScriptValidatorDTO.getName();
         // 分页执行转换流程名称
         String executeByPageTransName = "execute_page_validate_" + diScriptValidatorDTO.getName();
-        // 设置运行参数
-        List<ParameterDefinition> parameterDefinitionList = new ArrayList<>();
-        parameterDefinitionList.add(new ParameterDefinition("PAGES", "", "总页数"));
-        parameterDefinitionList.add(new ParameterDefinition("LIMIT", "", "每页记录数"));
 
         //******************************************************************
         // 创建分页执行转换流程
@@ -290,7 +286,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         //******************************************************************
         // 生成kettle工作/转换，保存到资源库，并返回相关信息
         AbstractMeta a =  ScriptUtils.createPageExecuteMainJob(abstractRepository, diScriptValidatorDTO.getName(),
-                directoryPath, publicDirectoryPath, queryPageTransName, loopExecuteJobName, parameterDefinitionList);
+                directoryPath, publicDirectoryPath, queryPageTransName, loopExecuteJobName, diScriptValidatorDTO.getParameterDefinitionList());
         a.setRepositoryDirectory(directory);
         a.setName(diScriptValidatorDTO.getName());
         abstractRepository.save(a, diScriptValidatorDTO.getName(), null);

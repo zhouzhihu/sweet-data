@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.core.provider.script.dto;
 
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
+import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import lombok.Data;
 
 import java.util.List;
@@ -91,4 +92,9 @@ public class DiScriptGenerationDTO {
      * 分页记录数
      */
     private Integer pageLimit;
+
+    /**
+     * 脚本参数
+     */
+    private List<ParameterDefinition> parameterDefinitionList;
 }

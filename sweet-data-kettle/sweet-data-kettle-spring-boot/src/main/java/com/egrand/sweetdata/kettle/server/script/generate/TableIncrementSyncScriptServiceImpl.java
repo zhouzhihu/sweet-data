@@ -33,10 +33,6 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         String loopExecuteJobName = "loop_execute_" + diScriptGenerationDTO.getName();
         // 分页执行转换流程名称
         String executeByPageTransName = "execute_by_page_" + diScriptGenerationDTO.getName();
-        // 设置运行参数
-        List<ParameterDefinition> parameterDefinitionList = new ArrayList<>();
-        parameterDefinitionList.add(new ParameterDefinition("PAGES", "", "总页数"));
-        parameterDefinitionList.add(new ParameterDefinition("LIMIT", "", "每页记录数"));
 
         // 创建设置值转换流程
 //        TransMeta setValuesTrans = ScriptUtils.createSetValuesTrans(setPageValueTransName);
@@ -63,7 +59,7 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         abstractRepository.save(loopExecuteJob, loopExecuteJobName, null);
 
         return ScriptUtils.createPageExecuteMainJob(abstractRepository, diScriptGenerationDTO.getName(),
-                directoryPath, publicDirectoryPath, queryPageTransName, loopExecuteJobName, parameterDefinitionList);
+                directoryPath, publicDirectoryPath, queryPageTransName, loopExecuteJobName, diScriptGenerationDTO.getParameterDefinitionList());
     }
 
     /**
