@@ -183,7 +183,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             kScriptMonitor.setEditUser(egdUser.getId());
             kScriptMonitorMapper.updateById(kScriptMonitor);
         }
-        this.executeFactory.execute(script, new Date(), null);
+//        this.executeFactory.execute(script, new Date(), null);
     }
 
     /**
@@ -214,7 +214,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         if (StringUtil.hasText(cron)) {
             this.scriptSchedulerFactory.addCronJob(script, cron);
         } else {
-            this.executeFactory.execute(script, new Date(), null);
+//            this.executeFactory.execute(script, new Date(), null);
         }
     }
 

@@ -20,10 +20,12 @@ import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderServi
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import com.egrand.sweetdata.core.provider.script.FieldValidation;
 import com.egrand.sweetdata.core.provider.script.FieldValidationService;
+import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptValidatorDTO;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
+import com.egrand.sweetdata.core.utils.Constant;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.ModelMapper;
@@ -524,13 +526,22 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         try {
             // 支持分页时，将LIMIT参数加入到运行脚本中
             Map<String, String> scriptParams = new HashMap<>();
+            // 设置运行参数
+            List<ParameterDefinition> parameterDefinitionList = new ArrayList<>();
+            // 添加默认运行参数
+            parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_SCRIPT_ID, "", "运行脚本ID"));
+            parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_LAST_EXECUTE_TIME, "", "上次执行时间"));
+            parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_CUR_EXECUTE_TIME, "", "当前执行时间"));
             if (diScriptGenerationDTO.getSplitPage()) {
                 if (null == diScriptGenerationDTO.getPageLimit() || 0 == diScriptGenerationDTO.getPageLimit().intValue())
                     throw new SweetMessageException("模型未配置分页记录数，配置错误！");
-                scriptParams.put("LIMIT", String.valueOf(diScriptGenerationDTO.getPageLimit().intValue()));
-                // TODO 这里先添加默认的总页数(Kettle循环分页次数)，待调整为kettle中自动计算
-                scriptParams.put("PAGES", "100");
+                scriptParams.put(Constant.SCRIPT_RUN_ARG_LIMIT, String.valueOf(diScriptGenerationDTO.getPageLimit().intValue()));
+                // 添加分页时总页数
+                parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_PAGES, "", "总页数"));
+                // 添加分页时每页处理的记录数
+                parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_LIMIT, "", "每页记录数"));
             }
+            diScriptGenerationDTO.setParameterDefinitionList(parameterDefinitionList);
             // 生成脚本
             DiScriptVO diScriptVO = this.scriptProviderService.generation(diScriptGenerationDTO);
             // 添加脚本任务
@@ -684,13 +695,22 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         try {
             // 支持分页时，将LIMIT参数加入到运行脚本中
             Map<String, String> scriptParams = new HashMap<>();
+            // 设置运行参数
+            List<ParameterDefinition> parameterDefinitionList = new ArrayList<>();
+            // 添加默认运行参数
+            parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_SCRIPT_ID, "", "运行脚本ID"));
+            parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_LAST_EXECUTE_TIME, "", "上次执行时间"));
+            parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_CUR_EXECUTE_TIME, "", "当前执行时间"));
             if (modelValidatePolicy.calSplitPage()) {
                 if (null == modelValidatePolicy.getPageLimit() || 0 == modelValidatePolicy.getPageLimit().intValue())
                     throw new SweetMessageException("模型未配置分页记录数，配置错误！");
-                scriptParams.put("LIMIT", String.valueOf(modelValidatePolicy.getPageLimit().intValue()));
-                // TODO 这里先添加默认的总页数(Kettle循环分页次数)，待调整为kettle中自动计算
-                scriptParams.put("PAGES", "1");
+                scriptParams.put(Constant.SCRIPT_RUN_ARG_LIMIT, String.valueOf(modelValidatePolicy.getPageLimit().intValue()));
+                // 添加分页时总页数
+                parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_PAGES, "", "总页数"));
+                // 添加分页时每页处理的记录数
+                parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_LIMIT, "", "每页记录数"));
             }
+            diScriptValidatorDTO.setParameterDefinitionList(parameterDefinitionList);
             DiScriptVO diScriptVO = this.scriptProviderService.generationValidate(diScriptValidatorDTO);
             // 添加脚本任务
             Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), Script.MODEL_SCRIPT_TYPE_VALIDATE,

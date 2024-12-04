@@ -44,6 +44,11 @@ public class DiScriptGenerationDTO {
     private String sourceEtlSql;
 
     /**
+     * 源数据分页同步SQL语句
+     */
+    private String sourceEtlPageSql;
+
+    /**
      * 目标表schema
      */
     private String targetTableSchema;

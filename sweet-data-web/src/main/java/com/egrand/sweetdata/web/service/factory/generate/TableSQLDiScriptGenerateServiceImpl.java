@@ -54,8 +54,8 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         // 设置匹配字段列
         diScriptGenerationDTO.setMatchFieldList(Arrays.asList(StrUtil.split(modelUpdatePolicy.getCompareField(), ",")));
         // 设置EtlSQL
-        // TODO 要根据SQL变量填充SQL语句，例如：最后更新时间等
         diScriptGenerationDTO.setSourceEtlSql(model.getColumnEtlSql());
+        diScriptGenerationDTO.setSourceEtlPageSql(model.getColumnEtlPageSql());
         //******************************************************************
 
         //******************************************************************
