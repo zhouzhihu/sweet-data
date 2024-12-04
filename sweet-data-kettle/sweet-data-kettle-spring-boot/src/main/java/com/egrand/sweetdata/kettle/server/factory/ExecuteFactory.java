@@ -1,6 +1,5 @@
 package com.egrand.sweetdata.kettle.server.factory;
 
-import com.alibaba.fastjson.JSON;
 import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.kettle.dto.ExecutorDTO;
@@ -13,7 +12,6 @@ import com.egrand.sweetdata.core.provider.execute.entity.SweetScript;
 import com.egrand.sweetdata.kettle.server.service.ExecutorService;
 import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.pentaho.di.core.exception.KettleException;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,17 +29,10 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
     private ExecutorService executorService;
 
     @Override
-    public void execute(SweetScript script, Date executeTime, Date nextExecuteTime) {
+    public void execute(SweetScript script, Map<String, String> runArgMap, Date executeTime, Date nextExecuteTime) {
         // 发布脚本开始事件
         this.applicationContext.publishEvent(new ScriptEvent("Script",
                 EventAction.SCRIPT_START, script.getId(), executeTime));
-        // 执行参数加入到 job 中
-        Map<String, String> params = new HashMap<>();
-        String scriptParams = script.getScriptParams();
-        if (!StringUtils.isEmpty(scriptParams)) {
-            Map jsonToMap = JSON.parseObject(scriptParams);
-            params.putAll(jsonToMap);
-        }
         Long scriptId = script.getId();
         try {
             // 创建执行参数对象
@@ -53,7 +44,7 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
             executorParam.setSafeModeEnabled(false);
             executorParam.setPreview(true);
             executorParam.setPreviewSize(100);
-            executorParam.setVariables(params);
+            executorParam.setVariables(runArgMap);
             List<ExecutorDTO> executorDTOList = new ArrayList<>();
             // 判断是执行资源库还是执行文件脚本
             switch (RunTypeEnum.getEnum(script.getExecuteType())) {
