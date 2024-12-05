@@ -45,6 +45,13 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
     }
 
     @Override
+    public Database loadPlatformDatabase() {
+        QueryWrapper<Database> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("code", "platform");
+        return this.databaseMapper.selectOne(queryWrapper);
+    }
+
+    @Override
     public Database save(EgdUser egdUser, DatabaseSaveDTO databaseSaveDTO) {
         Database database = BeanUtil.toBean(databaseSaveDTO, Database.class);
         if (databaseSaveDTO.getDsConnectorSetting() != null) {

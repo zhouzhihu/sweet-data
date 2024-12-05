@@ -27,6 +27,12 @@ public interface DatabaseService extends IService<Database> {
     Database loadByDataSourceCode(String code);
 
     /**
+     * 加载数据中台数据库
+     * @return
+     */
+    Database loadPlatformDatabase();
+
+    /**
      * 保存数据连接
      * @param egdUser 当前用户
      * @param databaseSaveDTO 数据连接信息
