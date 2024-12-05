@@ -18,17 +18,19 @@ import java.util.List;
 public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
 
     @Override
-    public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory,
+    public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory, DatabaseMeta platformDatabaseMeta,
                                  DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
                                  String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         // 目录路径
         String directoryPath = directory.getPath();
         // 公共目录路径
         String publicDirectoryPath = "/公共脚本";
-        // 公共计算总页数转换流程名称
-        String queryPageTransName = "build_page";
         // 公共设置值转换流程名称
         String setPageValueTransName = "set_page_value";
+        // 计算分页数转换流程名称
+        String queryTotalTransName = "build_total_" + diScriptGenerationDTO.getName();
+        // 计算分页数转换流程名称
+        String queryPageTransName = "build_page_" + diScriptGenerationDTO.getName();
         // 循环执行工作流程名称
         String loopExecuteJobName = "loop_execute_" + diScriptGenerationDTO.getName();
         // 分页执行转换流程名称
@@ -39,18 +41,23 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
 //        setValuesTrans.setRepositoryDirectory(directory);
 //        setValuesTrans.setName(setPageValueTransName);
 //        abstractRepository.save(setValuesTrans, setPageValueTransName, null);
+        // 创建计算总数转换流程
+        TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, etlSql, sourceDatabaseMeta);
+        queryTotalTrans.setRepositoryDirectory(directory);
+        queryTotalTrans.setName(queryTotalTransName);
+        abstractRepository.save(queryTotalTrans, queryTotalTransName, null);
+        // 创建计算分页转换流程
+        TransMeta queryPageTrans = ScriptUtils.creatQueryPageTrans(queryPageTransName, platformDatabaseMeta);
+        queryPageTrans.setRepositoryDirectory(directory);
+        queryPageTrans.setName(queryPageTransName);
+        abstractRepository.save(queryPageTrans, queryPageTransName, null);
         // 创建分页执行转换流程
         TransMeta executeByPageTrans = ScriptUtils.createExecuteSyncByPageTrans(executeByPageTransName, sourceDatabaseMeta,
-                targetDatabaseMeta, etlSql, diScriptGenerationDTO.getTargetTableSchema(),
+                targetDatabaseMeta, diScriptGenerationDTO.getSourceEtlPageSql(), diScriptGenerationDTO.getTargetTableSchema(),
                 diScriptGenerationDTO.getTargetTableName(), 1000, outputFieldList);
         executeByPageTrans.setRepositoryDirectory(directory);
         executeByPageTrans.setName(executeByPageTransName);
         abstractRepository.save(executeByPageTrans, executeByPageTransName, null);
-        // 创建计算分页转换流程
-//        TransMeta queryPageTrans = ScriptUtils.creatQueryPageTrans(queryPageTransName, targetDatabaseMeta);
-//        queryPageTrans.setRepositoryDirectory(directory);
-//        queryPageTrans.setName(queryPageTransName);
-//        abstractRepository.save(queryPageTrans, queryPageTransName, null);
         // 创建循环分页执行工作流程
         JobMeta loopExecuteJob = ScriptUtils.createLoopExecuteJob(abstractRepository, loopExecuteJobName, directoryPath,
                 publicDirectoryPath, setPageValueTransName, executeByPageTransName);
@@ -59,7 +66,7 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         abstractRepository.save(loopExecuteJob, loopExecuteJobName, null);
 
         return ScriptUtils.createPageExecuteMainJob(abstractRepository, diScriptGenerationDTO.getName(),
-                directoryPath, publicDirectoryPath, queryPageTransName, loopExecuteJobName, diScriptGenerationDTO.getParameterDefinitionList());
+                directoryPath, queryTotalTransName, queryPageTransName, loopExecuteJobName, diScriptGenerationDTO.getParameterDefinitionList());
     }
 
     /**

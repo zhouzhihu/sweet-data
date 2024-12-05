@@ -34,6 +34,11 @@ public class DiScriptValidatorDTO {
     private String sql;
 
     /**
+     * 查询表分页SQL
+     */
+    private String pageSql;
+
+    /**
      * 字段校验规则列表
      */
     private List<FieldValidation> fieldValidationList;

@@ -536,8 +536,6 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                 if (null == diScriptGenerationDTO.getPageLimit() || 0 == diScriptGenerationDTO.getPageLimit().intValue())
                     throw new SweetMessageException("模型未配置分页记录数，配置错误！");
                 scriptParams.put(Constant.SCRIPT_RUN_ARG_LIMIT, String.valueOf(diScriptGenerationDTO.getPageLimit().intValue()));
-                // 添加分页时总页数
-                parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_PAGES, "", "总页数"));
                 // 添加分页时每页处理的记录数
                 parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_LIMIT, "", "每页记录数"));
             }
@@ -609,9 +607,8 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
 
         //******************************************************************
-        // TODO 待计算SQL及分页
-        String sql = this.getModelSelectSQL(model, modelMetaDataList);
-        diScriptValidatorDTO.setSql(sql);
+        diScriptValidatorDTO.setSql(this.getModelSelectSQL(model, modelMetaDataList));
+        diScriptValidatorDTO.setPageSql(this.getModelSelectPageSQL(model, modelMetaDataList));
         //******************************************************************
 
         //******************************************************************
@@ -676,6 +673,12 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
         // 设置校验数据连接
         Map<String, DatasourceDTO> datasourceDTOMap = new HashMap<>();
+        // 设置数据中台数据库连接
+        Database platformDatabase = this.databaseService.loadPlatformDatabase();
+        if (null == platformDatabase)
+            throw new SweetMessageException("数据中台数据库未配置，请在数据连接中配置！");
+        datasourceDTOMap.put("platform", platformDatabase.toDatasourceDTO());
+        // 设置校验数据连接
         Database targetDatabase = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
         if (null == targetDatabase)
             throw new SweetMessageException("模型目标数据库配置错误！");
@@ -705,8 +708,6 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
                 if (null == modelValidatePolicy.getPageLimit() || 0 == modelValidatePolicy.getPageLimit().intValue())
                     throw new SweetMessageException("模型未配置分页记录数，配置错误！");
                 scriptParams.put(Constant.SCRIPT_RUN_ARG_LIMIT, String.valueOf(modelValidatePolicy.getPageLimit().intValue()));
-                // 添加分页时总页数
-                parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_PAGES, "", "总页数"));
                 // 添加分页时每页处理的记录数
                 parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_LIMIT, "", "每页记录数"));
             }
@@ -761,6 +762,29 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         } else {
             stringBuilder.append(" from  " + schema + "." + tableName);
         }
+        return stringBuilder.toString();
+    }
+
+    /**
+     * TODO 待完善不同数据库生成分页
+     * @param model
+     * @param modelMetaDataList
+     * @return
+     */
+    private String getModelSelectPageSQL(Model model, List<ModelMetaData> modelMetaDataList) {
+        String schema = model.getTableSchema();
+        String tableName = model.getTableName();
+        StringBuilder stringBuilder = new StringBuilder("select ");
+        for (int i = 0, size = modelMetaDataList.size(); i < size; i++) {
+            stringBuilder.append(modelMetaDataList.get(i).getColumnName() + ",");
+        }
+        stringBuilder.deleteCharAt(stringBuilder.length() - 1);
+        if (StringUtils.isEmpty(schema)) {
+            stringBuilder.append(" from  " + tableName);
+        } else {
+            stringBuilder.append(" from  " + schema + "." + tableName);
+        }
+        stringBuilder.append(" limit ${START}, ${LIMIT}");
         return stringBuilder.toString();
     }
 }

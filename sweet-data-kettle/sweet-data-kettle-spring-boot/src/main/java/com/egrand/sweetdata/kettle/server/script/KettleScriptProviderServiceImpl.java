@@ -168,6 +168,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         if (null == datasourceDTOMap || datasourceDTOMap.size() == 0
                 || !datasourceDTOMap.containsKey("source") || !datasourceDTOMap.containsKey("target"))
             throw new SweetMessageException("源数据连接或目标数据连接不存在，不能生成脚本！");
+        DatabaseMeta platformDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("platform")));
         DatabaseMeta sourceDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("source")));
         DatabaseMeta targetDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("target")));
         // 检查输出字段配置
@@ -192,7 +193,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
 
         //******************************************************************
         // 调用服务Service，生成kettle工作/转换，保存到资源库，并返回相关信息
-        AbstractMeta a = syncScriptService.generate(abstractRepository, directory,
+        AbstractMeta a = syncScriptService.generate(abstractRepository, directory, platformDatabaseMeta,
                 sourceDatabaseMeta, targetDatabaseMeta, outputFieldList, etlSql,
                 diScriptGenerationDTO);
         a.setRepositoryDirectory(directory);
@@ -229,12 +230,17 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
                 || !datasourceDTOMap.containsKey("validateFailed"))
             throw new SweetMessageException("校验源数据连接、校验成功数据连接和校验失败数据连接不存在，不能生成校验脚本！");
         DatabaseMeta validateDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("validate")));
+        DatabaseMeta platformDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("platform")));
         DatabaseMeta validateSuccessDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("validateSuccess")));
         DatabaseMeta validateFailedDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("validateFailed")));
         // 检查是否存在SQL
         String sql = diScriptValidatorDTO.getSql();
         if (StrUtil.isEmpty(sql)) {
             throw new SweetMessageException("获取校验表SQL为空，不能生成校验脚本！");
+        }
+        String pageSql = diScriptValidatorDTO.getPageSql();
+        if (StrUtil.isEmpty(sql)) {
+            throw new SweetMessageException("获取校验表分页SQL为空，不能生成校验脚本！");
         }
         // 检查是否存在校验字段
         List<FieldValidation> fieldValidationList = diScriptValidatorDTO.getFieldValidationList();
@@ -254,21 +260,39 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         String directoryPath = directory.getPath();
         // 公共目录路径
         String publicDirectoryPath = "/公共脚本";
-        // 公共计算总页数转换流程名称
-        String queryPageTransName = "build_page";
         // 公共设置值转换流程名称
         String setPageValueTransName = "set_page_value";
+        // 计算分页数转换流程名称
+        String queryTotalTransName = "build_total_" + diScriptValidatorDTO.getName();
+        // 计算分页数转换流程名称
+        String queryPageTransName = "build_page_" + diScriptValidatorDTO.getName();
         // 循环执行工作流程名称
         String loopExecuteJobName = "loop_validate_execute_" + diScriptValidatorDTO.getName();
         // 分页执行转换流程名称
         String executeByPageTransName = "execute_page_validate_" + diScriptValidatorDTO.getName();
 
         //******************************************************************
+        // 创建计算总数转换流程
+        TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, sql, validateDatabaseMeta);
+        queryTotalTrans.setRepositoryDirectory(directory);
+        queryTotalTrans.setName(queryTotalTransName);
+        abstractRepository.save(queryTotalTrans, queryTotalTransName, null);
+        //******************************************************************
+
+        //******************************************************************
+        // 创建计算分页转换流程
+        TransMeta queryPageTrans = ScriptUtils.creatQueryPageTrans(queryPageTransName, platformDatabaseMeta);
+        queryPageTrans.setRepositoryDirectory(directory);
+        queryPageTrans.setName(queryPageTransName);
+        abstractRepository.save(queryPageTrans, queryPageTransName, null);
+        //******************************************************************
+
+        //******************************************************************
         // 创建分页执行转换流程
         TransMeta executeByPageTrans = ScriptUtils.createExecuteValidateByPageTrans(executeByPageTransName, validateDatabaseMeta,
                 validateSuccessDatabaseMeta, diScriptValidatorDTO.getValidateSuccessTableSchema(), diScriptValidatorDTO.getValidateSuccessTableName(),
                 validateFailedDatabaseMeta, diScriptValidatorDTO.getValidateFailedTableSchema(), diScriptValidatorDTO.getValidateFailedTableName(),
-                sql, fieldList, fieldValidationList, diScriptValidatorDTO.getCommitSize());
+                pageSql, fieldList, fieldValidationList, diScriptValidatorDTO.getCommitSize());
         executeByPageTrans.setRepositoryDirectory(directory);
         executeByPageTrans.setName(executeByPageTransName);
         abstractRepository.save(executeByPageTrans, executeByPageTransName, null);
@@ -284,9 +308,8 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         //******************************************************************
 
         //******************************************************************
-        // 生成kettle工作/转换，保存到资源库，并返回相关信息
         AbstractMeta a =  ScriptUtils.createPageExecuteMainJob(abstractRepository, diScriptValidatorDTO.getName(),
-                directoryPath, publicDirectoryPath, queryPageTransName, loopExecuteJobName, diScriptValidatorDTO.getParameterDefinitionList());
+                directoryPath, queryTotalTransName, queryPageTransName, loopExecuteJobName, diScriptValidatorDTO.getParameterDefinitionList());
         a.setRepositoryDirectory(directory);
         a.setName(diScriptValidatorDTO.getName());
         abstractRepository.save(a, diScriptValidatorDTO.getName(), null);

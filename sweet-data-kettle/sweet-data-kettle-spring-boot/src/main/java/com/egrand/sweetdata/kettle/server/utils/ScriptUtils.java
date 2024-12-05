@@ -43,16 +43,14 @@ public class ScriptUtils {
      * @param abstractRepository 资源库对象
      * @param name 工作名称
      * @param directoryPath 目录路径
-     * @param queryPageDirecrotyPath 查询总页数转换所在路径
      * @param queryPageTransName 查询总页数转换名称
      * @param loopExecuteJobName 循环执行工作名称
      * @param parameterDefinitionList 参数定义列表
      * @return JobMeta
      */
     public static JobMeta createPageExecuteMainJob(AbstractRepository abstractRepository, String name,
-                                                     String directoryPath, String queryPageDirecrotyPath,
-                                                     String queryPageTransName, String loopExecuteJobName,
-                                                     List<ParameterDefinition> parameterDefinitionList) throws Exception {
+                                                   String directoryPath, String queryTotalTransName, String queryPageTransName,
+                                                   String loopExecuteJobName, List<ParameterDefinition> parameterDefinitionList) throws Exception {
         //******************************************************************
         // 构建JobMeta基本信息
         JobMeta jobMeta = new JobMeta();
@@ -76,8 +74,19 @@ public class ScriptUtils {
         //******************************************************************
 
         //******************************************************************
-        // 第二步创建获取分页节点
-        JobEntryCopy queryPage = new JobEntryCopy(createJobEntryTrans(abstractRepository, queryPageDirecrotyPath, queryPageTransName));
+        // 第二步创建获取总数节点
+        JobEntryCopy queryTotal = new JobEntryCopy(createJobEntryTrans(abstractRepository, directoryPath, queryTotalTransName));
+        // 设置job中的转换名称
+        queryTotal.setName(queryTotalTransName);
+        queryTotal.setDrawn(true);
+        // 这个一定要加，不然会报错空指针异常
+        queryTotal.setLocation(304, 160);
+        jobMeta.addJobEntry(queryTotal);
+        //******************************************************************
+
+        //******************************************************************
+        // 第三步创建获取分页节点
+        JobEntryCopy queryPage = new JobEntryCopy(createJobEntryTrans(abstractRepository, directoryPath, queryPageTransName));
         // 设置job中的转换名称
         queryPage.setName(queryPageTransName);
         queryPage.setDrawn(true);
@@ -107,7 +116,8 @@ public class ScriptUtils {
 
         //******************************************************************
         // 创建节点连接
-        jobMeta.addJobHop(new JobHopMeta(start, queryPage));
+        jobMeta.addJobHop(new JobHopMeta(start, queryTotal));
+        jobMeta.addJobHop(new JobHopMeta(queryTotal, queryPage));
         jobMeta.addJobHop(new JobHopMeta(queryPage, loopExecute));
         jobMeta.addJobHop(new JobHopMeta(loopExecute, success));
         //******************************************************************
@@ -117,27 +127,85 @@ public class ScriptUtils {
     /**
      * 创建计算分页转换流程
      * @param name 名称
-     * @param databaseMeta 数据结构
+     * @param etlSql 同步SQL
+     * @param sourceDatabaseMeta 源数据库
      * @return 计算分页转换流程
      */
-    public static TransMeta creatQueryPageTrans(String name, DatabaseMeta databaseMeta) {
+    public static TransMeta creatQueryTotalTrans(String name, String etlSql, DatabaseMeta sourceDatabaseMeta) {
         //******************************************************************
         // 构建TransMeta基本信息
         TransMeta transMeta = new TransMeta();
         // 设置转化的名称
         transMeta.setName(name);
         // 添加转换的数据库连接
-        transMeta.addDatabase(databaseMeta);
+        transMeta.addDatabase(sourceDatabaseMeta);
         // registry是给每个步骤生成一个标识Id用
         PluginRegistry registry = PluginRegistry.getInstance();
         //******************************************************************
 
         //******************************************************************
-        // 第一个表输入步骤
+        // 第一步查询同步数据总数
+        TableInputMeta totalTableInput = new TableInputMeta();
+        // 给表输入添加一个DatabaseMeta连接数据库
+        totalTableInput.setDatabaseMeta(sourceDatabaseMeta);
+        totalTableInput.setSQL("select count(1) as total from (" + etlSql + ") tmp;");
+        // 替换SQL里面的变量
+        totalTableInput.setVariableReplacementActive(true);
+        String totalTableInputPluginId = registry.getPluginId(StepPluginType.class, totalTableInput);
+        // 添加TableInputMeta到转换中
+        StepMeta totalTableInputMetaStep = new StepMeta(totalTableInputPluginId, "查询同步数据总数", totalTableInput);
+        // 给步骤添加在spoon工具中的显示位置
+        totalTableInputMetaStep.setDraw(true);
+        totalTableInputMetaStep.setLocation(336, 336);
+        transMeta.addStep(totalTableInputMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第二步设置数据总数变量
+        SetVariableMeta setVariable = new SetVariableMeta();
+        setVariable.setFieldName(new String[] { "total" });
+        setVariable.setVariableName(new String[] { "TOTAL" });
+        setVariable.setVariableType(new int[] { 3 });
+        setVariable.setDefaultValue(new String[] { "0" });
+        String setVariablePluginId = registry.getPluginId(StepPluginType.class, setVariable);
+        // 添加SetVariableMeta到转换中
+        StepMeta setVariableMetaStep = new StepMeta(setVariablePluginId, "设置数据总数变量", setVariable);
+        // 给步骤添加在spoon工具中的显示位置
+        setVariableMetaStep.setDraw(true);
+        setVariableMetaStep.setLocation(608, 336);
+        transMeta.addStep(setVariableMetaStep);
+        //******************************************************************
+        //******************************************************************
+        //添加HOP
+        transMeta.addTransHop(new TransHopMeta(totalTableInputMetaStep, setVariableMetaStep));
+        //******************************************************************
+        return transMeta;
+    }
+
+    /**
+     * 创建计算分页转换流程
+     * @param name 名称
+     * @param platformDatabaseMeta 数据中台数据库
+     * @return 计算分页转换流程
+     */
+    public static TransMeta creatQueryPageTrans(String name, DatabaseMeta platformDatabaseMeta) {
+        //******************************************************************
+        // 构建TransMeta基本信息
+        TransMeta transMeta = new TransMeta();
+        // 设置转化的名称
+        transMeta.setName(name);
+        // 添加转换的数据库连接
+        transMeta.addDatabase(platformDatabaseMeta);
+        // registry是给每个步骤生成一个标识Id用
+        PluginRegistry registry = PluginRegistry.getInstance();
+        //******************************************************************
+
+        //******************************************************************
+        // 第三步计算分页列表
         TableInputMeta sourceTableInput = new TableInputMeta();
         // 给表输入添加一个DatabaseMeta连接数据库
-        sourceTableInput.setDatabaseMeta(databaseMeta);
-        sourceTableInput.setSQL("select page, (page -1)*${LIMIT} as start from page where page <= ${PAGES}");
+        sourceTableInput.setDatabaseMeta(platformDatabaseMeta);
+        sourceTableInput.setSQL("select page, (page -1)*${LIMIT} as start from page where page <= (select case when MOD(${TOTAL},${LIMIT}) = 0 then ${TOTAL}/${LIMIT} else ${TOTAL}/${LIMIT} + 1 end from dual)");
         // 替换SQL里面的变量
         sourceTableInput.setVariableReplacementActive(true);
         String sourceTableInputPluginId = registry.getPluginId(StepPluginType.class, sourceTableInput);
@@ -145,19 +213,19 @@ public class ScriptUtils {
         StepMeta sourceTableInputMetaStep = new StepMeta(sourceTableInputPluginId, "计算分页列表", sourceTableInput);
         // 给步骤添加在spoon工具中的显示位置
         sourceTableInputMetaStep.setDraw(true);
-        sourceTableInputMetaStep.setLocation(336, 272);
+        sourceTableInputMetaStep.setLocation(736, 336);
         transMeta.addStep(sourceTableInputMetaStep);
         //******************************************************************
 
         //******************************************************************
-        // 第二个复制记录到记过步骤
+        // 第四步复制记录到记过步骤
         RowsToResultMeta rowsToResult = new RowsToResultMeta();
         String rowsToResultPluginId = registry.getPluginId(StepPluginType.class, rowsToResult);
         // 添加TableInputMeta到转换中
         StepMeta rowsToResultMetaStep = new StepMeta(rowsToResultPluginId, "复制记录到结果", rowsToResult);
         // 给步骤添加在spoon工具中的显示位置
         rowsToResultMetaStep.setDraw(true);
-        rowsToResultMetaStep.setLocation(624, 272);
+        rowsToResultMetaStep.setLocation(912, 336);
         transMeta.addStep(rowsToResultMetaStep);
         //******************************************************************
 

@@ -58,9 +58,17 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         diScriptGenerationDTO.setSourceEtlPageSql(model.getColumnEtlPageSql());
         //******************************************************************
 
+        Map<String, DatasourceDTO> datasourceDTOMap = new HashMap<>();
+        //******************************************************************
+        // 设置数据中台数据库连接
+        Database platformDatabase = this.databaseService.loadPlatformDatabase();
+        if (null == platformDatabase)
+            throw new SweetMessageException("数据中台数据库未配置，请在数据连接中配置！");
+        datasourceDTOMap.put("platform", platformDatabase.toDatasourceDTO());
+        //******************************************************************
+
         //******************************************************************
         // 查找目标数据连接
-        Map<String, DatasourceDTO> datasourceDTOMap = new HashMap<>();
         Database targetDatabase = this.databaseService.loadByDataSourceCode(model.getDatabaseCode());
         if (null == targetDatabase)
             throw new SweetMessageException("模型目标数据库配置错误！");
@@ -87,9 +95,10 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         if (null == sourceDatabase)
             throw new SweetMessageException("模型源数据库配置错误！");
         datasourceDTOMap.put("source", sourceDatabase.toDatasourceDTO());
+        //******************************************************************
+
         // 设置所有数据连接
         diScriptGenerationDTO.setDatasourceDTOList(datasourceDTOMap);
-        //******************************************************************
 
         return diScriptGenerationDTO;
     }

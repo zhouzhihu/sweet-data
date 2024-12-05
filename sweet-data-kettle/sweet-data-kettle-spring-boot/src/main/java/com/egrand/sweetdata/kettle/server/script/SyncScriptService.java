@@ -17,6 +17,7 @@ public interface SyncScriptService {
      * 生成转换脚本
      * @param abstractRepository 资源库
      * @param directory 资源库目录
+     * @param platformDatabaseMeta 数据中台数据库
      * @param sourceDatabaseMeta 源数据库
      * @param targetDatabaseMeta 目标数据库
      * @param outputFieldList 输出字段配置
@@ -25,7 +26,7 @@ public interface SyncScriptService {
      * @return
      * @throws Exception
      */
-    AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory,
+    AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory, DatabaseMeta platformDatabaseMeta,
                           DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
                           String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
 

@@ -31,7 +31,7 @@ import java.util.Map;
 public class TableSyncScriptServiceImpl implements SyncScriptService {
 
     @Override
-    public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory,
+    public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory, DatabaseMeta platformDatabaseMeta,
                                  DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
                                  String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         List<String> matchFieldList = diScriptGenerationDTO.getMatchFieldList();
