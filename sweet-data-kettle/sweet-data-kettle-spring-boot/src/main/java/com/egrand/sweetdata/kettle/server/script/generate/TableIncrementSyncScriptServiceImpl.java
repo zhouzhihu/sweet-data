@@ -28,13 +28,13 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         // 公共设置值转换流程名称
         String setPageValueTransName = "set_page_value";
         // 计算分页数转换流程名称
-        String queryTotalTransName = "build_total_" + diScriptGenerationDTO.getName();
+        String queryTotalTransName = diScriptGenerationDTO.getName() + "_build_total";
         // 计算分页数转换流程名称
-        String queryPageTransName = "build_page_" + diScriptGenerationDTO.getName();
+        String queryPageTransName = diScriptGenerationDTO.getName() + "_build_page";
         // 循环执行工作流程名称
-        String loopExecuteJobName = "loop_execute_" + diScriptGenerationDTO.getName();
+        String loopExecuteJobName = diScriptGenerationDTO.getName() + "_loop_execute";
         // 分页执行转换流程名称
-        String executeByPageTransName = "execute_by_page_" + diScriptGenerationDTO.getName();
+        String executeByPageTransName = diScriptGenerationDTO.getName() + "_execute_by_page";
 
         // 创建设置值转换流程
 //        TransMeta setValuesTrans = ScriptUtils.createSetValuesTrans(setPageValueTransName);

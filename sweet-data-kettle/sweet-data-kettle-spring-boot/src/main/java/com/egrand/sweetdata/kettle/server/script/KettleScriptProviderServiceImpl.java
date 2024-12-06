@@ -263,13 +263,13 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         // 公共设置值转换流程名称
         String setPageValueTransName = "set_page_value";
         // 计算分页数转换流程名称
-        String queryTotalTransName = "build_total_" + diScriptValidatorDTO.getName();
+        String queryTotalTransName = diScriptValidatorDTO.getName() + "_build_total";
         // 计算分页数转换流程名称
-        String queryPageTransName = "build_page_" + diScriptValidatorDTO.getName();
+        String queryPageTransName = diScriptValidatorDTO.getName() + "_build_page";
         // 循环执行工作流程名称
-        String loopExecuteJobName = "loop_validate_execute_" + diScriptValidatorDTO.getName();
+        String loopExecuteJobName = diScriptValidatorDTO.getName() + "_loop_validate_execute";
         // 分页执行转换流程名称
-        String executeByPageTransName = "execute_page_validate_" + diScriptValidatorDTO.getName();
+        String executeByPageTransName = diScriptValidatorDTO.getName() + "_execute_page_validate";
 
         //******************************************************************
         // 创建计算总数转换流程
