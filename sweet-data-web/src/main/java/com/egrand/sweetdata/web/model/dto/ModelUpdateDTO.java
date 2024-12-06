@@ -35,9 +35,6 @@ public class ModelUpdateDTO {
     @ApiModelProperty(value = "ETL SQL语句")
     private String columnEtlSql;
 
-    @ApiModelProperty(value = "分页ETL语句")
-    private String columnEtlPageSql;
-
     @ApiModelProperty(value = "表结构列表")
     private List<ModelMetaDataUpdateDTO> modelMetaDataUpdateDTOList;
 

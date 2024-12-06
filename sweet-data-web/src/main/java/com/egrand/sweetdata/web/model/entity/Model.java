@@ -48,9 +48,6 @@ public class Model {
     @TableField("column_etl_sql")
     private String columnEtlSql;
 
-    @TableField("column_etl_page_sql")
-    private String columnEtlPageSql;
-
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     @TableField("add_time")
     private Date addTime;
