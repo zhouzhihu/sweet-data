@@ -784,7 +784,7 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         } else {
             stringBuilder.append(" from  " + schema + "." + tableName);
         }
-        stringBuilder.append(" limit ${START}, ${LIMIT}");
+        stringBuilder.append(" limit ${OFFSET}, ${LIMIT}");
         return stringBuilder.toString();
     }
 }

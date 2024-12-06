@@ -205,7 +205,7 @@ public class ScriptUtils {
         TableInputMeta sourceTableInput = new TableInputMeta();
         // 给表输入添加一个DatabaseMeta连接数据库
         sourceTableInput.setDatabaseMeta(platformDatabaseMeta);
-        sourceTableInput.setSQL("select page, (page -1)*${LIMIT} as start from page where page <= (select case when MOD(${TOTAL},${LIMIT}) = 0 then ${TOTAL}/${LIMIT} else ${TOTAL}/${LIMIT} + 1 end from dual)");
+        sourceTableInput.setSQL("select page, (page -1)*${LIMIT} as offset from page where page <= (select case when MOD(${TOTAL},${LIMIT}) = 0 then ${TOTAL}/${LIMIT} else ${TOTAL}/${LIMIT} + 1 end from dual)");
         // 替换SQL里面的变量
         sourceTableInput.setVariableReplacementActive(true);
         String sourceTableInputPluginId = registry.getPluginId(StepPluginType.class, sourceTableInput);
@@ -397,8 +397,8 @@ public class ScriptUtils {
         fieldDefinition.setFieldPrecision(0);
         fieldDefinition.setTrimType(0);
         GetVariableMeta.FieldDefinition startFieldDefinition = new GetVariableMeta.FieldDefinition();
-        startFieldDefinition.setFieldName("START");
-        startFieldDefinition.setVariableString("${START}");
+        startFieldDefinition.setFieldName("OFFSET");
+        startFieldDefinition.setVariableString("${OFFSET}");
         startFieldDefinition.setFieldType(5);
         startFieldDefinition.setFieldFormat("");
         startFieldDefinition.setCurrency("");
@@ -498,8 +498,8 @@ public class ScriptUtils {
         fieldDefinition.setFieldPrecision(0);
         fieldDefinition.setTrimType(0);
         GetVariableMeta.FieldDefinition startFieldDefinition = new GetVariableMeta.FieldDefinition();
-        startFieldDefinition.setFieldName("START");
-        startFieldDefinition.setVariableString("${START}");
+        startFieldDefinition.setFieldName("OFFSET");
+        startFieldDefinition.setVariableString("${OFFSET}");
         startFieldDefinition.setFieldType(5);
         startFieldDefinition.setFieldFormat("");
         startFieldDefinition.setCurrency("");
