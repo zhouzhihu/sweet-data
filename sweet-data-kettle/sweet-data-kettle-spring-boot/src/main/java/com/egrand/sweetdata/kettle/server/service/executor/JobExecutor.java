@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.kettle.server.service.executor;
 
+import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.kettle.bean.SystemVariablesBean;
 import com.egrand.sweetdata.kettle.server.properties.SystemVariableProperties;
 import com.egrand.sweetdata.kettle.utils.AviatorUtils;
@@ -7,12 +8,20 @@ import com.egrand.sweetdata.kettle.variable.EngineSystemVariables;
 import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import org.pentaho.di.ExecutionConfiguration;
 import org.pentaho.di.core.Const;
+import org.pentaho.di.core.Result;
 import org.pentaho.di.core.exception.KettleException;
 import org.pentaho.di.core.logging.*;
 import org.pentaho.di.i18n.BaseMessages;
 import org.pentaho.di.job.Job;
 import org.pentaho.di.job.JobAdapter;
+import org.pentaho.di.job.JobEntryListener;
 import org.pentaho.di.job.JobMeta;
+import org.pentaho.di.job.entries.trans.JobEntryTrans;
+import org.pentaho.di.job.entry.JobEntryCopy;
+import org.pentaho.di.job.entry.JobEntryInterface;
+import org.pentaho.di.trans.step.StepInterface;
+import org.pentaho.di.trans.step.StepMetaDataCombi;
+import org.pentaho.di.trans.step.StepStatus;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -63,6 +72,11 @@ public class JobExecutor implements Executor {
      */
     private Date startDate = new Date();
 
+    /**
+     * 转换执行步骤(key：转换名称;value：执行步骤)
+     */
+    private Map<String, List<TransExecutorStepDTO>> transStepMap = new HashMap<>();
+
     public JobExecutor(JobMeta jobMeta) {
         this.jobMeta = jobMeta;
     }
@@ -109,7 +123,13 @@ public class JobExecutor implements Executor {
             }
 
             //  创建Job
-            job = new Job(executorParam.getRep(), jobMeta);
+            String spoonLogObjectId = UUID.randomUUID().toString();
+            SimpleLoggingObject spoonLoggingObject = new SimpleLoggingObject(Thread.currentThread().getName() + "-" + Thread.currentThread().getId()
+                    , LoggingObjectType.SPOON, null);
+            spoonLoggingObject.setContainerObjectId(spoonLogObjectId);
+            spoonLoggingObject.setLogLevel(executionConfiguration.getLogLevel());
+
+            job = new Job(executorParam.getRep(), jobMeta, spoonLoggingObject);
             job.setLogLevel(executionConfiguration.getLogLevel());
             if (job != null) {
                 job.getLogChannel().logBasic("正在启动工作");
@@ -185,6 +205,74 @@ public class JobExecutor implements Executor {
                     job.getLogChannel().logBasic("工作执行完成，耗时{0}秒", (System.currentTimeMillis() - startDate.getTime()) / 1000);
                 }
             });
+            job.setInteractive(true);
+            job.addJobEntryListener(new JobEntryListener() {
+                @Override
+                public void beforeExecution(Job job, JobEntryCopy jobEntryCopy, JobEntryInterface jobEntryInterface) {
+
+                }
+
+                @Override
+                public void afterExecution(Job job, JobEntryCopy jobEntryCopy, JobEntryInterface jobEntryInterface, Result result) {
+                    if ( jobEntryInterface instanceof JobEntryTrans) {
+                        JobEntryTrans jobEntryTrans = (JobEntryTrans)jobEntryInterface;
+                        String transName = jobEntryTrans.getTransname();
+                        List<TransExecutorStepDTO> transExecutorStepDTOList = buildStepStatus(jobEntryTrans);
+                        if (null != transExecutorStepDTOList && transExecutorStepDTOList.size() != 0) {
+                            if (transStepMap.containsKey(transName)) {
+                                transStepMap.get(transName).addAll(transExecutorStepDTOList);
+                            } else {
+                                transStepMap.put(transName, buildStepStatus(jobEntryTrans));
+                            }
+                        }
+                    }
+                }
+
+                /**
+                 * 构建所有步骤状态
+                 *
+                 * @param jobEntryTrans JobEntryTrans
+                 * @return ArrayList
+                 */
+                private List<TransExecutorStepDTO> buildStepStatus(JobEntryTrans jobEntryTrans) {
+                    if (jobEntryTrans == null || jobEntryTrans.getTrans() == null) {
+                        return null;
+                    }
+
+                    final List<StepMetaDataCombi> steps = jobEntryTrans.getTrans().getSteps();
+
+                    List<TransExecutorStepDTO> executorSteps = new ArrayList<>(steps.size());
+
+                    // 循环步骤
+                    for (StepMetaDataCombi stepMetaDataCombi : steps) {
+                        final StepInterface step = stepMetaDataCombi.step;
+
+                        // 创建步骤状态对象
+                        StepStatus stepStatus = new StepStatus(step);
+                        // 构建步骤信息
+                        final String stepname = step.getStepname();
+                        final TransExecutorStepDTO executorStep = TransExecutorStepDTO.builder()
+                                .stepName(stepname)
+                                .priority(stepStatus.getPriority())
+                                .linesCopy(stepStatus.getCopy())
+                                .linesInput(stepStatus.getLinesInput())
+                                .linesOutput(stepStatus.getLinesOutput())
+                                .linesRead(stepStatus.getLinesRead())
+                                .linesOutput(stepStatus.getLinesOutput())
+                                .linesUpdated(stepStatus.getLinesUpdated())
+                                .linesRejected(stepStatus.getLinesRejected())
+                                .stepExecutionStatus(step.getStatus().name())
+                                .statusDescription(stepStatus.getStatusDescription())
+                                .seconds(stepStatus.getSeconds())
+                                .speed(stepStatus.getSpeed())
+                                .errors(stepStatus.getErrors()).build();
+
+                        executorSteps.add(executorStep);
+                    }
+
+                    return executorSteps;
+                }
+            });
             job.start();
         } catch (Exception e) {
             // 线程启动失败，停止所有作业
@@ -252,5 +340,9 @@ public class JobExecutor implements Executor {
 
     public void setDatasourceId(String datasourceId) {
         this.datasourceId = datasourceId;
+    }
+
+    public Map<String, List<TransExecutorStepDTO>> getTransStepMap() {
+        return transStepMap;
     }
 }

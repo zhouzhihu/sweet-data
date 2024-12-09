@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.kettle.server.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.egrand.sweetdata.core.interceptor.ResultBody;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.kettle.dto.ExecutorDTO;
@@ -215,9 +216,18 @@ public class ExecutorServiceImpl implements ExecutorService {
                         .log(logBrowser.getRealTimeLog()).build());
                 break;
             case JOB:
+                List<TransExecutorStepDTO> jobExecutePageSteps = new ArrayList<>();
+                Map<String, List<TransExecutorStepDTO>> jobStepDTOMap = ((JobExecutor) executor).getTransStepMap();
+                if (null != jobStepDTOMap && jobStepDTOMap.size() != 0) {
+                    jobStepDTOMap.forEach((key, value) -> {
+                        if (StrUtil.endWith(key, "_execute_by_page"))
+                            jobExecutePageSteps.addAll(value);
+                    });
+                }
                 resultBody = ResultBody.successDef(ExecutorDTO.builder()
                         .executorId(executorId)
                         .requestId(executorParam.getRequestId())
+                        .executorSteps(jobExecutePageSteps)
                         .errors(executor.getErrors())
                         .finished(true)
                         // 获取实时日志
