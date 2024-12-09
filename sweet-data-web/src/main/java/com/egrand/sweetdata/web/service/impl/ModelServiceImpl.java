@@ -607,8 +607,13 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         //******************************************************************
 
         //******************************************************************
-        diScriptValidatorDTO.setSql(this.getModelSelectSQL(model, modelMetaDataList));
-        diScriptValidatorDTO.setPageSql(this.getModelSelectPageSQL(model, modelMetaDataList));
+        // 设置分页和计算总量SQL
+        String etlSql = this.getModelSelectSQL(model, modelMetaDataList);
+        diScriptValidatorDTO.setSql(etlSql);
+        String etlPageSql = this.databaseService.getPageSql(model.getDatabaseCode(), etlSql);
+        diScriptValidatorDTO.setPageSql(etlPageSql);
+        String etlTotalSql = this.databaseService.getCountSql(model.getDatabaseCode(), etlSql);
+        diScriptValidatorDTO.setTotalSql(etlTotalSql);
         //******************************************************************
 
         //******************************************************************

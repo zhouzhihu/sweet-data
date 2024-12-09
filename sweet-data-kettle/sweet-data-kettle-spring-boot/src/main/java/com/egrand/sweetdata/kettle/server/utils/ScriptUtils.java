@@ -127,11 +127,11 @@ public class ScriptUtils {
     /**
      * 创建计算分页转换流程
      * @param name 名称
-     * @param etlSql 同步SQL
+     * @param etlTotalSql 计算总数同步SQL
      * @param sourceDatabaseMeta 源数据库
      * @return 计算分页转换流程
      */
-    public static TransMeta creatQueryTotalTrans(String name, String etlSql, DatabaseMeta sourceDatabaseMeta) {
+    public static TransMeta creatQueryTotalTrans(String name, String etlTotalSql, DatabaseMeta sourceDatabaseMeta) {
         //******************************************************************
         // 构建TransMeta基本信息
         TransMeta transMeta = new TransMeta();
@@ -148,7 +148,7 @@ public class ScriptUtils {
         TableInputMeta totalTableInput = new TableInputMeta();
         // 给表输入添加一个DatabaseMeta连接数据库
         totalTableInput.setDatabaseMeta(sourceDatabaseMeta);
-        totalTableInput.setSQL("select count(1) as total from (" + etlSql + ") tmp;");
+        totalTableInput.setSQL(etlTotalSql);
         // 替换SQL里面的变量
         totalTableInput.setVariableReplacementActive(true);
         String totalTableInputPluginId = registry.getPluginId(StepPluginType.class, totalTableInput);

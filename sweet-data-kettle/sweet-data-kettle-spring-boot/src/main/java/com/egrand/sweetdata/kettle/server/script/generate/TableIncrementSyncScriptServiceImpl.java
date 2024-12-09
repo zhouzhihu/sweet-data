@@ -38,7 +38,7 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
 //        setValuesTrans.setName(setPageValueTransName);
 //        abstractRepository.save(setValuesTrans, setPageValueTransName, null);
         // 创建计算总数转换流程
-        TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, diScriptGenerationDTO.getSourceEtlSql(), sourceDatabaseMeta);
+        TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, diScriptGenerationDTO.getSourceEtlTotalSql(), sourceDatabaseMeta);
         queryTotalTrans.setRepositoryDirectory(directory);
         queryTotalTrans.setName(queryTotalTransName);
         abstractRepository.save(queryTotalTrans, queryTotalTransName, null);

@@ -238,6 +238,10 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         if (StrUtil.isEmpty(sql)) {
             throw new SweetMessageException("获取校验表分页SQL为空，不能生成校验脚本！");
         }
+        String totalSql = diScriptValidatorDTO.getTotalSql();
+        if (StrUtil.isEmpty(totalSql)) {
+            throw new SweetMessageException("获取校验表计算总量SQL为空，不能生成校验脚本！");
+        }
         // 检查是否存在校验字段
         List<FieldValidation> fieldValidationList = diScriptValidatorDTO.getFieldValidationList();
         if (null == fieldValidationList || fieldValidationList.size() == 0) {
@@ -269,7 +273,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
 
         //******************************************************************
         // 创建计算总数转换流程
-        TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, sql, validateDatabaseMeta);
+        TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, totalSql, validateDatabaseMeta);
         queryTotalTrans.setRepositoryDirectory(directory);
         queryTotalTrans.setName(queryTotalTransName);
         abstractRepository.save(queryTotalTrans, queryTotalTransName, null);

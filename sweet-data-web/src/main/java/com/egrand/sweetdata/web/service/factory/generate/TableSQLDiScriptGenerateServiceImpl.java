@@ -55,7 +55,6 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         diScriptGenerationDTO.setMatchFieldList(Arrays.asList(StrUtil.split(modelUpdatePolicy.getCompareField(), ",")));
         // 设置EtlSQL
         diScriptGenerationDTO.setSourceEtlSql(model.getColumnEtlSql());
-        diScriptGenerationDTO.setSourceEtlPageSql(model.getColumnEtlPageSql());
         //******************************************************************
 
         Map<String, DatasourceDTO> datasourceDTOMap = new HashMap<>();
@@ -95,6 +94,12 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         if (null == sourceDatabase)
             throw new SweetMessageException("模型源数据库配置错误！");
         datasourceDTOMap.put("source", sourceDatabase.toDatasourceDTO());
+        // 设置源ETL分页SQL
+        String etlPageSql = this.databaseService.getPageSqlByJdbcUrl(sourceDatabase.getUrl(), model.getColumnEtlSql());
+        diScriptGenerationDTO.setSourceEtlPageSql(etlPageSql);
+        // 设置源ETL计算总数SQL
+        String etlTotalSql = this.databaseService.getCountSqlByJdbcUrl(sourceDatabase.getUrl(), model.getColumnEtlSql());
+        diScriptGenerationDTO.setSourceEtlTotalSql(etlTotalSql);
         //******************************************************************
 
         // 设置所有数据连接
