@@ -10,8 +10,8 @@ import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelDTO;
 import com.egrand.sweetdata.core.provider.database.dto.BasicModelMetaDataDTO;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
+import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import com.egrand.sweetdata.core.utils.JsonUtils;
-import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.mapper.DatabaseMapper;
 import com.egrand.sweetdata.web.model.dto.DatabaseSaveDTO;
@@ -36,6 +36,9 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
 
     @Autowired
     private DataBaseProviderService dataBaseProviderService;
+
+    @Autowired
+    private DatabaseQueryProviderService databaseQueryProviderService;
 
     @Override
     public Database loadByDataSourceCode(String code) {
@@ -305,5 +308,33 @@ public class DatabaseServiceImpl extends ServiceImpl<DatabaseMapper, Database> i
         } catch (Exception e) {
             throw new SweetMessageException(e.getMessage());
         }
+    }
+
+    @Override
+    public String getCountSql(String code, String sql) {
+        Database database = this.loadByDataSourceCode(code);
+        if (database == null) {
+            throw new SweetMessageException("数据连接不存在");
+        }
+        return this.databaseQueryProviderService.getCountSql(database.getUrl(), sql);
+    }
+
+    @Override
+    public String getPageSql(String code, String sql) {
+        Database database = this.loadByDataSourceCode(code);
+        if (database == null) {
+            throw new SweetMessageException("数据连接不存在");
+        }
+        return this.databaseQueryProviderService.getPageSql(database.getUrl(), sql);
+    }
+
+    @Override
+    public String getCountSqlByJdbcUrl(String jdbcUrl, String sql) {
+        return this.databaseQueryProviderService.getCountSql(jdbcUrl, sql);
+    }
+
+    @Override
+    public String getPageSqlByJdbcUrl(String jdbcUrl, String sql) {
+        return this.databaseQueryProviderService.getPageSql(jdbcUrl, sql);
     }
 }

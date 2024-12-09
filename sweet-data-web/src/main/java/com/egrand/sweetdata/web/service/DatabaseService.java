@@ -189,4 +189,36 @@ public interface DatabaseService extends IService<Database> {
      * @return 是否成功
      */
     Boolean dropTable(EgdUser egdUser, Long id, String schema, String tableName);
+
+    /**
+     * 获取查总数的sql
+     * @param code 数据源编码
+     * @param sql 原始SQL
+     * @return 分页 count SQL
+     */
+    String getCountSql(String code, String sql);
+
+    /**
+     * 获取分页sql
+     * @param code 数据源编码
+     * @param sql      原始SQL
+     * @return 返回分页SQL
+     */
+    String getPageSql(String code, String sql);
+
+    /**
+     * 获取查总数的sql
+     * @param jdbcUrl 数据连接字符串
+     * @param sql 原始SQL
+     * @return 分页 count SQL
+     */
+    String getCountSqlByJdbcUrl(String jdbcUrl, String sql);
+
+    /**
+     * 获取分页sql
+     * @param jdbcUrl 数据连接字符串
+     * @param sql      原始SQL
+     * @return 返回分页SQL
+     */
+    String getPageSqlByJdbcUrl(String jdbcUrl, String sql);
 }
