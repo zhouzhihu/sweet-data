@@ -9,16 +9,24 @@ import com.egrand.sweetdata.core.page.PageParams;
 import com.egrand.sweetdata.core.provider.database.service.DatabaseQueryProviderService;
 import com.egrand.sweetdata.core.utils.ConditionUtil;
 import com.egrand.sweetdata.core.utils.StringUtil;
+import com.egrand.sweetdata.database.service.dialect.DBDialect;
+import com.egrand.sweetdata.database.service.dialect.DBDialectAdapter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.List;
 import java.util.Map;
 
 @Slf4j
 public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderService {
 
-    @Autowired
     private SweetApiExecutor sweetApiExecutor;
+
+    private DBDialectAdapter DBDialectAdapter;
+
+    public DatabaseQueryProviderServiceImpl(SweetApiExecutor sweetApiExecutor, DBDialectAdapter DBDialectAdapter) {
+        this.sweetApiExecutor = sweetApiExecutor;
+        this.DBDialectAdapter = DBDialectAdapter;
+    }
 
     @Override
     public List<Map<String, Object>> preViewList(String dsCode, String sql) throws Exception {
@@ -305,5 +313,21 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
         scriptBuffer.append(".delete();");
         scriptBuffer.append("return result;");
         return sweetApiExecutor.execute(scriptBuffer.toString());
+    }
+
+    @Override
+    public String getCountSql(String jdbcUrl, String sql) {
+        DBDialect dialect = this.DBDialectAdapter.getDialectFromUrl(jdbcUrl);
+        if (null == dialect)
+            return null;
+        return dialect.getCountSql(sql);
+    }
+
+    @Override
+    public String getPageSql(String jdbcUrl, String sql) {
+        DBDialect dialect = this.DBDialectAdapter.getDialectFromUrl(jdbcUrl);
+        if (null == dialect)
+            return null;
+        return dialect.getPageSql(sql);
     }
 }

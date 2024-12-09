@@ -86,4 +86,20 @@ public interface DatabaseQueryProviderService {
      * @throws Exception
      */
     int deleteByTableName(String dsCode, String tableName) throws Exception;
+
+    /**
+     * 获取查总数的sql
+     * @param jdbcUrl jdbc连接URL
+     * @param sql 原始SQL
+     * @return 分页 count SQL
+     */
+    String getCountSql(String jdbcUrl, String sql);
+
+    /**
+     * 获取分页sql
+     * @param jdbcUrl jdbc连接URL
+     * @param sql      原始SQL
+     * @return 返回分页SQL
+     */
+    String getPageSql(String jdbcUrl, String sql);
 }
