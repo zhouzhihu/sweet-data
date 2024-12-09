@@ -19,10 +19,8 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
                                  DatabaseMeta targetDatabaseMeta, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         // 目录路径
         String directoryPath = directory.getPath();
-        // 公共目录路径
-        String publicDirectoryPath = "/公共脚本";
         // 公共设置值转换流程名称
-        String setPageValueTransName = "set_page_value";
+        String setPageValueTransName = diScriptGenerationDTO.getName() + "_set_page_value";
         // 计算分页数转换流程名称
         String queryTotalTransName = diScriptGenerationDTO.getName() + "_build_total";
         // 计算分页数转换流程名称
@@ -31,12 +29,6 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         String loopExecuteJobName = diScriptGenerationDTO.getName() + "_loop_execute";
         // 分页执行转换流程名称
         String executeByPageTransName = diScriptGenerationDTO.getName() + "_execute_by_page";
-
-        // 创建设置值转换流程
-//        TransMeta setValuesTrans = ScriptUtils.createSetValuesTrans(setPageValueTransName);
-//        setValuesTrans.setRepositoryDirectory(directory);
-//        setValuesTrans.setName(setPageValueTransName);
-//        abstractRepository.save(setValuesTrans, setPageValueTransName, null);
         // 创建计算总数转换流程
         TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, diScriptGenerationDTO.getSourceEtlTotalSql(), sourceDatabaseMeta);
         queryTotalTrans.setRepositoryDirectory(directory);
@@ -47,6 +39,11 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         queryPageTrans.setRepositoryDirectory(directory);
         queryPageTrans.setName(queryPageTransName);
         abstractRepository.save(queryPageTrans, queryPageTransName, null);
+        // 创建设置值转换流程
+        TransMeta setValuesTrans = ScriptUtils.createSetValuesTrans(setPageValueTransName);
+        setValuesTrans.setRepositoryDirectory(directory);
+        setValuesTrans.setName(setPageValueTransName);
+        abstractRepository.save(setValuesTrans, setPageValueTransName, null);
         // 创建分页执行转换流程
         TransMeta executeByPageTrans = ScriptUtils.createExecuteSyncByPageTrans(executeByPageTransName, sourceDatabaseMeta,
                 targetDatabaseMeta, diScriptGenerationDTO.getSourceEtlPageSql(), diScriptGenerationDTO.getTargetTableSchema(),
@@ -56,7 +53,7 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         abstractRepository.save(executeByPageTrans, executeByPageTransName, null);
         // 创建循环分页执行工作流程
         JobMeta loopExecuteJob = ScriptUtils.createLoopExecuteJob(abstractRepository, loopExecuteJobName, directoryPath,
-                publicDirectoryPath, setPageValueTransName, executeByPageTransName);
+                setPageValueTransName, executeByPageTransName);
         loopExecuteJob.setRepositoryDirectory(directory);
         loopExecuteJob.setName(loopExecuteJobName);
         abstractRepository.save(loopExecuteJob, loopExecuteJobName, null);

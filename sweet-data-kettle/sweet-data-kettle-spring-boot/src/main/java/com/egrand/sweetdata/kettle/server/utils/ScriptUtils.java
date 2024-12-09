@@ -245,7 +245,7 @@ public class ScriptUtils {
      * @throws Exception
      */
     public static JobMeta createLoopExecuteJob(AbstractRepository abstractRepository, String name,
-                                               String directoryPath, String setPageValueTransDirectoryPath, String setPageValueTransName,
+                                               String directoryPath, String setPageValueTransName,
                                                String executeByPageTransName) throws Exception {
         //******************************************************************
         // 构建JobMeta基本信息
@@ -266,7 +266,7 @@ public class ScriptUtils {
 
         //******************************************************************
         // 第二步设置值节点
-        JobEntryCopy setValues = new JobEntryCopy(createJobEntryTrans(abstractRepository, setPageValueTransDirectoryPath, setPageValueTransName));
+        JobEntryCopy setValues = new JobEntryCopy(createJobEntryTrans(abstractRepository, directoryPath, setPageValueTransName));
         // 设置job中的转换名称
         setValues.setName(setPageValueTransName);
         setValues.setDrawn(true);
@@ -321,30 +321,30 @@ public class ScriptUtils {
         //******************************************************************
         // 第一个获取分页字段值步骤
         RowsFromResultMeta rowsFromResult = new RowsFromResultMeta();
-        rowsFromResult.setFieldname(new String[] { "page" });
-        rowsFromResult.setType(new int[]{ 5 });
-        rowsFromResult.setPrecision(new int[] { 0 });
-        rowsFromResult.setLength(new int[] { 10 });
+        rowsFromResult.setFieldname(new String[] { "page", "offset" });
+        rowsFromResult.setType(new int[]{ 5, 5 });
+        rowsFromResult.setPrecision(new int[] { 0, 0 });
+        rowsFromResult.setLength(new int[] { 10, 10 });
         // 添加RowsFromResultMeta到转换中
-        StepMeta rowsFromResultStepMeta = new StepMeta("获取分页字段值", rowsFromResult);
+        StepMeta rowsFromResultStepMeta = new StepMeta("从结果获取分页相关字段值", rowsFromResult);
         // 给步骤添加在spoon工具中的显示位置
         rowsFromResultStepMeta.setDraw(true);
-        rowsFromResultStepMeta.setLocation(224, 272);
+        rowsFromResultStepMeta.setLocation(352, 272);
         transMeta.addStep(rowsFromResultStepMeta);
         //******************************************************************
 
         //******************************************************************
         // 第二个设置分页字段变量步骤
         SetVariableMeta setVariable = new SetVariableMeta();
-        setVariable.setFieldName(new String[] { "page" });
-        setVariable.setVariableName(new String[] { "PAGE" });
-        setVariable.setVariableType(new int[] { 3 });
-        setVariable.setDefaultValue(new String[] { "0" });
+        setVariable.setFieldName(new String[] { "page", "offset" });
+        setVariable.setVariableName(new String[] { "PAGE", "OFFSET" });
+        setVariable.setVariableType(new int[] { 3, 3 });
+        setVariable.setDefaultValue(new String[] { "0", "0" });
         // 添加SetVariableMeta到转换中
-        StepMeta setVariableStepMeta = new StepMeta("设置分页字段变量", setVariable);
+        StepMeta setVariableStepMeta = new StepMeta("设置分页相关字段变量", setVariable);
         // 给步骤添加在spoon工具中的显示位置
         setVariableStepMeta.setDraw(true);
-        setVariableStepMeta.setLocation(424, 272);
+        setVariableStepMeta.setLocation(560, 272);
         transMeta.addStep(setVariableStepMeta);
         //******************************************************************
 
