@@ -15,8 +15,8 @@ public class FileSyncScriptServiceImpl implements SyncScriptService {
 
     @Override
     public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory, DatabaseMeta platformDatabaseMeta,
-                                 DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
-                                 String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
+                                 DatabaseMeta sourceDatabaseMeta,
+                                 DatabaseMeta targetDatabaseMeta, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         return null;
     }
 

@@ -20,15 +20,13 @@ public interface SyncScriptService {
      * @param platformDatabaseMeta 数据中台数据库
      * @param sourceDatabaseMeta 源数据库
      * @param targetDatabaseMeta 目标数据库
-     * @param outputFieldList 输出字段配置
-     * @param etlSql 同步SQL
      * @param diScriptGenerationDTO 脚本生成DTO
      * @return
      * @throws Exception
      */
     AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory, DatabaseMeta platformDatabaseMeta,
-                          DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
-                          String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
+                          DatabaseMeta sourceDatabaseMeta,
+                          DatabaseMeta targetDatabaseMeta, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception;
 
     /**
      * 判断是否符合运行

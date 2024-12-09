@@ -32,9 +32,10 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
 
     @Override
     public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory, DatabaseMeta platformDatabaseMeta,
-                                 DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
-                                 String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
+                                 DatabaseMeta sourceDatabaseMeta,
+                                 DatabaseMeta targetDatabaseMeta, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         List<String> matchFieldList = diScriptGenerationDTO.getMatchFieldList();
+        List<String> outputFieldList = diScriptGenerationDTO.getFieldList();
 
         //******************************************************************
         // 数据检查
@@ -62,7 +63,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         String sourceTableInputPluginId = registry.getPluginId(StepPluginType.class, sourceTableInput);
         // 给表输入添加一个DatabaseMeta连接数据库
         sourceTableInput.setDatabaseMeta(sourceDatabaseMeta);
-        sourceTableInput.setSQL(etlSql);
+        sourceTableInput.setSQL(diScriptGenerationDTO.getSourceEtlSql());
         // 添加TableInputMeta到转换中
         StepMeta sourceTableInputMetaStep = new StepMeta(sourceTableInputPluginId, "源表输入", sourceTableInput);
         // 给步骤添加在spoon工具中的显示位置

@@ -11,7 +11,6 @@ import com.egrand.sweetdata.core.provider.script.dto.*;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.DiCanstant;
 import com.egrand.sweetdata.core.utils.FileUtil;
-import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import com.egrand.sweetdata.kettle.server.utils.RepositoryUtil;
 import com.egrand.sweetdata.kettle.server.utils.ScriptUtils;
 import org.pentaho.di.base.AbstractMeta;
@@ -29,8 +28,6 @@ import org.pentaho.di.trans.step.StepMeta;
 import org.pentaho.di.trans.steps.insertupdate.InsertUpdateMeta;
 import org.pentaho.di.trans.steps.tableinput.TableInputMeta;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -194,8 +191,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         //******************************************************************
         // 调用服务Service，生成kettle工作/转换，保存到资源库，并返回相关信息
         AbstractMeta a = syncScriptService.generate(abstractRepository, directory, platformDatabaseMeta,
-                sourceDatabaseMeta, targetDatabaseMeta, outputFieldList, etlSql,
-                diScriptGenerationDTO);
+                sourceDatabaseMeta, targetDatabaseMeta, diScriptGenerationDTO);
         a.setRepositoryDirectory(directory);
         a.setName(diScriptGenerationDTO.getName());
         abstractRepository.save(a, diScriptGenerationDTO.getName(), null);

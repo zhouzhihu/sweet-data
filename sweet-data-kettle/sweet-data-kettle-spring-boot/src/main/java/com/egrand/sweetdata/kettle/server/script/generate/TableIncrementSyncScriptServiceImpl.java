@@ -2,7 +2,6 @@ package com.egrand.sweetdata.kettle.server.script.generate;
 
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
-import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import com.egrand.sweetdata.kettle.server.utils.ScriptUtils;
 import org.pentaho.di.base.AbstractMeta;
@@ -12,15 +11,12 @@ import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransMeta;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
 
     @Override
     public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory, DatabaseMeta platformDatabaseMeta,
-                                 DatabaseMeta sourceDatabaseMeta, DatabaseMeta targetDatabaseMeta, List<String> outputFieldList,
-                                 String etlSql, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
+                                 DatabaseMeta sourceDatabaseMeta,
+                                 DatabaseMeta targetDatabaseMeta, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         // 目录路径
         String directoryPath = directory.getPath();
         // 公共目录路径
@@ -42,7 +38,7 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
 //        setValuesTrans.setName(setPageValueTransName);
 //        abstractRepository.save(setValuesTrans, setPageValueTransName, null);
         // 创建计算总数转换流程
-        TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, etlSql, sourceDatabaseMeta);
+        TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, diScriptGenerationDTO.getSourceEtlSql(), sourceDatabaseMeta);
         queryTotalTrans.setRepositoryDirectory(directory);
         queryTotalTrans.setName(queryTotalTransName);
         abstractRepository.save(queryTotalTrans, queryTotalTransName, null);
@@ -54,7 +50,7 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         // 创建分页执行转换流程
         TransMeta executeByPageTrans = ScriptUtils.createExecuteSyncByPageTrans(executeByPageTransName, sourceDatabaseMeta,
                 targetDatabaseMeta, diScriptGenerationDTO.getSourceEtlPageSql(), diScriptGenerationDTO.getTargetTableSchema(),
-                diScriptGenerationDTO.getTargetTableName(), 1000, outputFieldList);
+                diScriptGenerationDTO.getTargetTableName(), 1000, diScriptGenerationDTO.getFieldList());
         executeByPageTrans.setRepositoryDirectory(directory);
         executeByPageTrans.setName(executeByPageTransName);
         abstractRepository.save(executeByPageTrans, executeByPageTransName, null);
