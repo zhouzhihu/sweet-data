@@ -21,11 +21,6 @@ public class Constant {
     public final static String SCRIPT_RUN_ARG_CUR_EXECUTE_TIME = "CUR_EXECUTE_TIME";
 
     /**
-     * 脚本运行参数-分页同步-总页数
-     */
-    public final static String SCRIPT_RUN_ARG_PAGES = "PAGES";
-
-    /**
      * 脚本运行参数-分页同步-每页记录数
      */
     public final static String SCRIPT_RUN_ARG_LIMIT = "LIMIT";

@@ -36,6 +36,9 @@ public class ModelController {
     private ModelScriptService modelScriptService;
 
     @Autowired
+    private ModelDataService modelDataService;
+
+    @Autowired
     private ModelUpdatePolicyService modelUpdatePolicyService;
 
     @Autowired
@@ -172,7 +175,7 @@ public class ModelController {
     @ResponseBody
     @GetMapping("/{id}/list")
     public Result<List<Map<String, Object>>> listModelData(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
-        return Result.ok(this.modelService.listModelData(egdUser, id));
+        return Result.ok(this.modelDataService.listModelData(egdUser, id));
     }
 
     @ApiOperation(value = "预览模型数据分页", notes = "预览模型数据分页")
@@ -186,7 +189,7 @@ public class ModelController {
     @PostMapping("/{id}/page")
     public Result<PageResult> getModelDataPage(@EgdCurUser EgdUser egdUser, @PathVariable Long id,
                                                @RequestBody @Validated PageParams pageParams) {
-        return Result.ok(this.modelService.getModelDataPage(egdUser, id, pageParams));
+        return Result.ok(this.modelDataService.getModelDataPage(egdUser, id, pageParams));
     }
 
     @ApiOperation(value = "运行接口模型脚本获取列名", notes = "运行接口模型脚本获取列名")
@@ -357,7 +360,7 @@ public class ModelController {
     @ResponseBody
     @PostMapping("/{id}/generate")
     public Result<DiScriptVO> generateScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
-        return Result.ok(this.modelService.generateScript(egdUser, id));
+        return Result.ok(this.modelScriptService.generateScript(egdUser, id));
     }
 
     @ApiOperation(value = "根据模型ID生成kettle校验脚本", notes = "根据模型ID生成kettle校验脚本")
@@ -370,7 +373,7 @@ public class ModelController {
     @ResponseBody
     @PostMapping("/{id}/generate/validate")
     public Result<DiScriptVO> generateValidateScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
-        return Result.ok(this.modelService.validateScript(egdUser, id));
+        return Result.ok(this.modelScriptService.validateScript(egdUser, id));
     }
 
     @ApiOperation(value = "根据模型ID获取编辑模型地址")

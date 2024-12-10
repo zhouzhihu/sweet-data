@@ -2,6 +2,7 @@ package com.egrand.sweetdata.web.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;
 import com.egrand.sweetdata.web.model.entity.ScriptMonitor;
@@ -11,6 +12,22 @@ import com.egrand.sweetdata.web.model.entity.ScriptRecord;
  * 模型脚本服务接口
  */
 public interface ModelScriptService {
+
+    /**
+     * 自动生成脚本
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 生成脚本实体
+     */
+    DiScriptVO generateScript(EgdUser egdUser, Long id);
+
+    /**
+     * 自动生成校验脚本
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 生成校验脚本实体
+     */
+    DiScriptVO validateScript(EgdUser egdUser, Long id);
 
     /**
      * 获取模型运行状态

@@ -96,23 +96,6 @@ public interface ModelService extends IService<Model> {
     IPage<Model> getPageByProject(EgdUser egdUser, Page<Model> page, Long projectId);
 
     /**
-     * 获取预览模型数据列表
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return 模型数据列表
-     */
-    List<Map<String, Object>> listModelData(EgdUser egdUser, Long id);
-
-    /**
-     * 获取预览模型数据分页信息
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @param pageParams 分页参数
-     * @return
-     */
-    PageResult getModelDataPage(EgdUser egdUser, Long id, PageParams pageParams);
-
-    /**
      * 运行接口类数据模型脚本
      * @param egdUser 当前用户
      * @param modelInterfaceRunDTO 接口模型运行参数
@@ -129,22 +112,6 @@ public interface ModelService extends IService<Model> {
     List<String> runScript(EgdUser egdUser, Long id);
 
     /**
-     * 自动生成脚本
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return 生成脚本实体
-     */
-    DiScriptVO generateScript(EgdUser egdUser, Long id);
-
-    /**
-     * 自动生成校验脚本
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @return 生成校验脚本实体
-     */
-    DiScriptVO validateScript(EgdUser egdUser, Long id);
-
-    /**
      * 获取脚本编辑信息
      * @param egdUser 当前用户
      * @param id 模型ID
@@ -152,5 +119,13 @@ public interface ModelService extends IService<Model> {
      * @return 脚本编辑信息
      */
     RepositoryUrlInfo getEncryptionUrl(EgdUser egdUser, Long id, String modelScriptType);
+
+    /**
+     * 获取模型查询SQL
+     * @param model 模型
+     * @param modelMetaDataList 模型结构
+     * @return
+     */
+    String getModelSelectSQL(Model model, List<ModelMetaData> modelMetaDataList);
 
 }
