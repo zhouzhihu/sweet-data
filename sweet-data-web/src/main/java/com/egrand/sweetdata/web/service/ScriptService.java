@@ -63,26 +63,6 @@ public interface ScriptService extends IService<Script> {
     void initScriptJob();
 
     /**
-     * 启动所有Script脚本
-     * @param egdUser 当前用户
-     */
-    void startAllScript(EgdUser egdUser);
-
-    /**
-     * 启动脚本一次
-     * @param egdUser 当前用户
-     * @param id
-     */
-    void startScriptOnce(EgdUser egdUser, Long id);
-
-    /**
-     * 启动单个Script脚本
-     * @param egdUser 当前用户
-     * @param id 脚本ID
-     */
-    void startScript(EgdUser egdUser, Long id);
-
-    /**
      * 停止所有Script脚本
      * @param egdUser 当前用户
      */

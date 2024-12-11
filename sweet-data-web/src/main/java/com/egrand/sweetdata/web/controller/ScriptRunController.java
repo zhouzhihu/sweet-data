@@ -21,44 +21,6 @@ public class ScriptRunController {
     ScriptService scriptService;
 
     /**
-     * 全部启动
-     *
-     * @return
-     */
-    @ApiOperation(value = "全部启动")
-    @GetMapping("/startAllScript")
-    Result startAllScript(@EgdCurUser EgdUser egdUser) {
-        scriptService.startAllScript(egdUser);
-        return Result.ok();
-    }
-
-    /**
-     * 单个启动
-     *
-     * @param id          根据id查询
-     * @return
-     */
-    @ApiOperation(value = "单次启动")
-    @GetMapping("/startScriptOnce")
-    Result startScriptOnce(@EgdCurUser EgdUser egdUser, @RequestParam("id") Long id) {
-        scriptService.startScriptOnce(egdUser, id);
-        return Result.ok();
-    }
-
-    /**
-     * 单个启动
-     *
-     * @param id          根据id查询
-     * @return
-     */
-    @ApiOperation(value = "单个启动")
-    @GetMapping("/startScript")
-    Result startScript(@EgdCurUser EgdUser egdUser, @RequestParam("id") Long id) {
-        scriptService.startScript(egdUser, id);
-        return Result.ok();
-    }
-
-    /**
      * 全部停止
      *
      * @return
