@@ -1,7 +1,9 @@
 package com.egrand.sweetdata.web.service.impl;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.enums.GlobalStatusEnum;
@@ -10,6 +12,7 @@ import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.core.provider.execute.enums.RunTypeEnum;
 import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
+import com.egrand.sweetdata.core.utils.Constant;
 import com.egrand.sweetdata.core.utils.StringUtil;
 import com.egrand.sweetdata.web.mapper.QuartzMapper;
 import com.egrand.sweetdata.web.mapper.RepositoryMapper;
@@ -20,10 +23,12 @@ import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.ScriptService;
 import com.egrand.sweetdata.web.service.schedule.ScriptSchedulerFactory;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -110,6 +115,48 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         queryWrapper.eq("model_id", modelId);
         queryWrapper.eq("model_script_type", modelScriptType);
         return this.baseMapper.selectOne(queryWrapper);
+    }
+
+    @Override
+    public Map<String, String> getModelRunArg(EgdUser egdUser, Script script) {
+        Map<String, String> runArgMap = new HashMap<>();
+        runArgMap.put(Constant.SCRIPT_RUN_ARG_SCRIPT_ID, String.valueOf(script.getId()));
+        ScriptMonitor scriptMonitor = this.getOrCreateModelScriptMonitor(script);
+        runArgMap.put(Constant.SCRIPT_RUN_ARG_LAST_EXECUTE_TIME,
+                null != scriptMonitor && null != scriptMonitor.getLastExecuteTime() ?  DateUtil.formatDateTime(scriptMonitor.getLastExecuteTime()) : "");
+        // 执行参数加入到 job 中
+        String scriptParams = script.getScriptParams();
+        if (!StringUtils.isEmpty(scriptParams)) {
+            Map jsonToMap = JSON.parseObject(scriptParams);
+            runArgMap.putAll(jsonToMap);
+        }
+        return runArgMap;
+    }
+
+    private ScriptMonitor getOrCreateModelScriptMonitor(Script script) {
+        ScriptMonitor kScriptMonitor = this.kScriptMonitorMapper.selectBySid(script.getId());
+        if (kScriptMonitor == null) {
+            kScriptMonitor = new ScriptMonitor();
+            kScriptMonitor.setMonitorFail(0);
+            kScriptMonitor.setMonitorSuccess(0);
+            kScriptMonitor.setMonitorScriptId(script.getId());
+            kScriptMonitor.setAddTime(new Date());
+            kScriptMonitor.setEditTime(new Date());
+            this.kScriptMonitorMapper.insert(kScriptMonitor);
+        } else {
+            kScriptMonitor.setEditTime(new Date());
+            this.kScriptMonitorMapper.updateById(kScriptMonitor);
+        }
+        return kScriptMonitor;
+    }
+
+    @Override
+    public ScriptMonitor getModelScriptMonitor(EgdUser egdUser, Long modelId, String modelScriptType) {
+        // 查询转换信息
+        Script script = this.getModelScript(egdUser, modelId, modelScriptType);
+        if (null == script)
+            return null;
+        return this.kScriptMonitorMapper.selectBySid(script.getId());
     }
 
     @Override

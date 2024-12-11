@@ -39,15 +39,6 @@ public interface ModelScriptService {
     Script getModelScript(EgdUser egdUser, Long id, String modelScriptType);
 
     /**
-     * 运行一次模型
-     * @param egdUser 当前用户
-     * @param id 模型ID
-     * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
-     * @return 是否成功
-     */
-    Boolean runModelScript(EgdUser egdUser, Long id, String modelScriptType);
-
-    /**
      * 获取模型运行情况
      * @param egdUser 当前用户
      * @param id 模型ID
@@ -55,6 +46,15 @@ public interface ModelScriptService {
      * @return 模型脚本运行情况
      */
     ScriptMonitor getModelScriptMonitor(EgdUser egdUser, Long id, String modelScriptType);
+
+    /**
+     * 运行一次模型
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @param modelScriptType 数据模型脚本类型(update:更新脚本;validate:校验脚本)
+     * @return 是否成功
+     */
+    Boolean runModelScript(EgdUser egdUser, Long id, String modelScriptType);
 
     /**
      * 获取模型运行情况记录
