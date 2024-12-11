@@ -3,23 +3,12 @@ package com.egrand.sweetdata.web.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;
-import com.github.pagehelper.PageInfo;
-import java.util.List;
 import java.util.Map;
 
 /**
  * 脚本任务Service
  */
 public interface ScriptService extends IService<Script> {
-
-    /**
-     * 获取Script脚本分页
-     * @param script 分页查询参数
-     * @param page 页码
-     * @param rows 行数
-     * @return
-     */
-    PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows);
 
     /**
      * 保存模型脚本任务
@@ -74,17 +63,4 @@ public interface ScriptService extends IService<Script> {
      * @param id
      */
     void stopScript(EgdUser egdUser, Long id);
-
-    /**
-     * 根据ID获取Script脚本信息
-     * @param id 脚本ID
-     * @return
-     */
-    Script getById(Long id);
-
-    /**
-     * 获取Script脚本总数
-     * @return
-     */
-    List<Script> taskCount();
 }

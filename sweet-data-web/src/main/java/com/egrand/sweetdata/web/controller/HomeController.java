@@ -38,18 +38,6 @@ public class HomeController {
         Integer transTaskNum = 0;
         Integer jobTaskNum = 0;
         Integer totalTaskNum = 0;
-        List<Script> list = scriptService.taskCount();
-        for (int i = 0; i < list.size(); i++) {
-            Script script = list.get(i);
-            if (script.getScriptType() == ScriptTypeEnum.TRANS.getCode() || script.getScriptType().equals(ScriptTypeEnum.TRANS.getCode())) {
-                // 统计运行的转换数量
-                transTaskNum = script.getNum();
-            } else if (script.getScriptType() == ScriptTypeEnum.JOB.getCode() || script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
-                // 统计运行的作业数量
-                jobTaskNum = script.getNum();
-            }
-        }
-
         JSONObject jsonObject = new JSONObject();
         jsonObject.put("totalTaskNum", transTaskNum + jobTaskNum);
         jsonObject.put("transTaskNum", transTaskNum);

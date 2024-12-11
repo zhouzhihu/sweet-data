@@ -19,8 +19,6 @@ import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.ScriptService;
 import com.egrand.sweetdata.web.service.schedule.ScriptSchedulerFactory;
-import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -56,17 +54,6 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
 
     @Autowired
     private ScriptProviderService scriptProviderService;
-
-    @Override
-    public PageInfo<Script> findScriptListByPage(Script script, Integer page, Integer rows) {
-        if (script.getCategoryId().equals("")) {
-            script.setCategoryId(null);
-        }
-        PageHelper.startPage(page, rows);
-        List<Script> scriptList = scriptMapper.selectAll(script);
-        PageInfo<Script> pageInfo = new PageInfo<>(scriptList);
-        return pageInfo;
-    }
 
     @Override
     public Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, Long repId, String scriptId,
@@ -123,16 +110,6 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         queryWrapper.eq("model_id", modelId);
         queryWrapper.eq("model_script_type", modelScriptType);
         return this.baseMapper.selectOne(queryWrapper);
-    }
-
-    @Override
-    public Script getById(Long id) {
-        return scriptMapper.selectById(id);
-    }
-
-    @Override
-    public List<Script> taskCount() {
-        return scriptMapper.taskCount();
     }
 
     @Override
