@@ -3,6 +3,7 @@ package com.egrand.sweetdata.database.service;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.egrand.sweetdata.api.service.SweetApiExecutor;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.page.PageParams;
@@ -297,6 +298,20 @@ public class DatabaseQueryProviderServiceImpl implements DatabaseQueryProviderSe
         if (StrUtil.isNotEmpty(dsCode))
             scriptBuffer.append(".ds('" + dsCode + "')");
         scriptBuffer.append(".sql('" + sql + "')");
+        scriptBuffer.append(".count();");
+        scriptBuffer.append("return result;");
+        return sweetApiExecutor.execute(scriptBuffer.toString());
+    }
+
+    @Override
+    public int getCountBySql(String dsCode, String sql, Map<String, Object> params) throws Exception {
+        if (null == params || params.size() == 0)
+            return this.getCountBySql(dsCode, sql);
+        StringBuffer scriptBuffer = new StringBuffer();
+        scriptBuffer.append("let result = db");
+        if (StrUtil.isNotEmpty(dsCode))
+            scriptBuffer.append(".ds('" + dsCode + "')");
+        scriptBuffer.append(".sql('" + sql + "'," + JSONUtil.toJsonStr(params) + ")");
         scriptBuffer.append(".count();");
         scriptBuffer.append("return result;");
         return sweetApiExecutor.execute(scriptBuffer.toString());

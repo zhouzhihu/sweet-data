@@ -79,6 +79,16 @@ public interface DatabaseQueryProviderService {
     int getCountBySql(String dsCode, String sql) throws Exception;
 
     /**
+     * 获取记录数
+     * @param dsCode 数据源编码
+     * @param sql 查询SQL
+     * @param params SQL参数
+     * @return 记录数
+     * @throws Exception
+     */
+    int getCountBySql(String dsCode, String sql, Map<String, Object> params) throws Exception;
+
+    /**
      * 删除表格数据
      * @param dsCode 数据源编码
      * @param tableName 表名
