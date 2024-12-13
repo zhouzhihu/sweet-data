@@ -8,7 +8,7 @@ import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.kettle.server.KettleInitializerImpl;
 import com.egrand.sweetdata.kettle.server.database.DataBaseProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.database.DataPreviewProviderServiceImpl;
-import com.egrand.sweetdata.kettle.server.factory.ExecuteFactory;
+import com.egrand.sweetdata.kettle.server.service.executor.ExecuteFactory;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleExecutePoolProperties;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleProperties;
