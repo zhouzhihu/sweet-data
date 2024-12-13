@@ -28,4 +28,12 @@ public interface ModelDataService {
      * @return
      */
     PageResult getModelDataPage(EgdUser egdUser, Long id, PageParams pageParams);
+
+    /**
+     * 获取模型源数据未同步数据行数
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return
+     */
+    int getModelSourceDataRows(EgdUser egdUser, Long id);
 }

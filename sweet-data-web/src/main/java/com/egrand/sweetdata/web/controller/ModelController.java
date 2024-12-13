@@ -192,6 +192,19 @@ public class ModelController {
         return Result.ok(this.modelDataService.getModelDataPage(egdUser, id, pageParams));
     }
 
+    @ApiOperation(value = "获取模型源数据待同步数据量", notes = "获取模型源数据待同步数据量")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @GetMapping("/{id}/source/rowCount")
+    public Result<Integer> getModelSourceDataRows(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
+        return Result.ok(this.modelDataService.getModelSourceDataRows(egdUser, id));
+    }
+
     @ApiOperation(value = "运行接口模型脚本获取列名", notes = "运行接口模型脚本获取列名")
     @ResponseBody
     @PostMapping("/runScript")
