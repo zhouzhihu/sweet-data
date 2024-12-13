@@ -11,7 +11,6 @@ import com.egrand.sweetdata.kettle.server.service.ExecutorService;
 import com.egrand.sweetdata.kettle.server.service.executor.Executor;
 import com.egrand.sweetdata.kettle.server.service.executor.JobExecutor;
 import com.egrand.sweetdata.kettle.server.service.executor.TransExecutor;
-import com.egrand.sweetdata.kettle.server.service.executor.TransPreview;
 import com.egrand.sweetdata.kettle.server.service.log.LogBrowser;
 import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import lombok.extern.slf4j.Slf4j;
@@ -27,10 +26,6 @@ import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransExecutionConfiguration;
 import org.pentaho.di.trans.TransMeta;
-import org.pentaho.di.trans.step.BaseStepData;
-import org.pentaho.di.trans.step.StepInterface;
-import org.pentaho.di.trans.step.StepMetaDataCombi;
-import org.pentaho.di.trans.step.StepStatus;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -150,10 +145,9 @@ public class ExecutorServiceImpl implements ExecutorService {
         } catch (ExecuteException e) {
             // 响应错误信息
             final TransExecutor transExecutor = (TransExecutor) e.getExecutor();
-            final List<TransExecutorStepDTO> stepDTOS = buildStepStatus(transExecutor);
             responseError(executorParam, executeCallback, executorId
                     , new LogBrowser(transExecutor).getRealTimeLog()
-                    , stepDTOS);
+                    , null);
 
         } catch (Exception e) {
             log.error("执行发生错误", e);
@@ -201,10 +195,11 @@ public class ExecutorServiceImpl implements ExecutorService {
             }
         }
         ResultBody<ExecutorDTO> resultBody;
+        Map<String, List<TransExecutorStepDTO>> transStepDTOMap = executor.getTransStepMap();
         switch (executorParam.getScriptType()) {
             case TRANS:
                 //构建所有步骤状态
-                final List<TransExecutorStepDTO> executorSteps = buildStepStatus((TransExecutor) executor);
+                final List<TransExecutorStepDTO> executorSteps = transStepDTOMap.get(((TransExecutor) executor).getTrans().getName());
                 // 构建消息对象
                 resultBody = ResultBody.successDef(ExecutorDTO.builder()
                         .executorId(executorId)
@@ -217,10 +212,9 @@ public class ExecutorServiceImpl implements ExecutorService {
                 break;
             case JOB:
                 List<TransExecutorStepDTO> jobExecutePageSteps = new ArrayList<>();
-                Map<String, List<TransExecutorStepDTO>> jobStepDTOMap = ((JobExecutor) executor).getTransStepMap();
-                if (null != jobStepDTOMap && jobStepDTOMap.size() != 0) {
-                    jobStepDTOMap.forEach((key, value) -> {
-                        if (StrUtil.endWith(key, "_execute_by_page"))
+                if (null != transStepDTOMap && transStepDTOMap.size() != 0) {
+                    transStepDTOMap.forEach((key, value) -> {
+                        if (StrUtil.endWith(key, "_execute_by_page") || StrUtil.endWith(key, "_execute_page_validate"))
                             jobExecutePageSteps.addAll(value);
                     });
                 }
@@ -332,65 +326,6 @@ public class ExecutorServiceImpl implements ExecutorService {
         }
 
         return jobExecutor;
-    }
-
-    /**
-     * 构建所有步骤状态
-     *
-     * @param transExecutor TransExecutor
-     * @return ArrayList
-     */
-    private List<TransExecutorStepDTO> buildStepStatus(TransExecutor transExecutor) {
-        if (transExecutor == null || transExecutor.getTrans() == null) {
-            return null;
-        }
-
-        final List<StepMetaDataCombi> steps = transExecutor.getTrans().getSteps();
-        final TransPreview transPreview = transExecutor.getTransPreview();
-
-        List<TransExecutorStepDTO> executorSteps = new ArrayList<>(steps.size());
-
-        // 循环步骤
-        for (StepMetaDataCombi stepMetaDataCombi : steps) {
-            final StepInterface step = stepMetaDataCombi.step;
-
-            // 创建步骤状态对象
-            StepStatus stepStatus = new StepStatus(step);
-            // 构建步骤信息
-            final String stepname = step.getStepname();
-
-            // 处理预览数据
-            List<String[]> preViewData = null;
-            List<String> previewFieldNames = null;
-            if (step.getStatus() == BaseStepData.StepExecutionStatus.STATUS_FINISHED) {
-                preViewData = transPreview.getData(stepname);
-                previewFieldNames = transPreview.getFieldNames(stepname);
-                // 清理掉预览数据
-                transPreview.remove(stepname);
-            }
-
-            final TransExecutorStepDTO executorStep = TransExecutorStepDTO.builder()
-                    .stepName(stepname)
-                    .priority(stepStatus.getPriority())
-                    .linesCopy(stepStatus.getCopy())
-                    .linesInput(stepStatus.getLinesInput())
-                    .linesOutput(stepStatus.getLinesOutput())
-                    .linesRead(stepStatus.getLinesRead())
-                    .linesOutput(stepStatus.getLinesOutput())
-                    .linesUpdated(stepStatus.getLinesUpdated())
-                    .linesRejected(stepStatus.getLinesRejected())
-                    .stepExecutionStatus(step.getStatus().name())
-                    .statusDescription(stepStatus.getStatusDescription())
-                    .seconds(stepStatus.getSeconds())
-                    .speed(stepStatus.getSpeed())
-                    .previewRows(preViewData)
-                    .previewFieldNames(previewFieldNames)
-                    .errors(stepStatus.getErrors()).build();
-
-            executorSteps.add(executorStep);
-        }
-
-        return executorSteps;
     }
 
     private void responseError(ExecutorParam executorParam, ExecuteCallback executeCallback, String executorId

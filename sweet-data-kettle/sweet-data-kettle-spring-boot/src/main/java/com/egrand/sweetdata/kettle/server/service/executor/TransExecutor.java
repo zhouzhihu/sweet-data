@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.kettle.server.service.executor;
 
+import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.kettle.bean.SystemVariablesBean;
 import com.egrand.sweetdata.kettle.server.properties.SystemVariableProperties;
 import com.egrand.sweetdata.kettle.utils.AviatorUtils;
@@ -14,6 +15,10 @@ import org.pentaho.di.i18n.BaseMessages;
 import org.pentaho.di.trans.Trans;
 import org.pentaho.di.trans.TransAdapter;
 import org.pentaho.di.trans.TransMeta;
+import org.pentaho.di.trans.step.BaseStepData;
+import org.pentaho.di.trans.step.StepInterface;
+import org.pentaho.di.trans.step.StepMetaDataCombi;
+import org.pentaho.di.trans.step.StepStatus;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -165,6 +170,58 @@ public class TransExecutor implements Executor {
                 trans.getLogChannel().logBasic("已开始执行转换");
             }
         }
+    }
+
+    @Override
+    public Map<String, List<TransExecutorStepDTO>> getTransStepMap() {
+        if (this.getTrans() == null) {
+            return null;
+        }
+        final List<StepMetaDataCombi> steps = this.getTrans().getSteps();
+        final TransPreview transPreview = this.getTransPreview();
+        List<TransExecutorStepDTO> executorSteps = new ArrayList<>(steps.size());
+        // 循环步骤
+        for (StepMetaDataCombi stepMetaDataCombi : steps) {
+            final StepInterface step = stepMetaDataCombi.step;
+
+            // 创建步骤状态对象
+            StepStatus stepStatus = new StepStatus(step);
+            // 构建步骤信息
+            final String stepname = step.getStepname();
+
+            // 处理预览数据
+            List<String[]> preViewData = null;
+            List<String> previewFieldNames = null;
+            if (step.getStatus() == BaseStepData.StepExecutionStatus.STATUS_FINISHED) {
+                preViewData = transPreview.getData(stepname);
+                previewFieldNames = transPreview.getFieldNames(stepname);
+                // 清理掉预览数据
+                transPreview.remove(stepname);
+            }
+
+            final TransExecutorStepDTO executorStep = TransExecutorStepDTO.builder()
+                    .stepName(stepname)
+                    .priority(stepStatus.getPriority())
+                    .linesCopy(stepStatus.getCopy())
+                    .linesInput(stepStatus.getLinesInput())
+                    .linesOutput(stepStatus.getLinesOutput())
+                    .linesRead(stepStatus.getLinesRead())
+                    .linesOutput(stepStatus.getLinesOutput())
+                    .linesUpdated(stepStatus.getLinesUpdated())
+                    .linesRejected(stepStatus.getLinesRejected())
+                    .stepExecutionStatus(step.getStatus().name())
+                    .statusDescription(stepStatus.getStatusDescription())
+                    .seconds(stepStatus.getSeconds())
+                    .speed(stepStatus.getSpeed())
+                    .previewRows(preViewData)
+                    .previewFieldNames(previewFieldNames)
+                    .errors(stepStatus.getErrors()).build();
+
+            executorSteps.add(executorStep);
+        }
+        Map<String, List<TransExecutorStepDTO>> transExecutorStepDTOMap = new HashMap<>();
+        transExecutorStepDTOMap.put(this.getTrans().getName(), executorSteps);
+        return transExecutorStepDTOMap;
     }
 
     @Override

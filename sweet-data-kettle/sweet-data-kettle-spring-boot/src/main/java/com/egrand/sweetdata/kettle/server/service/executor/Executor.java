@@ -1,9 +1,13 @@
 package com.egrand.sweetdata.kettle.server.service.executor;
 
+import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.kettle.vo.ExecutorParam;
 import org.pentaho.di.ExecutionConfiguration;
 import org.pentaho.di.core.exception.KettleException;
 import org.pentaho.di.core.logging.LogParentProvidedInterface;
+
+import java.util.List;
+import java.util.Map;
 
 public interface Executor extends LogParentProvidedInterface {
 
@@ -14,6 +18,12 @@ public interface Executor extends LogParentProvidedInterface {
      * @throws KettleException
      */
     void start(ExecutionConfiguration executionConfiguration, ExecutorParam executorParam) throws KettleException;
+
+    /**
+     * 获取转换执行的所有步骤
+     * @return 返回Map对象，key为转换名称，value为该转换执行步骤
+     */
+    Map<String, List<TransExecutorStepDTO>> getTransStepMap();
 
     /**
      * 停止运行脚本

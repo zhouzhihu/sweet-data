@@ -144,6 +144,11 @@ public class JobExecutor implements Executor {
     }
 
     @Override
+    public Map<String, List<TransExecutorStepDTO>> getTransStepMap() {
+        return transStepMap;
+    }
+
+    @Override
     public void stop() {
         if ((running && !halting)) {
             halting = true;
@@ -340,9 +345,5 @@ public class JobExecutor implements Executor {
 
     public void setDatasourceId(String datasourceId) {
         this.datasourceId = datasourceId;
-    }
-
-    public Map<String, List<TransExecutorStepDTO>> getTransStepMap() {
-        return transStepMap;
     }
 }
