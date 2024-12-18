@@ -8,12 +8,6 @@ import lombok.Data;
 @ApiModel(description = "模型更新策略DTO")
 public class ModelUpdatePolicyUpdateDTO {
 
-    @ApiModelProperty(value = "资源库ID")
-    private String repositoryId;
-
-    @ApiModelProperty(value = "资源库目录ID")
-    private String dirId;
-
     @ApiModelProperty(value = "执行策略")
     private String runPolicy;
 

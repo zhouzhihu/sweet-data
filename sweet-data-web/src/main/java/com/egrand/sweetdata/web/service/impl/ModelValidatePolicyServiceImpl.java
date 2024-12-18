@@ -86,28 +86,29 @@ public class ModelValidatePolicyServiceImpl extends ServiceImpl<ModelValidatePol
     @Override
     @Transactional
     public Boolean saveOrUpdateModelValidatePolicy(EgdUser egdUser, Long modelId, ModelValidatePolicySaveDTO modelValidatePolicySaveDTO) {
-        // 如果前端未设置资源库，则加载模型所属项目的默认仓库
-        if (StrUtil.isEmpty(modelValidatePolicySaveDTO.getRepositoryId())) {
-            // 根据模型获取项目默认资源库
-            ModelService modelService = SpringContextHolder.getBean(ModelService.class);
-            Model model = modelService.getById(modelId);
-            if (null != model) {
-                ProjectCategory projectCategory = this.projectCategoryService.getById(model.getProjectCategoryId());
-                if (null != projectCategory) {
-                    List<Repository> repositoryList = this.repositoryService.getProjectRepository(egdUser, projectCategory.getProjectId());
-                    if (null != repositoryList && repositoryList.size() != 0) {
-                        // TODO 这里写死了资源库和资源库目录，需要修正
-                        modelValidatePolicySaveDTO.setRepositoryId(repositoryList.get(0).getIdStr());
-                        modelValidatePolicySaveDTO.setDirId("/数据校验/");
-                        modelValidatePolicySaveDTO.setRunLogLevel(LogLevelEnum.DETAILED.getCode());
-                    }
+        // 根据模型获取项目默认资源库
+        Long repositoryId = Long.valueOf(0);
+        String dirId = "";
+        ModelService modelService = SpringContextHolder.getBean(ModelService.class);
+        Model model = modelService.getById(modelId);
+        if (null != model) {
+            ProjectCategory projectCategory = this.projectCategoryService.getById(model.getProjectCategoryId());
+            if (null != projectCategory) {
+                List<Repository> repositoryList = this.repositoryService.getProjectRepository(egdUser, projectCategory.getProjectId());
+                if (null != repositoryList && repositoryList.size() != 0) {
+                    // TODO 这里写死了资源库和资源库目录，需要修正
+                    repositoryId = repositoryList.get(0).getId();
+                    dirId = "/数据校验/";
+                    modelValidatePolicySaveDTO.setRunLogLevel(LogLevelEnum.DETAILED.getCode());
                 }
             }
-            if (StrUtil.isEmpty(modelValidatePolicySaveDTO.getRepositoryId()))
-                throw new SweetMessageException("模型所属项目未指定资源库，请检查配置！");
         }
+        if (Long.valueOf(0).longValue() == repositoryId.longValue() || StrUtil.isEmpty(dirId))
+            throw new SweetMessageException("模型所属项目未指定资源库，请检查配置！");
         // 保存或更新模型校验策略
         ModelValidatePolicy modelValidatePolicy = this.loadByModelId(egdUser, modelId);
+        modelValidatePolicy.setRepositoryId(Long.valueOf(repositoryId));
+        modelValidatePolicy.setDirId(dirId);
         if (null == modelValidatePolicy) {
             modelValidatePolicy = new ModelValidatePolicy();
             BeanUtil.copyProperties(modelValidatePolicySaveDTO, modelValidatePolicy, new CopyOptions().setIgnoreNullValue(true));

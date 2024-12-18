@@ -59,6 +59,8 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
     @Override
     public ModelUpdatePolicy getModelUpdatePolicy(EgdUser egdUser, Long id) {
         ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, id);
+        if (null == modelUpdatePolicy)
+            throw new SweetMessageException("更新策略未设置，执行失败！");
         Repository repository = this.repositoryService.loadById(modelUpdatePolicy.getRepositoryId());
         if (null != repository)
             modelUpdatePolicy.setRepositoryName(repository.getRepName());
@@ -79,27 +81,28 @@ public class ModelUpdatePolicyServiceImpl extends ServiceImpl<ModelUpdatePolicyM
 
     @Override
     public Boolean updateModelUpdatePolicy(EgdUser egdUser, Long modelId, ModelUpdatePolicyUpdateDTO modelUpdatePolicyUpdateDTO) {
-        // 如果前端未设置资源库，则加载模型所属项目的默认仓库
-        if (StrUtil.isEmpty(modelUpdatePolicyUpdateDTO.getRepositoryId())) {
-            // 根据模型获取项目默认资源库
-            ModelService modelService = SpringContextHolder.getBean(ModelService.class);
-            Model model = modelService.getById(modelId);
-            if (null != model) {
-                ProjectCategory projectCategory = this.projectCategoryService.getById(model.getProjectCategoryId());
-                if (null != projectCategory) {
-                    List<Repository> repositoryList = this.repositoryService.getProjectRepository(egdUser, projectCategory.getProjectId());
-                    if (null != repositoryList && repositoryList.size() != 0) {
-                        // TODO 这里写死了资源库和资源库目录，需要修正
-                        modelUpdatePolicyUpdateDTO.setRepositoryId(repositoryList.get(0).getIdStr());
-                        modelUpdatePolicyUpdateDTO.setDirId("/数据建模/");
-                        modelUpdatePolicyUpdateDTO.setRunLogLevel(LogLevelEnum.DETAILED.getCode());
-                    }
+        // 根据模型获取项目默认资源库
+        Long repositoryId = Long.valueOf(0);
+        String dirId = "";
+        ModelService modelService = SpringContextHolder.getBean(ModelService.class);
+        Model model = modelService.getById(modelId);
+        if (null != model) {
+            ProjectCategory projectCategory = this.projectCategoryService.getById(model.getProjectCategoryId());
+            if (null != projectCategory) {
+                List<Repository> repositoryList = this.repositoryService.getProjectRepository(egdUser, projectCategory.getProjectId());
+                if (null != repositoryList && repositoryList.size() != 0) {
+                    // TODO 这里写死了资源库和资源库目录，需要修正
+                    repositoryId = repositoryList.get(0).getId();
+                    dirId = "/数据建模/";
+                    modelUpdatePolicyUpdateDTO.setRunLogLevel(LogLevelEnum.DETAILED.getCode());
                 }
             }
-            if (StrUtil.isEmpty(modelUpdatePolicyUpdateDTO.getRepositoryId()))
-                throw new SweetMessageException("模型所属项目未指定资源库，请检查配置！");
         }
+        if (Long.valueOf(0).longValue() == repositoryId.longValue() || StrUtil.isEmpty(dirId))
+            throw new SweetMessageException("模型所属项目未指定资源库，请检查配置！");
         ModelUpdatePolicy modelUpdatePolicy = this.loadByModelId(egdUser, modelId);
+        modelUpdatePolicy.setRepositoryId(Long.valueOf(repositoryId));
+        modelUpdatePolicy.setDirId(dirId);
         BeanUtil.copyProperties(modelUpdatePolicyUpdateDTO, modelUpdatePolicy, new CopyOptions().setIgnoreNullValue(true));
         UpdateWrapper<ModelUpdatePolicy> updateWrapper = new UpdateWrapper<>();
         updateWrapper.eq("model_id", modelId);
