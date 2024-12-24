@@ -64,11 +64,11 @@ public class ExecuteFactory implements IExecuteFactory, ApplicationContextAware 
             }
             // 执行作业并返回日志
             StringBuffer logText = new StringBuffer();
-            List<TransExecutorStepDTO> executorSteps = new ArrayList<>();
+            Map<String, List<TransExecutorStepDTO>> executorSteps = new HashMap<>();
             executorDTOList.forEach(executorDTO -> {
                 logText.append(executorDTO.getLog());
                 if (null != executorDTO.getExecutorSteps())
-                    executorSteps.addAll(executorDTO.getExecutorSteps());
+                    executorSteps.putAll(executorDTO.getExecutorSteps());
             });
             if (executorDTOList.stream().filter(o -> o.getErrors() > 0).count() > 0) {
                 this.applicationContext.publishEvent(new ScriptEvent("Script", EventAction.SCRIPT_FAILED, script.getId(),

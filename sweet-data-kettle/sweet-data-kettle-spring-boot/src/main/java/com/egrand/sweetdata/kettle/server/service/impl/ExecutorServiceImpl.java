@@ -194,44 +194,15 @@ public class ExecutorServiceImpl implements ExecutorService {
                 break;
             }
         }
-        ResultBody<ExecutorDTO> resultBody;
-        Map<String, List<TransExecutorStepDTO>> transStepDTOMap = executor.getTransStepMap();
-        switch (executorParam.getScriptType()) {
-            case TRANS:
-                //构建所有步骤状态
-                final List<TransExecutorStepDTO> executorSteps = transStepDTOMap.get(((TransExecutor) executor).getTrans().getName());
-                // 构建消息对象
-                resultBody = ResultBody.successDef(ExecutorDTO.builder()
-                        .executorId(executorId)
-                        .requestId(executorParam.getRequestId())
-                        .executorSteps(executorSteps)
-                        .errors(executor.getErrors())
-                        .finished(true)
-                        // 获取实时日志
-                        .log(logBrowser.getRealTimeLog()).build());
-                break;
-            case JOB:
-                List<TransExecutorStepDTO> jobExecutePageSteps = new ArrayList<>();
-                if (null != transStepDTOMap && transStepDTOMap.size() != 0) {
-                    transStepDTOMap.forEach((key, value) -> {
-                        if (StrUtil.endWith(key, "_execute_by_page") || StrUtil.endWith(key, "_execute_page_validate"))
-                            jobExecutePageSteps.addAll(value);
-                    });
-                }
-                resultBody = ResultBody.successDef(ExecutorDTO.builder()
-                        .executorId(executorId)
-                        .requestId(executorParam.getRequestId())
-                        .executorSteps(jobExecutePageSteps)
-                        .errors(executor.getErrors())
-                        .finished(true)
-                        // 获取实时日志
-                        .log(logBrowser.getRealTimeLog()).build());
-                break;
-            default:
-                throw new IllegalStateException("Unexpected value: " + executorParam.getScriptType());
-        }
         // 回调消息
-        executeCallback.onMessage(resultBody);
+        executeCallback.onMessage(ResultBody.successDef(ExecutorDTO.builder()
+                .executorId(executorId)
+                .requestId(executorParam.getRequestId())
+                .executorSteps(executor.getTransStepMap())
+                .errors(executor.getErrors())
+                .finished(true)
+                // 获取实时日志
+                .log(logBrowser.getRealTimeLog()).build()));
         log.info("项目执行完成，执行器id:{}", executorId);
         return executor;
     }
@@ -329,7 +300,7 @@ public class ExecutorServiceImpl implements ExecutorService {
     }
 
     private void responseError(ExecutorParam executorParam, ExecuteCallback executeCallback, String executorId
-            , String log, List<TransExecutorStepDTO> stepDTOS) {
+            , String log, Map<String, List<TransExecutorStepDTO>> stepDTOS) {
         // 构建消息对象
         ResultBody<ExecutorDTO> resultBody = ResultBody.<ExecutorDTO>failed().data(ExecutorDTO.builder()
                 .requestId(executorParam.getRequestId())

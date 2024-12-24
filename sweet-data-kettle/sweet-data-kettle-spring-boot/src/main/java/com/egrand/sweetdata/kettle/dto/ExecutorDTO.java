@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 项目执行状态
@@ -27,6 +28,6 @@ public class ExecutorDTO {
     /**
      * 执行的步骤集合
      */
-    private List<TransExecutorStepDTO> executorSteps;
+    private Map<String, List<TransExecutorStepDTO>> executorSteps;
 
 }
