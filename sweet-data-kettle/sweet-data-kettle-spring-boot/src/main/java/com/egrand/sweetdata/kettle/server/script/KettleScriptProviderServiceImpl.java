@@ -1,6 +1,7 @@
 package com.egrand.sweetdata.kettle.server.script;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
@@ -212,7 +213,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         } else {
             diScriptVO.setScriptPath(rdiPath.concat(FileUtil.separator).concat(a.getName()));
         }
-
+        diScriptVO.setScriptExtendedSetting(syncScriptService.getScriptExtendedSetting());
         return diScriptVO;
     }
 
@@ -336,6 +337,12 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         } else {
             diScriptVO.setScriptPath(rdiPath.concat(FileUtil.separator).concat(a.getName()));
         }
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.putOnce(DiScriptVO.PRIMARY_TRANS_NAME, executeByPageTransName);
+        jsonObject.putOnce(DiScriptVO.SOURCE_OUTPUT_STEP_NAME, "校验表表输入");
+        jsonObject.putOnce(DiScriptVO.INPUT_STEP_NAME, "正确数据表输出");
+        jsonObject.putOnce(DiScriptVO.ERROR_INPUT_STEP_NAME, "错误数据表输出");
+        diScriptVO.setScriptExtendedSetting(jsonObject);
         //******************************************************************
         return diScriptVO;
     }

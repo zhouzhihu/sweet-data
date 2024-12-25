@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.kettle.server.script;
 
+import cn.hutool.json.JSONObject;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import org.pentaho.di.base.AbstractMeta;
 import org.pentaho.di.core.database.DatabaseMeta;
@@ -39,4 +40,10 @@ public interface SyncScriptService {
      * @return 返回是否符合
      */
     Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage);
+
+    /**
+     * 脚本扩展配置
+     * @return
+     */
+    JSONObject getScriptExtendedSetting();
 }

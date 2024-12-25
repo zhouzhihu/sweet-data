@@ -1,7 +1,9 @@
 package com.egrand.sweetdata.kettle.server.script.generate;
 
+import cn.hutool.json.JSONObject;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import com.egrand.sweetdata.kettle.server.utils.ScriptUtils;
 import org.pentaho.di.base.AbstractMeta;
@@ -12,6 +14,8 @@ import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransMeta;
 
 public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
+
+    private String executeByPageTransName = "";
 
     @Override
     public AbstractMeta generate(AbstractRepository abstractRepository, RepositoryDirectoryInterface directory, DatabaseMeta platformDatabaseMeta,
@@ -28,7 +32,7 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         // 循环执行工作流程名称
         String loopExecuteJobName = diScriptGenerationDTO.getName() + "_loop_execute";
         // 分页执行转换流程名称
-        String executeByPageTransName = diScriptGenerationDTO.getName() + "_execute_by_page";
+        this.executeByPageTransName = diScriptGenerationDTO.getName() + "_execute_by_page";
         // 创建计算总数转换流程
         TransMeta queryTotalTrans = ScriptUtils.creatQueryTotalTrans(queryTotalTransName, diScriptGenerationDTO.getSourceEtlTotalSql(), sourceDatabaseMeta);
         queryTotalTrans.setRepositoryDirectory(directory);
@@ -45,15 +49,15 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
         setValuesTrans.setName(setPageValueTransName);
         abstractRepository.save(setValuesTrans, setPageValueTransName, null);
         // 创建分页执行转换流程
-        TransMeta executeByPageTrans = ScriptUtils.createExecuteSyncByPageTrans(executeByPageTransName, sourceDatabaseMeta,
+        TransMeta executeByPageTrans = ScriptUtils.createExecuteSyncByPageTrans(this.executeByPageTransName, sourceDatabaseMeta,
                 targetDatabaseMeta, diScriptGenerationDTO.getSourceEtlPageSql(), diScriptGenerationDTO.getTargetTableSchema(),
                 diScriptGenerationDTO.getTargetTableName(), 1000, diScriptGenerationDTO.getFieldList());
         executeByPageTrans.setRepositoryDirectory(directory);
-        executeByPageTrans.setName(executeByPageTransName);
-        abstractRepository.save(executeByPageTrans, executeByPageTransName, null);
+        executeByPageTrans.setName(this.executeByPageTransName);
+        abstractRepository.save(executeByPageTrans, this.executeByPageTransName, null);
         // 创建循环分页执行工作流程
         JobMeta loopExecuteJob = ScriptUtils.createLoopExecuteJob(abstractRepository, loopExecuteJobName, directoryPath,
-                setPageValueTransName, executeByPageTransName);
+                setPageValueTransName, this.executeByPageTransName);
         loopExecuteJob.setRepositoryDirectory(directory);
         loopExecuteJob.setName(loopExecuteJobName);
         abstractRepository.save(loopExecuteJob, loopExecuteJobName, null);
@@ -76,5 +80,14 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
     public Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage) {
         return "increment".equalsIgnoreCase(updateMethod) && (ModelTypeEnum.TABLE.getCode().equalsIgnoreCase(type)
                 || ModelTypeEnum.SQL.getCode().equalsIgnoreCase(type)) && (syncIncrementData && !syncModifyData && !syncDeleteData) && splitPage;
+    }
+
+    @Override
+    public JSONObject getScriptExtendedSetting() {
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.putOnce(DiScriptVO.PRIMARY_TRANS_NAME, this.executeByPageTransName);
+        jsonObject.putOnce(DiScriptVO.SOURCE_OUTPUT_STEP_NAME, "源表输入");
+        jsonObject.putOnce(DiScriptVO.INPUT_STEP_NAME, "目标表输出");
+        return jsonObject;
     }
 }

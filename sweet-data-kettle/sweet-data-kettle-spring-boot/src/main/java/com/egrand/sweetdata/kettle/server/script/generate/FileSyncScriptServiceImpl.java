@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.kettle.server.script.generate;
 
+import cn.hutool.json.JSONObject;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
@@ -23,5 +24,10 @@ public class FileSyncScriptServiceImpl implements SyncScriptService {
     @Override
     public Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage) {
         return ModelTypeEnum.FILE.getCode().equalsIgnoreCase(type);
+    }
+
+    @Override
+    public JSONObject getScriptExtendedSetting() {
+        return null;
     }
 }

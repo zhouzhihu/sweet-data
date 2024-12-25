@@ -1,10 +1,12 @@
 package com.egrand.sweetdata.kettle.server.script.generate;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import com.egrand.sweetdata.kettle.server.utils.JdbcUtils;
 import org.pentaho.di.base.AbstractMeta;
@@ -190,5 +192,14 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
     public Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage) {
         return "full".equalsIgnoreCase(updateMethod) && (ModelTypeEnum.TABLE.getCode().equalsIgnoreCase(type)
                 || ModelTypeEnum.SQL.getCode().equalsIgnoreCase(type)) && !splitPage;
+    }
+
+    @Override
+    public JSONObject getScriptExtendedSetting() {
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.putOnce(DiScriptVO.SOURCE_OUTPUT_STEP_NAME, "源表输入");
+        jsonObject.putOnce(DiScriptVO.TARGET_OUTPUT_STEP_NAME, "目标表输入");
+        jsonObject.putOnce(DiScriptVO.INPUT_STEP_NAME, "数据同步");
+        return jsonObject;
     }
 }
