@@ -1,5 +1,6 @@
 package com.egrand.sweetdata.web.service;
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.egrand.sweetdata.core.web.EgdUser;
 import com.egrand.sweetdata.web.model.entity.Script;
@@ -21,13 +22,14 @@ public interface ScriptService extends IService<Script> {
      * @param scriptName 脚本名称
      * @param scriptType 脚本类型(0:作业;1:转换)
      * @param scriptPath 脚本路径
+     * @param scriptExtendedSetting 脚本扩展配置
      * @param quartzId 定时策略ID
      * @param runLogLevel 运行日志级别
      * @param scriptParams 运行参数
      * @return 是否成功
      */
     Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, Long repId, String scriptId,
-                          String scriptName, String scriptType, String scriptPath,
+                          String scriptName, String scriptType, String scriptPath, JSONObject scriptExtendedSetting,
                           Long quartzId, String runLogLevel, Map<String, String> scriptParams);
 
     /**

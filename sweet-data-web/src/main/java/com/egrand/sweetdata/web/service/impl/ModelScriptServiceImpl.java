@@ -146,6 +146,7 @@ public class ModelScriptServiceImpl implements ModelScriptService {
             Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), Script.MODEL_SCRIPT_TYPE_UPDATE,
                     modelUpdatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
                     diScriptVO.getScriptName(), diScriptVO.getScriptType(), diScriptVO.getScriptPath(),
+                    diScriptVO.getScriptExtendedSetting(),
                     modelUpdatePolicy.getScriptQuartz(), modelUpdatePolicy.getRunLogLevel(), scriptParams);
             // 添加定时任务
             if (null != newScript) {
@@ -322,6 +323,7 @@ public class ModelScriptServiceImpl implements ModelScriptService {
             Script newScript = this.scriptService.addModelScript(egdUser, model.getId(), Script.MODEL_SCRIPT_TYPE_VALIDATE,
                     modelValidatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
                     diScriptVO.getScriptName(), diScriptVO.getScriptType(), diScriptVO.getScriptPath(),
+                    diScriptVO.getScriptExtendedSetting(),
                     modelValidatePolicy.getScriptQuartz(), modelValidatePolicy.getRunLogLevel(), scriptParams);
             // 添加定时任务
             if (null != newScript) {

@@ -2,6 +2,7 @@ package com.egrand.sweetdata.web.service.impl;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -62,7 +63,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
 
     @Override
     public Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, Long repId, String scriptId,
-                                  String scriptName, String scriptType, String scriptPath,
+                                  String scriptName, String scriptType, String scriptPath, JSONObject scriptExtendedSetting,
                                   Long quartzId, String runLogLevel, Map<String, String> scriptParams) {
         Script script = new Script();
         if (null != quartzId) {
@@ -79,6 +80,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         script.setScriptId(scriptId);
         script.setScriptName(scriptName);
         script.setScriptPath(scriptPath);
+        script.setScriptExtendedSetting(JSONUtil.toJsonStr(scriptExtendedSetting));
         script.setScriptLogLevel(runLogLevel);
         script.setAddTime(new Date());
         script.setAddUser(egdUser.getId());
