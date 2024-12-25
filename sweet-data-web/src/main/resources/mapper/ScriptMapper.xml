@@ -12,6 +12,7 @@
         <result column="execute_type" jdbcType="VARCHAR" property="executeType"/>
         <result column="script_id" jdbcType="VARCHAR" property="scriptId"/>
         <result column="script_path" jdbcType="VARCHAR" property="scriptPath"/>
+        <result column="script_extended_setting" jdbcType="VARCHAR" property="scriptExtendedSetting"/>
         <result column="script_repository_id" jdbcType="BIGINT" property="scriptRepositoryId"/>
         <result column="script_quartz" jdbcType="BIGINT" property="scriptQuartz"/>
         <result column="sync_strategy" jdbcType="VARCHAR" property="syncStrategy"/>
@@ -40,7 +41,7 @@
     </resultMap>
     <sql id="Base_Column_List">
         id,model_id,model_script_type
-        ,category_id,script_name,script_description,script_type,execute_type,script_path,script_repository_id,
+        ,category_id,script_name,script_description,script_type,execute_type,script_path,script_extended_setting,script_repository_id,
         script_quartz,sync_strategy,script_log_level,script_status,script_params,add_time,add_user,add_user_name,edit_time,edit_user,edit_user_name
     </sql>
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.Script" resultMap="BaseResultMap">
