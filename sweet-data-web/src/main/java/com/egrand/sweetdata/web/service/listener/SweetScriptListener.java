@@ -3,11 +3,15 @@ package com.egrand.sweetdata.web.service.listener;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.egrand.sweetdata.core.config.SweetDataProperties;
 import com.egrand.sweetdata.core.dto.TransExecutorStepDTO;
 import com.egrand.sweetdata.core.enums.RunResultEnum;
 import com.egrand.sweetdata.core.enums.RunStatusEnum;
 import com.egrand.sweetdata.core.event.ScriptEvent;
+import com.egrand.sweetdata.core.provider.execute.enums.ScriptTypeEnum;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.core.utils.FileUtil;
 import com.egrand.sweetdata.web.model.entity.*;
 import com.egrand.sweetdata.web.service.*;
@@ -20,6 +24,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 脚本任务执行事件监听器
@@ -62,7 +67,7 @@ public class SweetScriptListener {
     @EventListener(condition = "#event.type == 'Script' && #event.action == T(com.egrand.sweetdata.core.event.EventAction).SCRIPT_STOP")
     public void onScriptStopEvent(ScriptEvent event) {
         Long scriptId = event.getScriptId();
-        List<TransExecutorStepDTO> transExecutorStepDTOList = event.getExecutorSteps();
+        Map<String, List<TransExecutorStepDTO>> transExecutorStepDTOMap = event.getExecutorSteps();
         Date executeTime = event.getExecuteTime();
         Date nextExecuteTime = event.getNextExecuteTime();
         String logText = event.getLogText();
@@ -94,7 +99,21 @@ public class SweetScriptListener {
         scriptRecordService.save(scriptRecord);
 
         // 添加脚本执行步骤记录
-        if (null != transExecutorStepDTOList && transExecutorStepDTOList.size() != 0) {
+        if (null != transExecutorStepDTOMap && transExecutorStepDTOMap.size() != 0) {
+            List<TransExecutorStepDTO> transExecutorStepDTOList = new ArrayList<>();
+            if (script.getScriptType().equals(ScriptTypeEnum.TRANS.getCode())) {
+                for (List<TransExecutorStepDTO> value : transExecutorStepDTOMap.values()) {
+                    transExecutorStepDTOList = value;
+                }
+            }
+            if (script.getScriptType().equals(ScriptTypeEnum.JOB.getCode())) {
+                String scriptExtendedSetting = script.getScriptExtendedSetting();
+                JSONObject settingJsonObject = JSONUtil.parseObj(scriptExtendedSetting);
+                if (settingJsonObject.containsKey(DiScriptVO.PRIMARY_TRANS_NAME)
+                        && transExecutorStepDTOMap.containsKey(settingJsonObject.getStr(DiScriptVO.PRIMARY_TRANS_NAME))) {
+                    transExecutorStepDTOList = transExecutorStepDTOMap.get(settingJsonObject.getStr(DiScriptVO.PRIMARY_TRANS_NAME));
+                }
+            }
             List<ScriptStepRecord> scriptStepRecordList = new ArrayList<>();
             for (TransExecutorStepDTO transExecutorStepDTO : transExecutorStepDTOList) {
                 ScriptStepRecord scriptStepRecord = new ScriptStepRecord();
