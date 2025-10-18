@@ -103,9 +103,9 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         StepMeta mergeRowsMetaStep = new StepMeta(mergeRowsPluginId, "合并记录", mergeRows);
         transMeta.addStep(mergeRowsMetaStep);
         // 给步骤添加在spoon工具中的显示位置
-        targetTableInputMetaStep.setDraw(true);
-        targetTableInputMetaStep.setLocation(368, 224);
-        transMeta.addStep(targetTableInputMetaStep);
+        mergeRowsMetaStep.setDraw(true);
+        mergeRowsMetaStep.setLocation(368, 224);
+        transMeta.addStep(mergeRowsMetaStep);
         //******************************************************************
 
         //******************************************************************
