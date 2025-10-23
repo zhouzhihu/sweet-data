@@ -32,7 +32,7 @@ public class ScriptQuartz implements InterruptableJob {
         // 下一次任务时间
         Date nextExecuteTime = jobExecutionContext.getNextFireTime();
         // 获取传入过来的作业ID
-        String scriptId = jobExecutionContext.getMergedJobDataMap().getString("id");
+        Long scriptId = jobExecutionContext.getMergedJobDataMap().getLong("id");
         Script script = scriptService.getById(scriptId);
         Map<String, String> runArgMap = new HashMap<>();
         runArgMap.putAll(scriptService.getModelRunArg(null, script));
