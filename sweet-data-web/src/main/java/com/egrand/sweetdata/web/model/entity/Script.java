@@ -25,6 +25,11 @@ public class Script extends SweetScript {
      */
     public final static String MODEL_SCRIPT_TYPE_VALIDATE = "validate";
 
+    /**
+     * 指标脚本类型
+     */
+    public final static String MODEL_SCRIPT_TYPE_INDICATOR = "indicator";
+
     private Long id;
     private Long modelId;
     private String modelScriptType;
@@ -40,6 +45,7 @@ public class Script extends SweetScript {
     private String scriptExtendedSetting;
     private Long scriptRepositoryId;
     private Long scriptQuartz;
+    private String scriptQuartzCron;
     @TableField(exist = false)
     private String quartzDescription;
     private String syncStrategy;
