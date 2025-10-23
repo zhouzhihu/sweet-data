@@ -64,12 +64,16 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     @Override
     public Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, Long repId, String scriptId,
                                   String scriptName, String scriptType, String scriptPath, JSONObject scriptExtendedSetting,
-                                  Long quartzId, String runLogLevel, Map<String, String> scriptParams) {
+                                  Long quartzId, String quartzCron, String runLogLevel, Map<String, String> scriptParams) {
         Script script = new Script();
         if (null != quartzId) {
             script.setScriptStatus(RunStatusEnum.RUN.getCode());
             script.setScriptQuartz(quartzId);
-        } else {
+        } else if (StrUtil.isNotEmpty(quartzCron)) {
+            script.setScriptStatus(RunStatusEnum.RUN.getCode());
+            script.setScriptQuartzCron(quartzCron);
+        }
+        else {
             script.setScriptStatus(RunStatusEnum.STOP.getCode());
         }
         script.setModelId(modelId);
@@ -103,7 +107,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         // TODO 删除监控记录
         // TODO 删除执行记录
         // 移除周期性任务
-        if (null != script.getScriptQuartz())
+        if (null != script.getScriptQuartz() || StrUtil.isNotEmpty(script.getScriptQuartzCron()))
             this.scriptSchedulerFactory.removeJob(script);
         QueryWrapper<Script> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("model_id", modelId);
@@ -168,13 +172,18 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         qw.eq("SCRIPT_STATUS", "1");
         List<Script> list = this.list(qw);
         list.forEach(script -> {
-            // 查询定时策略
-            Quartz quartz = quartzMapper.selectById(script.getScriptQuartz());
-            if (quartz != null) {
-                if (StringUtil.hasText(quartz.getQuartzCron())) {
-                    // 添加定时任务
-                    this.scriptSchedulerFactory.addCronJob(script, quartz.getQuartzCron());
+            if (null != script.getScriptQuartz()) {
+                // 查询定时策略
+                Quartz quartz = quartzMapper.selectById(script.getScriptQuartz());
+                if (quartz != null) {
+                    if (StringUtil.hasText(quartz.getQuartzCron())) {
+                        // 添加定时任务
+                        this.scriptSchedulerFactory.addCronJob(script, quartz.getQuartzCron());
+                    }
                 }
+            } else if (StrUtil.isNotEmpty(script.getScriptQuartzCron())) {
+                // 添加定时任务
+                this.scriptSchedulerFactory.addCronJob(script, script.getScriptQuartzCron());
             }
         });
     }

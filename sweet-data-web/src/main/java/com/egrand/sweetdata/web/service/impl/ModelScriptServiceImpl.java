@@ -147,16 +147,21 @@ public class ModelScriptServiceImpl implements ModelScriptService {
                     modelUpdatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
                     diScriptVO.getScriptName(), diScriptVO.getScriptType(), diScriptVO.getScriptPath(),
                     diScriptVO.getScriptExtendedSetting(),
-                    modelUpdatePolicy.getScriptQuartz(), modelUpdatePolicy.getRunLogLevel(), scriptParams);
+                    modelUpdatePolicy.getScriptQuartz(), "", modelUpdatePolicy.getRunLogLevel(), scriptParams);
             // 添加定时任务
             if (null != newScript) {
-                // 查询定时策略
-                Quartz quartz = this.quartzService.getById(newScript.getScriptQuartz());
-                if (quartz != null) {
-                    if (StringUtil.hasText(quartz.getQuartzCron())) {
-                        // 添加定时任务
-                        this.scriptSchedulerFactory.addCronJob(newScript, quartz.getQuartzCron());
+                if (null != newScript.getScriptQuartz()) {
+                    // 查询定时策略
+                    Quartz quartz = this.quartzService.getById(newScript.getScriptQuartz());
+                    if (quartz != null) {
+                        if (StringUtil.hasText(quartz.getQuartzCron())) {
+                            // 添加定时任务
+                            this.scriptSchedulerFactory.addCronJob(newScript, quartz.getQuartzCron());
+                        }
                     }
+                } else if(StrUtil.isNotEmpty(newScript.getScriptQuartzCron())) {
+                    // 添加定时任务
+                    this.scriptSchedulerFactory.addCronJob(newScript, newScript.getScriptQuartzCron());
                 }
             }
             return diScriptVO;
@@ -324,16 +329,21 @@ public class ModelScriptServiceImpl implements ModelScriptService {
                     modelValidatePolicy.getRepositoryId(), diScriptVO.getScriptId(),
                     diScriptVO.getScriptName(), diScriptVO.getScriptType(), diScriptVO.getScriptPath(),
                     diScriptVO.getScriptExtendedSetting(),
-                    modelValidatePolicy.getScriptQuartz(), modelValidatePolicy.getRunLogLevel(), scriptParams);
+                    modelValidatePolicy.getScriptQuartz(), "", modelValidatePolicy.getRunLogLevel(), scriptParams);
             // 添加定时任务
             if (null != newScript) {
-                // 查询定时策略
-                Quartz quartz = this.quartzService.getById(newScript.getScriptQuartz());
-                if (quartz != null) {
-                    if (StringUtil.hasText(quartz.getQuartzCron())) {
-                        // 添加定时任务
-                        this.scriptSchedulerFactory.addCronJob(newScript, quartz.getQuartzCron());
+                if (null != newScript.getScriptQuartz()) {
+                    // 查询定时策略
+                    Quartz quartz = this.quartzService.getById(newScript.getScriptQuartz());
+                    if (quartz != null) {
+                        if (StringUtil.hasText(quartz.getQuartzCron())) {
+                            // 添加定时任务
+                            this.scriptSchedulerFactory.addCronJob(newScript, quartz.getQuartzCron());
+                        }
                     }
+                } else if(StrUtil.isNotEmpty(newScript.getScriptQuartzCron())) {
+                    // 添加定时任务
+                    this.scriptSchedulerFactory.addCronJob(newScript, newScript.getScriptQuartzCron());
                 }
             }
             return diScriptVO;

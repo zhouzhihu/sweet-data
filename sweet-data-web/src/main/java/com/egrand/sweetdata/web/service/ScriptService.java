@@ -24,13 +24,14 @@ public interface ScriptService extends IService<Script> {
      * @param scriptPath 脚本路径
      * @param scriptExtendedSetting 脚本扩展配置
      * @param quartzId 定时策略ID
+     * @param quartzCron 定时表达式
      * @param runLogLevel 运行日志级别
      * @param scriptParams 运行参数
      * @return 是否成功
      */
     Script addModelScript(EgdUser egdUser, Long modelId, String modelScriptType, Long repId, String scriptId,
                           String scriptName, String scriptType, String scriptPath, JSONObject scriptExtendedSetting,
-                          Long quartzId, String runLogLevel, Map<String, String> scriptParams);
+                          Long quartzId, String quartzCron, String runLogLevel, Map<String, String> scriptParams);
 
     /**
      * 删除模型脚本任务

@@ -3,6 +3,7 @@ package com.egrand.sweetdata.web.service.listener;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.egrand.sweetdata.core.config.SweetDataProperties;
@@ -78,7 +79,7 @@ public class SweetScriptListener {
         //通过下一次执行时间判断是不是一次性任务，如果是一次性任务，执行结束后，修改任务状态
         Script script = this.scriptService.getById(scriptId);
         Quartz quartz = quartzService.getById(script.getScriptQuartz());
-        if (null == nextExecuteTime && null == quartz) {
+        if (null == nextExecuteTime && null == quartz && StrUtil.isEmpty(script.getScriptQuartzCron())) {
             script.setScriptStatus(RunStatusEnum.STOP.getCode());
             scriptService.updateById(script);
         }
@@ -151,7 +152,7 @@ public class SweetScriptListener {
         //获取定时任务状态
         Quartz quartz = quartzService.getById(script.getScriptQuartz());
         //通过下一次执行时间判断是不是一次性任务，如果是一次性任务，执行结束后，修改任务状态
-        if (null == nextExecuteTime && null == quartz) {
+        if (null == nextExecuteTime && null == quartz && StrUtil.isEmpty(script.getScriptQuartzCron())) {
             script.setScriptStatus(RunStatusEnum.STOP.getCode());
             scriptService.updateById(script);
         }
