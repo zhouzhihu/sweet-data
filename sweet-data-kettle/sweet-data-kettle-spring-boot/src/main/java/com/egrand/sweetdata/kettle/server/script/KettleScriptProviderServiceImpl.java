@@ -236,7 +236,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
             throw new SweetMessageException("获取校验表SQL为空，不能生成校验脚本！");
         }
         String pageSql = diScriptValidatorDTO.getPageSql();
-        if (StrUtil.isEmpty(sql)) {
+        if (StrUtil.isEmpty(pageSql)) {
             throw new SweetMessageException("获取校验表分页SQL为空，不能生成校验脚本！");
         }
         String totalSql = diScriptValidatorDTO.getTotalSql();
@@ -327,6 +327,134 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
             id = abstractRepository.getTransformationID(diScriptValidatorDTO.getName(), directory);
         } else {
             id = abstractRepository.getJobId(diScriptValidatorDTO.getName(), directory);
+            diScriptVO.setScriptType("0");
+        }
+        diScriptVO.setScriptId(id.getId());
+        diScriptVO.setScriptName(a.getName());
+        String rdiPath = a.getRepositoryDirectory().getPath();
+        if (rdiPath.endsWith(FileUtil.separator)) {
+            diScriptVO.setScriptPath(rdiPath.concat(a.getName()));
+        } else {
+            diScriptVO.setScriptPath(rdiPath.concat(FileUtil.separator).concat(a.getName()));
+        }
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.putOnce(DiScriptVO.PRIMARY_TRANS_NAME, executeByPageTransName);
+        jsonObject.putOnce(DiScriptVO.SOURCE_OUTPUT_STEP_NAME, "校验表表输入");
+        jsonObject.putOnce(DiScriptVO.INPUT_STEP_NAME, "正确数据表输出");
+        jsonObject.putOnce(DiScriptVO.ERROR_INPUT_STEP_NAME, "错误数据表输出");
+        diScriptVO.setScriptExtendedSetting(jsonObject);
+        //******************************************************************
+        return diScriptVO;
+    }
+
+    @Override
+    public DiScriptVO generationIndicator(DiScriptIndicatorDTO diScriptIndicatorDTO) throws Exception {
+        //******************************************************************
+        // 检查指标配置
+        if (null == diScriptIndicatorDTO.getPlatformDatabase())
+            throw new SweetMessageException("数据中台数据连接不存在，不能生成指标脚本！");
+        DatabaseMeta platformDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(diScriptIndicatorDTO.getPlatformDatabase()));
+        List<DiScriptIndicatorRuleDTO> diScriptIndicatorRuleDTOList = diScriptIndicatorDTO.getDiScriptIndicatorRuleDTOList();
+        if (null == diScriptIndicatorRuleDTOList)
+            throw new SweetMessageException("指标规则为空，不能生成指标脚本！");
+        diScriptIndicatorRuleDTOList.forEach(ruleDTO -> {
+            // 检查是否存在SQL
+            String sql = ruleDTO.getSql();
+            if (StrUtil.isEmpty(sql)) {
+                throw new SweetMessageException("获取规则表SQL为空，不能生成指标脚本！");
+            }
+            String pageSql = ruleDTO.getPageSql();
+            if (StrUtil.isEmpty(pageSql)) {
+                throw new SweetMessageException("获取规则表分页SQL为空，不能生成指标脚本！");
+            }
+            String totalSql = ruleDTO.getTotalSql();
+            if (StrUtil.isEmpty(totalSql)) {
+                throw new SweetMessageException("获取规则表计算总量SQL为空，不能生成指标脚本！");
+            }
+            List<FieldValidation> fieldValidationList = ruleDTO.getFieldValidationList();
+            if (null == fieldValidationList || fieldValidationList.size() == 0) {
+                throw new SweetMessageException("需要规则的字段未指定规则，不能生成指标脚本！");
+            }
+            DatasourceDTO ruleDatasource = ruleDTO.getRuleDatasource();
+            if (null == ruleDatasource)
+                throw new SweetMessageException("规则数据库未配置，不能生成指标脚本");
+        });
+        //******************************************************************
+
+        AbstractRepository abstractRepository = RepositoryUtil.getAbstractRepository(diScriptIndicatorDTO.getRepId());
+        RepositoryDirectoryInterface directory = abstractRepository.loadRepositoryDirectoryTree()
+                .findDirectory(RepositoryUtil.getObjectId(abstractRepository, diScriptIndicatorDTO.getDirId()));
+        // 目录路径
+        String directoryPath = directory.getPath();
+        // 公共设置值转换流程名称
+        String setPageValueTransName = diScriptIndicatorDTO.getName() + "_set_page_value";
+        // 计算分页数转换流程名称
+        String queryTotalTransName = diScriptIndicatorDTO.getName() + "_build_total";
+        // 计算分页数转换流程名称
+        String queryPageTransName = diScriptIndicatorDTO.getName() + "_build_page";
+        // 循环执行工作流程名称
+        String loopExecuteJobName = diScriptIndicatorDTO.getName() + "_loop_validate_execute";
+        // 分页执行转换流程名称
+        String executeByPageTransName = diScriptIndicatorDTO.getName() + "_execute_page_validate";
+
+        //******************************************************************
+        // 创建计算总数转换流程
+        TransMeta queryTotalTrans = ScriptUtils.creatIndicatorQueryTotalTrans(queryTotalTransName, diScriptIndicatorRuleDTOList);
+        queryTotalTrans.setRepositoryDirectory(directory);
+        queryTotalTrans.setName(queryTotalTransName);
+        abstractRepository.save(queryTotalTrans, queryTotalTransName, null);
+        //******************************************************************
+
+        //******************************************************************
+        // 创建计算分页转换流程
+        TransMeta queryPageTrans = ScriptUtils.creatQueryPageTrans(queryPageTransName, platformDatabaseMeta);
+        queryPageTrans.setRepositoryDirectory(directory);
+        queryPageTrans.setName(queryPageTransName);
+        abstractRepository.save(queryPageTrans, queryPageTransName, null);
+        //******************************************************************
+
+        //******************************************************************
+        // 创建分页执行转换流程
+        TransMeta executeByPageTrans = ScriptUtils.createExecuteIndicatorByPageTrans(executeByPageTransName, platformDatabaseMeta,
+                diScriptIndicatorDTO.getValidateSuccessTableSchema(), diScriptIndicatorDTO.getValidateSuccessTableName(),
+                diScriptIndicatorDTO.getValidateFailedTableSchema(), diScriptIndicatorDTO.getValidateFailedTableName(),
+                diScriptIndicatorDTO.getCommitSize(), diScriptIndicatorDTO.getPkFieldList(), diScriptIndicatorDTO.getFieldList(),
+                diScriptIndicatorRuleDTOList);
+        executeByPageTrans.setRepositoryDirectory(directory);
+        executeByPageTrans.setName(executeByPageTransName);
+        abstractRepository.save(executeByPageTrans, executeByPageTransName, null);
+        //******************************************************************
+
+        //******************************************************************
+        // 创建设置值转换流程
+        TransMeta setValuesTrans = ScriptUtils.createSetValuesTrans(setPageValueTransName);
+        setValuesTrans.setRepositoryDirectory(directory);
+        setValuesTrans.setName(setPageValueTransName);
+        abstractRepository.save(setValuesTrans, setPageValueTransName, null);
+        //******************************************************************
+
+        //******************************************************************
+        // 创建循环分页执行工作流程
+        JobMeta loopExecuteJob = ScriptUtils.createLoopExecuteJob(abstractRepository, loopExecuteJobName, directoryPath,
+                setPageValueTransName, executeByPageTransName);
+        loopExecuteJob.setRepositoryDirectory(directory);
+        loopExecuteJob.setName(loopExecuteJobName);
+        abstractRepository.save(loopExecuteJob, loopExecuteJobName, null);
+        //******************************************************************
+
+        //******************************************************************
+        AbstractMeta a =  ScriptUtils.createPageExecuteMainJob(abstractRepository, diScriptIndicatorDTO.getName(),
+                directoryPath, queryTotalTransName, queryPageTransName, loopExecuteJobName, diScriptIndicatorDTO.getParameterDefinitionList());
+        a.setRepositoryDirectory(directory);
+        a.setName(diScriptIndicatorDTO.getName());
+        abstractRepository.save(a, diScriptIndicatorDTO.getName(), null);
+        DiScriptVO diScriptVO = new DiScriptVO();
+        ObjectId id;
+        if (a instanceof TransMeta) {
+            diScriptVO.setScriptType("1");
+            id = abstractRepository.getTransformationID(diScriptIndicatorDTO.getName(), directory);
+        } else {
+            id = abstractRepository.getJobId(diScriptIndicatorDTO.getName(), directory);
             diScriptVO.setScriptType("0");
         }
         diScriptVO.setScriptId(id.getId());

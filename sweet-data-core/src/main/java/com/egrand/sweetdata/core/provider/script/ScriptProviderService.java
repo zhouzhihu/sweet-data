@@ -66,4 +66,12 @@ public interface ScriptProviderService {
      * @throws Exception
      */
     DiScriptVO generationValidate(DiScriptValidatorDTO diScriptValidatorDTO) throws Exception;
+
+    /**
+     * 生成指标脚本
+     * @param diScriptIndicatorDTO 指标脚本生成DTO
+     * @return 返回生成脚本对象
+     * @throws Exception
+     */
+    DiScriptVO generationIndicator(DiScriptIndicatorDTO diScriptIndicatorDTO) throws Exception;
 }
