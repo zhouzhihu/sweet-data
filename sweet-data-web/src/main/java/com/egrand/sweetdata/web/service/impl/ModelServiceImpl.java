@@ -13,6 +13,7 @@ import com.egrand.sweetdata.api.service.SweetApiExecutor;
 import com.egrand.sweetdata.core.enums.LogLevelEnum;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
+import com.egrand.sweetdata.core.interceptor.Result;
 import com.egrand.sweetdata.core.mybatis.CriteriaQuery;
 import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderService;
 import com.egrand.sweetdata.core.web.EgdUser;
@@ -389,6 +390,36 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         modelInterfaceRunDTO.setScript(modelInterface.getScript());
         modelInterfaceRunDTO.setRunArgs(modelInterface.getRunArgs());
         return this.runScript(egdUser, modelInterfaceRunDTO);
+    }
+
+    @Override
+    public Result runScript(Long id, Map<String, Object> parameters) {
+        ModelInterface modelInterface = this.modelInterfaceService.loadByModelId(null, id);
+        if (null == modelInterface)
+            throw new SweetMessageException("查找模型不存在，执行失败！");
+        String script = modelInterface.getScript();
+        String runArgs = modelInterface.getRunArgs();
+        if (StrUtil.isEmpty(script))
+            throw new SweetMessageException("模型脚本为空，执行失败！");
+        try {
+            Map<String, Object> runParameters = new HashMap<>();
+            if (StrUtil.isNotEmpty(runArgs))
+                runParameters.putAll(JSONUtil.toBean(JSONUtil.parseObj(runArgs), Map.class));
+            if (null != parameters && parameters.size() > 0)
+                runParameters.putAll(parameters);
+            Object result = this.sweetApiExecutor.execute(script, runParameters);
+            if (result instanceof Integer) {
+                return Result.ok((Integer) result);
+            } else {
+                PageResult pageResult = (PageResult) result;
+                if (null == pageResult || null == pageResult.getRecords() || pageResult.getRecords().size() == 0)
+                    return Result.ok();
+                return Result.ok(pageResult.getRecords());
+            }
+        }
+        catch (Exception e) {
+            throw new SweetMessageException(e.getMessage());
+        }
     }
 
     @Override

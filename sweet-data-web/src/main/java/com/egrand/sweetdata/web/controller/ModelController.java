@@ -225,6 +225,19 @@ public class ModelController {
         return Result.ok(this.modelService.runScript(egdUser, id));
     }
 
+    @ApiOperation(value = "根据模型ID运行脚本", notes = "根据模型ID运行脚本")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/runScriptResult")
+    public Result runScript(@PathVariable Long id, @RequestBody(required = false) Map<String, Object> parameters) {
+        return this.modelService.runScript(id, parameters);
+    }
+
     @ApiOperation(value = "获取模型运行状态", notes = "获取模型运行状态")
     @ApiImplicitParams({@ApiImplicitParam(
             name = "id",
