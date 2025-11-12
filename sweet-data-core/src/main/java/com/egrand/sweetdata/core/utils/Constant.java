@@ -11,6 +11,16 @@ public class Constant {
     public final static String SCRIPT_RUN_ARG_SCRIPT_ID = "SCRIPT_ID";
 
     /**
+     * 脚本运行参数-关联ID
+     */
+    public final static String SCRIPT_RUN_ARG_LINK_ID = "LINK_ID";
+
+    /**
+     * 脚本运行参数-关联类型
+     */
+    public final static String SCRIPT_RUN_ARG_LINK_TYPE = "LINK_TYPE";
+
+    /**
      * 脚本运行参数-上次执行时间
      */
     public final static String SCRIPT_RUN_ARG_LAST_EXECUTE_TIME = "LAST_EXECUTE_TIME";

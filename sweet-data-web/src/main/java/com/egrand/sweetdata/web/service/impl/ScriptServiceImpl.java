@@ -127,6 +127,8 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
     public Map<String, String> getModelRunArg(EgdUser egdUser, Script script) {
         Map<String, String> runArgMap = new HashMap<>();
         runArgMap.put(Constant.SCRIPT_RUN_ARG_SCRIPT_ID, String.valueOf(script.getId()));
+        runArgMap.put(Constant.SCRIPT_RUN_ARG_LINK_ID, String.valueOf(script.getModelId()));
+        runArgMap.put(Constant.SCRIPT_RUN_ARG_LINK_TYPE, String.valueOf(script.getScriptType()));
         ScriptMonitor scriptMonitor = this.getOrCreateModelScriptMonitor(script);
         runArgMap.put(Constant.SCRIPT_RUN_ARG_LAST_EXECUTE_TIME,
                 null != scriptMonitor && null != scriptMonitor.getLastExecuteTime() ?  DateUtil.formatDateTime(scriptMonitor.getLastExecuteTime()) : "");
