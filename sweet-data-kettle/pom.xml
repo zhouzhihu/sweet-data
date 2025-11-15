@@ -42,6 +42,10 @@
             <artifactId>kettle-sap-plugin-core</artifactId>
         </dependency>
         <dependency>
+            <groupId>org.pentaho.di.plugins</groupId>
+            <artifactId>kettle-json-plugin-core</artifactId>
+        </dependency>
+        <dependency>
             <groupId>pentaho-kettle</groupId>
             <artifactId>kettle-ui-swt</artifactId>
         </dependency>

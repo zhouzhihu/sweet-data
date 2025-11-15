@@ -92,6 +92,11 @@
                 <version>${kettle-version}</version>
             </dependency>
             <dependency>
+                <groupId>org.pentaho.di.plugins</groupId>
+                <artifactId>kettle-json-plugin-core</artifactId>
+                <version>${kettle-version}</version>
+            </dependency>
+            <dependency>
                 <groupId>pentaho-kettle</groupId>
                 <artifactId>kettle-ui-swt</artifactId>
                 <version>${kettle-version}</version>
