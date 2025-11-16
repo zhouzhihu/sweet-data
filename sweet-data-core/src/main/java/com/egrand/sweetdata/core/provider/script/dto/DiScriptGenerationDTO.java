@@ -69,6 +69,16 @@ public class DiScriptGenerationDTO {
     private List<String> fieldList;
 
     /**
+     * 字段类型列表
+     */
+    private List<String> fieldTypeList;
+
+    /**
+     * 字段格式列表
+     */
+    private List<String> fieldFormatList;
+
+    /**
      * 匹配字段列表
      */
     private List<String> matchFieldList;
