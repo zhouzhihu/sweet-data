@@ -27,6 +27,9 @@ public class ModelMetaData {
     @TableField("column_type")
     private String columnType;
 
+    @TableField("column_format")
+    private String columnFormat;
+
     @TableField("column_length")
     private Integer columnLength;
 
