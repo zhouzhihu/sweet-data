@@ -2,6 +2,7 @@ package com.egrand.sweetdata.kettle.server.script;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
+import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.interceptor.TreeDTO;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
@@ -163,20 +164,28 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
         //******************************************************************
         // 检查数据库配置
         Map<String, DatasourceDTO> datasourceDTOMap = diScriptGenerationDTO.getDatasourceDTOList();
-        if (null == datasourceDTOMap || datasourceDTOMap.size() == 0
-                || !datasourceDTOMap.containsKey("source") || !datasourceDTOMap.containsKey("target"))
-            throw new SweetMessageException("源数据连接或目标数据连接不存在，不能生成脚本！");
-        DatabaseMeta platformDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("platform")));
-        DatabaseMeta sourceDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("source")));
+        if (null == datasourceDTOMap || datasourceDTOMap.isEmpty())
+            throw new SweetMessageException("数据库配置为空，不能生成脚本！");
+        DatabaseMeta sourceDatabaseMeta = null;
+        if (!ModelTypeEnum.INTERFACE.getCode().equalsIgnoreCase(diScriptGenerationDTO.getModelType())) {
+            if (!datasourceDTOMap.containsKey("source"))
+                throw new SweetMessageException("源数据连接不存在，不能生成脚本！");
+            sourceDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("source")));
+        }
+        if (!datasourceDTOMap.containsKey("target"))
+            throw new SweetMessageException("目标数据连接不存在，不能生成脚本！");
         DatabaseMeta targetDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("target")));
+        DatabaseMeta platformDatabaseMeta = new DatabaseMeta(this.dataBaseProviderService.getDataBaseXml(datasourceDTOMap.get("platform")));
         // 检查输出字段配置
         List<String> outputFieldList = diScriptGenerationDTO.getFieldList();
         if (null == outputFieldList || outputFieldList.size() == 0)
             throw new SweetMessageException("输出字段未配置，不能生成脚本！");
         // 检查EtlSQL配置
-        String etlSql = diScriptGenerationDTO.getSourceEtlSql();
-        if (StrUtil.isEmpty(etlSql))
-            throw new SweetMessageException("源同步EtlSql为空，不能生成脚本");
+        if (!ModelTypeEnum.INTERFACE.getCode().equalsIgnoreCase(diScriptGenerationDTO.getModelType())) {
+            String etlSql = diScriptGenerationDTO.getSourceEtlSql();
+            if (StrUtil.isEmpty(etlSql))
+                throw new SweetMessageException("源同步EtlSql为空，不能生成脚本");
+        }
         //******************************************************************
 
         //******************************************************************
