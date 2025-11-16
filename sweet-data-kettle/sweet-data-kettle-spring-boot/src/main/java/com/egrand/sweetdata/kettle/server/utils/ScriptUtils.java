@@ -6,6 +6,7 @@ import com.egrand.sweetdata.core.provider.database.service.DataBaseProviderServi
 import com.egrand.sweetdata.core.provider.script.FieldValidation;
 import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptIndicatorRuleDTO;
+import com.egrand.sweetdata.core.utils.DatabaseUtil;
 import com.egrand.sweetdata.core.utils.SpringContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.pentaho.di.core.ObjectLocationSpecificationMethod;
@@ -29,6 +30,10 @@ import org.pentaho.di.trans.steps.fieldsplitter.FieldSplitterMeta;
 import org.pentaho.di.trans.steps.getvariable.GetVariableMeta;
 import org.pentaho.di.trans.steps.groupby.GroupByMeta;
 import org.pentaho.di.trans.steps.insertupdate.InsertUpdateMeta;
+import org.pentaho.di.trans.steps.jsoninput.JsonInputField;
+import org.pentaho.di.trans.steps.jsoninput.JsonInputMeta;
+import org.pentaho.di.trans.steps.rest.RestMeta;
+import org.pentaho.di.trans.steps.rowgenerator.RowGeneratorMeta;
 import org.pentaho.di.trans.steps.rowsfromresult.RowsFromResultMeta;
 import org.pentaho.di.trans.steps.rowstoresult.RowsToResultMeta;
 import org.pentaho.di.trans.steps.scriptvalues_mod.ScriptValuesMetaMod;
@@ -139,7 +144,7 @@ public class ScriptUtils {
     }
 
     /**
-     * 创建计算分页转换流程
+     * 创建计算总数转换流程
      * @param name 名称
      * @param etlTotalSql 计算总数同步SQL
      * @param sourceDatabaseMeta 源数据库
@@ -192,6 +197,145 @@ public class ScriptUtils {
         //******************************************************************
         //添加HOP
         transMeta.addTransHop(new TransHopMeta(totalTableInputMetaStep, setVariableMetaStep));
+        //******************************************************************
+        return transMeta;
+    }
+
+    /**
+     * 创建计算总数转换流程
+     * @param name 名称
+     * @return 计算分页转换流程
+     */
+    public static TransMeta creatQueryTotalTrans(String name) {
+        //******************************************************************
+        // 构建TransMeta基本信息
+        TransMeta transMeta = new TransMeta();
+        // 设置转化的名称
+        transMeta.setName(name);
+        // registry是给每个步骤生成一个标识Id用
+        PluginRegistry registry = PluginRegistry.getInstance();
+        //******************************************************************
+
+        //******************************************************************
+        // 第一步生成记录
+        RowGeneratorMeta rowGenerator = new RowGeneratorMeta();
+        // 给表输入添加一个DatabaseMeta连接数据库
+        rowGenerator.setRowLimit("1");
+        rowGenerator.setNeverEnding(false);
+        rowGenerator.setFieldName(new String[]{});
+        String rowGeneratorPluginId = registry.getPluginId(StepPluginType.class, rowGenerator);
+        // 添加RowGeneratorMeta到转换中
+        StepMeta rowGeneratorMetaStep = new StepMeta(rowGeneratorPluginId, "生成记录", rowGenerator);
+        // 给步骤添加在spoon工具中的显示位置
+        rowGeneratorMetaStep.setDraw(true);
+        rowGeneratorMetaStep.setLocation(144, 288);
+        transMeta.addStep(rowGeneratorMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第二步请求参数生成
+        ScriptValuesMetaMod scriptValuesMod = new ScriptValuesMetaMod();
+        scriptValuesMod.setCompatible(false);
+        scriptValuesMod.setOptimizationLevel("9");
+        ScriptValuesScript scriptValuesScript = new ScriptValuesScript();
+        scriptValuesScript.setScriptType(0);
+        scriptValuesScript.setScriptName("Script 1");
+        scriptValuesScript.setScript("var base_url = getVariable('BASE_URL', '');\n" +
+                "var url = '/sweetData/model/' + getVariable('LINK_ID', '') + '/runScriptResult';\n" +
+                "url = base_url + url;\n" +
+                "var body = '{\"is_count\": 1}';");
+        scriptValuesMod.setJSScripts(new ScriptValuesScript[]{scriptValuesScript});
+        scriptValuesMod.setFieldname(new String[]{"url", "body"});
+        scriptValuesMod.setRename(new String[]{"url", "body"});
+        scriptValuesMod.setType(new int[] {2, 2});
+        scriptValuesMod.setLength(new int[] {-1, -1});
+        scriptValuesMod.setPrecision(new int[] {-1, -1});
+        scriptValuesMod.setReplace(new boolean[] {false, false});
+        String scriptValuesModPluginId = registry.getPluginId(StepPluginType.class, scriptValuesMod);
+        // 添加ScriptValuesMetaMod到转换中
+        StepMeta scriptValuesModMetaStep = new StepMeta(scriptValuesModPluginId, "请求参数生成", scriptValuesMod);
+        // 给步骤添加在spoon工具中的显示位置
+        scriptValuesModMetaStep.setDraw(true);
+        scriptValuesModMetaStep.setLocation(288, 288);
+        transMeta.addStep(scriptValuesModMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第三步请求总数
+        RestMeta rest = new RestMeta();
+        rest.setApplicationType("JSON");
+        rest.setMethod("POST");
+        rest.setUrlInField(true);
+        rest.setDynamicMethod(false);
+        rest.setUrlField("url");
+        rest.setBodyField("body");
+        rest.setHttpPassword("Encrypted ");
+        rest.setTrustStorePassword("Encrypted ");
+        rest.setPreemptive(false);
+        rest.setFieldName("result");
+        rest.setResultCodeFieldName("code");
+        rest.setResponseTimeFieldName("timestamp");
+        rest.setResponseHeaderFieldName("");
+        String restPluginId = registry.getPluginId(StepPluginType.class, rest);
+        // 添加RestMeta到转换中
+        StepMeta restMetaStep = new StepMeta(restPluginId, "请求总数", rest);
+        // 给步骤添加在spoon工具中的显示位置
+        restMetaStep.setDraw(true);
+        restMetaStep.setLocation(448, 288);
+        transMeta.addStep(restMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第四步响应参数解释
+        JsonInputMeta jsonInput = new JsonInputMeta();
+        jsonInput.setRowLimit(0);
+        jsonInput.setInFields(true);
+        jsonInput.setIsAFile(false);
+        jsonInput.setFieldValue("result");
+        jsonInput.setDoNotFailIfNoFile(true);
+        jsonInput.setIgnoreMissingPath(true);
+        jsonInput.setDefaultPathLeafToNull(true);
+        List<JsonInputField> jsonInputFieldList = new ArrayList<>();
+        JsonInputField jsonInputField = new JsonInputField();
+        jsonInputField.setName("total");
+        jsonInputField.setPath("$.result");
+        jsonInputField.setType(5);
+        jsonInputField.setLength(-1);
+        jsonInputField.setPrecision(-1);
+        jsonInputField.setTrimType("none");
+        jsonInputField.setRepeated(false);
+        jsonInputFieldList.add(jsonInputField);
+        jsonInput.setInputFields(jsonInputFieldList.toArray(new JsonInputField[0]));
+        String jsonInputPluginId = registry.getPluginId(StepPluginType.class, jsonInput);
+        // 添加JsonInputMeta到转换中
+        StepMeta jsonInputMetaStep = new StepMeta(jsonInputPluginId, "响应参数解释", jsonInput);
+        // 给步骤添加在spoon工具中的显示位置
+        jsonInputMetaStep.setDraw(true);
+        jsonInputMetaStep.setLocation(592, 288);
+        transMeta.addStep(jsonInputMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第五步设置数据总数变量
+        SetVariableMeta setVariable = new SetVariableMeta();
+        setVariable.setFieldName(new String[] { "total" });
+        setVariable.setVariableName(new String[] { "TOTAL" });
+        setVariable.setVariableType(new int[] { 3 });
+        setVariable.setDefaultValue(new String[] { "0" });
+        String setVariablePluginId = registry.getPluginId(StepPluginType.class, setVariable);
+        // 添加SetVariableMeta到转换中
+        StepMeta setVariableMetaStep = new StepMeta(setVariablePluginId, "设置数据总数变量", setVariable);
+        // 给步骤添加在spoon工具中的显示位置
+        setVariableMetaStep.setDraw(true);
+        setVariableMetaStep.setLocation(736, 288);
+        transMeta.addStep(setVariableMetaStep);
+        //******************************************************************
+        //******************************************************************
+        //添加HOP
+        transMeta.addTransHop(new TransHopMeta(rowGeneratorMetaStep, scriptValuesModMetaStep));
+        transMeta.addTransHop(new TransHopMeta(scriptValuesModMetaStep, restMetaStep));
+        transMeta.addTransHop(new TransHopMeta(restMetaStep, jsonInputMetaStep));
+        transMeta.addTransHop(new TransHopMeta(jsonInputMetaStep, setVariableMetaStep));
         //******************************************************************
         return transMeta;
     }
@@ -587,6 +731,201 @@ public class ScriptUtils {
         //添加HOP
         transMeta.addTransHop(new TransHopMeta(getVariableMetaStep, sourceTableInputMetaStep));
         transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, targetTableOutputMetaStep));
+        //******************************************************************
+        return transMeta;
+    }
+
+    /**
+     * 创建接口同步分页执行转换流程
+     * @param name 名称
+     * @param targetDatabaseMeta 目标数据库
+     * @param targetSchemaName 目标schema名称
+     * @param targetTableName 目标表名称
+     * @param commitSize 批量提交个数
+     * @param fieldList 字段列表
+     * @return
+     */
+    public static TransMeta createInterfaceExecuteByPageTrans(String name, DatabaseMeta targetDatabaseMeta,
+                                                              String targetSchemaName, String targetTableName, int commitSize,
+                                                              List<String> fieldList, List<String> fieldTypeList, List<String> fieldFormatList) {
+        //******************************************************************
+        // 构建TransMeta基本信息
+        TransMeta transMeta = new TransMeta();
+        // 设置转化的名称
+        transMeta.setName(name);
+        // 添加转换的数据库连接
+        transMeta.addDatabase(targetDatabaseMeta);
+        // registry是给每个步骤生成一个标识Id用
+        PluginRegistry registry = PluginRegistry.getInstance();
+        //******************************************************************
+
+        //******************************************************************
+        // 第一个生成记录
+        RowGeneratorMeta rowGenerator = new RowGeneratorMeta();
+        // 给表输入添加一个DatabaseMeta连接数据库
+        rowGenerator.setRowLimit("1");
+        rowGenerator.setNeverEnding(false);
+        rowGenerator.setFieldName(new String[]{});
+        String rowGeneratorPluginId = registry.getPluginId(StepPluginType.class, rowGenerator);
+        // 添加RowGeneratorMeta到转换中
+        StepMeta rowGeneratorMetaStep = new StepMeta(rowGeneratorPluginId, "生成记录", rowGenerator);
+        // 给步骤添加在spoon工具中的显示位置
+        rowGeneratorMetaStep.setDraw(true);
+        rowGeneratorMetaStep.setLocation(112, 304);
+        transMeta.addStep(rowGeneratorMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第二个获取变量步骤
+        GetVariableMeta getVariable = new GetVariableMeta();
+        GetVariableMeta.FieldDefinition fieldDefinition = new GetVariableMeta.FieldDefinition();
+        fieldDefinition.setFieldName("PAGE");
+        fieldDefinition.setVariableString("${PAGE}");
+        fieldDefinition.setFieldType(5);
+        fieldDefinition.setFieldFormat("");
+        fieldDefinition.setCurrency("");
+        fieldDefinition.setDecimal("");
+        fieldDefinition.setGroup("");
+        fieldDefinition.setFieldLength(10);
+        fieldDefinition.setFieldPrecision(0);
+        fieldDefinition.setTrimType(0);
+        GetVariableMeta.FieldDefinition startFieldDefinition = new GetVariableMeta.FieldDefinition();
+        startFieldDefinition.setFieldName("OFFSET");
+        startFieldDefinition.setVariableString("${OFFSET}");
+        startFieldDefinition.setFieldType(5);
+        startFieldDefinition.setFieldFormat("");
+        startFieldDefinition.setCurrency("");
+        startFieldDefinition.setDecimal("");
+        startFieldDefinition.setGroup("");
+        startFieldDefinition.setFieldLength(10);
+        startFieldDefinition.setFieldPrecision(0);
+        startFieldDefinition.setTrimType(0);
+        getVariable.setFieldDefinitions(new GetVariableMeta.FieldDefinition[] { fieldDefinition, startFieldDefinition });
+        String getVariablePluginId = registry.getPluginId(StepPluginType.class, getVariable);
+        // 添加GetVariableMeta到转换中
+        StepMeta getVariableMetaStep = new StepMeta(getVariablePluginId, "获取变量", getVariable);
+        // 给步骤添加在spoon工具中的显示位置
+        getVariableMetaStep.setDraw(true);
+        getVariableMetaStep.setLocation(224, 304);
+        transMeta.addStep(getVariableMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第三步请求参数生成
+        ScriptValuesMetaMod scriptValuesMod = new ScriptValuesMetaMod();
+        scriptValuesMod.setCompatible(false);
+        scriptValuesMod.setOptimizationLevel("9");
+        ScriptValuesScript scriptValuesScript = new ScriptValuesScript();
+        scriptValuesScript.setScriptType(0);
+        scriptValuesScript.setScriptName("Script 1");
+        scriptValuesScript.setScript("var base_url = getVariable('BASE_URL', '');\n" +
+                "var limit = getVariable('LIMIT', 25);\n" +
+                "var page = getVariable('PAGE', 0);\n" +
+                "var url = '/sweetData/model/' + getVariable('LINK_ID', '') + '/runScriptResult';\n" +
+                "url = base_url + url;\n" +
+                "var body = '{\"is_count\":0, \"page\":' + page + ', \"limit\":' + limit + '}';");
+        scriptValuesMod.setJSScripts(new ScriptValuesScript[]{scriptValuesScript});
+        scriptValuesMod.setFieldname(new String[]{"url", "body"});
+        scriptValuesMod.setRename(new String[]{"url", "body"});
+        scriptValuesMod.setType(new int[] {2, 2});
+        scriptValuesMod.setLength(new int[] {-1, -1});
+        scriptValuesMod.setPrecision(new int[] {-1, -1});
+        scriptValuesMod.setReplace(new boolean[] {false, false});
+        String scriptValuesModPluginId = registry.getPluginId(StepPluginType.class, scriptValuesMod);
+        // 添加ScriptValuesMetaMod到转换中
+        StepMeta scriptValuesModMetaStep = new StepMeta(scriptValuesModPluginId, "请求参数生成", scriptValuesMod);
+        // 给步骤添加在spoon工具中的显示位置
+        scriptValuesModMetaStep.setDraw(true);
+        scriptValuesModMetaStep.setLocation(384, 304);
+        transMeta.addStep(scriptValuesModMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第四步请求同步数据
+        RestMeta rest = new RestMeta();
+        rest.setApplicationType("JSON");
+        rest.setMethod("POST");
+        rest.setUrlInField(true);
+        rest.setDynamicMethod(false);
+        rest.setUrlField("url");
+        rest.setBodyField("body");
+        rest.setHttpPassword("Encrypted ");
+        rest.setTrustStorePassword("Encrypted ");
+        rest.setPreemptive(false);
+        rest.setFieldName("result");
+        rest.setResultCodeFieldName("code");
+        rest.setResponseTimeFieldName("timestamp");
+        rest.setResponseHeaderFieldName("");
+        String restPluginId = registry.getPluginId(StepPluginType.class, rest);
+        // 添加RestMeta到转换中
+        StepMeta restMetaStep = new StepMeta(restPluginId, "请求同步数据", rest);
+        // 给步骤添加在spoon工具中的显示位置
+        restMetaStep.setDraw(true);
+        restMetaStep.setLocation(528, 304);
+        transMeta.addStep(restMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第五步响应参数解释
+        JsonInputMeta jsonInput = new JsonInputMeta();
+        jsonInput.setRowLimit(0);
+        jsonInput.setInFields(true);
+        jsonInput.setIsAFile(false);
+        jsonInput.setFieldValue("result");
+        jsonInput.setDoNotFailIfNoFile(true);
+        jsonInput.setIgnoreMissingPath(true);
+        jsonInput.setDefaultPathLeafToNull(true);
+        List<JsonInputField> jsonInputFieldList = new ArrayList<>();
+        for (int i = 0; i < fieldList.size(); i++) {
+            JsonInputField jsonInputField = new JsonInputField();
+            jsonInputField.setName(fieldList.get(i));
+            jsonInputField.setPath("$[*]." + fieldList.get(i));
+            jsonInputField.setType(Arrays.asList(DatabaseUtil.fieldTypeCodes).indexOf(fieldTypeList.get(i)));
+            jsonInputField.setLength(-1);
+            jsonInputField.setPrecision(-1);
+            jsonInputField.setFormat(fieldFormatList.get(i));
+            jsonInputField.setTrimType("none");
+            jsonInputField.setRepeated(false);
+            jsonInputFieldList.add(jsonInputField);
+        }
+        jsonInput.setInputFields(jsonInputFieldList.toArray(new JsonInputField[0]));
+        String jsonInputPluginId = registry.getPluginId(StepPluginType.class, jsonInput);
+        // 添加JsonInputMeta到转换中
+        StepMeta jsonInputMetaStep = new StepMeta(jsonInputPluginId, "响应参数解释", jsonInput);
+        // 给步骤添加在spoon工具中的显示位置
+        jsonInputMetaStep.setDraw(true);
+        jsonInputMetaStep.setLocation(672, 304);
+        transMeta.addStep(jsonInputMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第六个目标表输出步骤
+        TableOutputMeta targetTableOutput = new TableOutputMeta();
+        // 给表输入添加一个DatabaseMeta连接数据库
+        targetTableOutput.setDatabaseMeta(targetDatabaseMeta);
+        targetTableOutput.setSchemaName(targetSchemaName);
+        targetTableOutput.setTableName(targetTableName);
+        targetTableOutput.setCommitSize(commitSize);
+        targetTableOutput.setUseBatchUpdate(true);
+        targetTableOutput.setSpecifyFields(true);
+        targetTableOutput.setFieldDatabase(fieldList.toArray(new String[fieldList.size()]));
+        targetTableOutput.setFieldStream(fieldList.toArray(new String[fieldList.size()]));
+        String targetTableOutputPluginId = registry.getPluginId(StepPluginType.class, targetTableOutput);
+        // 添加TableOutputMeta到转换中
+        StepMeta targetTableOutputMetaStep = new StepMeta(targetTableOutputPluginId, "目标表输出", targetTableOutput);
+        // 给步骤添加在spoon工具中的显示位置
+        targetTableOutputMetaStep.setDraw(true);
+        targetTableOutputMetaStep.setLocation(784, 304);
+        transMeta.addStep(targetTableOutputMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        //添加HOP
+        transMeta.addTransHop(new TransHopMeta(rowGeneratorMetaStep, getVariableMetaStep));
+        transMeta.addTransHop(new TransHopMeta(getVariableMetaStep, scriptValuesModMetaStep));
+        transMeta.addTransHop(new TransHopMeta(scriptValuesModMetaStep, restMetaStep));
+        transMeta.addTransHop(new TransHopMeta(restMetaStep, jsonInputMetaStep));
+        transMeta.addTransHop(new TransHopMeta(jsonInputMetaStep, targetTableOutputMetaStep));
         //******************************************************************
         return transMeta;
     }
