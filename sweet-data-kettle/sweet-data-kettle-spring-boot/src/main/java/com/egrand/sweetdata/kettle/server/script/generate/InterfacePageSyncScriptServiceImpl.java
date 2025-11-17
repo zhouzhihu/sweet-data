@@ -69,7 +69,7 @@ public class InterfacePageSyncScriptServiceImpl implements SyncScriptService {
 
     @Override
     public Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage) {
-        return ModelTypeEnum.INTERFACE.getCode().equalsIgnoreCase(type);
+        return ModelTypeEnum.INTERFACE.getCode().equalsIgnoreCase(type) && splitPage;
     }
 
     @Override
