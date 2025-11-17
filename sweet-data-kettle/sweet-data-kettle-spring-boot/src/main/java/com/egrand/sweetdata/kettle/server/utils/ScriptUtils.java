@@ -241,9 +241,11 @@ public class ScriptUtils {
         scriptValuesScript.setScriptType(0);
         scriptValuesScript.setScriptName("Script 1");
         scriptValuesScript.setScript("var base_url = getVariable('BASE_URL', '');\n" +
+                "var curTime = getVariable('CUR_EXECUTE_TIME', '0');\n" +
+                "var lastTime = getVariable('LAST_EXECUTE_TIME', '0');\n" +
                 "var url = '/sweetData/model/' + getVariable('LINK_ID', '') + '/runScriptResult';\n" +
                 "url = base_url + url;\n" +
-                "var body = '{\"is_count\": 1}';");
+                "var body = '{\"is_count\": 1, \"curExecuteTime\":\"' + curTime + '\", \"lastExecuteTime\":\"' + lastTime + '\"}';");
         scriptValuesMod.setJSScripts(new ScriptValuesScript[]{scriptValuesScript});
         scriptValuesMod.setFieldname(new String[]{"url", "body"});
         scriptValuesMod.setRename(new String[]{"url", "body"});
@@ -821,9 +823,11 @@ public class ScriptUtils {
         scriptValuesScript.setScript("var base_url = getVariable('BASE_URL', '');\n" +
                 "var limit = getVariable('LIMIT', 25);\n" +
                 "var page = getVariable('PAGE', 0);\n" +
+                "var curTime = getVariable('CUR_EXECUTE_TIME', '0');\n" +
+                "var lastTime = getVariable('LAST_EXECUTE_TIME', '0');\n" +
                 "var url = '/sweetData/model/' + getVariable('LINK_ID', '') + '/runScriptResult';\n" +
                 "url = base_url + url;\n" +
-                "var body = '{\"is_count\":0, \"page\":' + page + ', \"limit\":' + limit + '}';");
+                "var body = '{\"is_count\":0, \"page\":' + page + ',\"limit\":' + limit + ',\"curExecuteTime\":\"' + curTime + '\",\"lastExecuteTime\":\"' + lastTime + '\"}';");
         scriptValuesMod.setJSScripts(new ScriptValuesScript[]{scriptValuesScript});
         scriptValuesMod.setFieldname(new String[]{"url", "body"});
         scriptValuesMod.setRename(new String[]{"url", "body"});
