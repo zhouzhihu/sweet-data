@@ -3,6 +3,7 @@ package com.egrand.sweetdata.kettle.server.script.generate;
 import cn.hutool.json.JSONObject;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
+import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import com.egrand.sweetdata.kettle.server.utils.ScriptUtils;
 import org.pentaho.di.base.AbstractMeta;
@@ -75,6 +76,10 @@ public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
 
     @Override
     public JSONObject getScriptExtendedSetting() {
-        return null;
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.putOnce(DiScriptVO.PRIMARY_TRANS_NAME, this.executeByPageTransName);
+        jsonObject.putOnce(DiScriptVO.SOURCE_OUTPUT_STEP_NAME, "响应参数解释");
+        jsonObject.putOnce(DiScriptVO.INPUT_STEP_NAME, "目标表输出");
+        return jsonObject;
     }
 }
