@@ -134,6 +134,7 @@ public class ModelScriptServiceImpl implements ModelScriptService {
             parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_CUR_EXECUTE_TIME, "", "当前执行时间"));
             parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_LINK_ID, "", "关联ID"));
             parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_LINK_TYPE, "", "关联类型"));
+            parameterDefinitionList.add(new ParameterDefinition(Constant.SCRIPT_RUN_ARG_BASE_URL, "", "基础请求URL"));
             if (diScriptGenerationDTO.getSplitPage()) {
                 if (null == diScriptGenerationDTO.getPageLimit() || 0 == diScriptGenerationDTO.getPageLimit().intValue())
                     throw new SweetMessageException("模型未配置分页记录数，配置错误！");

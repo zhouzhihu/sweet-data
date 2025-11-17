@@ -28,6 +28,10 @@ import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import javax.servlet.http.HttpServletRequest;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -129,6 +133,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         runArgMap.put(Constant.SCRIPT_RUN_ARG_SCRIPT_ID, String.valueOf(script.getId()));
         runArgMap.put(Constant.SCRIPT_RUN_ARG_LINK_ID, String.valueOf(script.getModelId()));
         runArgMap.put(Constant.SCRIPT_RUN_ARG_LINK_TYPE, String.valueOf(script.getScriptType()));
+        runArgMap.put(Constant.SCRIPT_RUN_ARG_BASE_URL, this.getServerUrl());
         ScriptMonitor scriptMonitor = this.getOrCreateModelScriptMonitor(script);
         runArgMap.put(Constant.SCRIPT_RUN_ARG_LAST_EXECUTE_TIME,
                 null != scriptMonitor && null != scriptMonitor.getLastExecuteTime() ?  DateUtil.formatDateTime(scriptMonitor.getLastExecuteTime()) : "");
@@ -139,6 +144,25 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
             runArgMap.putAll(jsonToMap);
         }
         return runArgMap;
+    }
+
+    /**
+     * 在Web环境中获取完整URL
+     */
+    private String getServerUrl() {
+        try {
+            ServletRequestAttributes requestAttributes =
+                    (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            if (requestAttributes != null) {
+                HttpServletRequest request = requestAttributes.getRequest();
+                String localAddr = request.getLocalAddr();
+                int serverPort = request.getServerPort();
+                return "http://" + localAddr + ":" + serverPort;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     private ScriptMonitor getOrCreateModelScriptMonitor(Script script) {
