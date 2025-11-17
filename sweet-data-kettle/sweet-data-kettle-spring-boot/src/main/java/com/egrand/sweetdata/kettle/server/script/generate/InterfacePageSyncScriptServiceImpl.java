@@ -13,9 +13,7 @@ import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransMeta;
 
-import java.util.List;
-
-public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
+public class InterfacePageSyncScriptServiceImpl implements SyncScriptService {
 
     private String executeByPageTransName = "";
 

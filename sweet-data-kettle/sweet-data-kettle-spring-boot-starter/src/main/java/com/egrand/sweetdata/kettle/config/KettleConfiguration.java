@@ -18,7 +18,7 @@ import com.egrand.sweetdata.kettle.server.repository.service.KettleRepositoryPro
 import com.egrand.sweetdata.kettle.server.script.KettleScriptProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptServiceFactory;
 import com.egrand.sweetdata.kettle.server.script.generate.FileSyncScriptServiceImpl;
-import com.egrand.sweetdata.kettle.server.script.generate.InterfaceSyncScriptServiceImpl;
+import com.egrand.sweetdata.kettle.server.script.generate.InterfacePageSyncScriptServiceImpl;
 import com.egrand.sweetdata.kettle.server.script.generate.TableIncrementSyncScriptServiceImpl;
 import com.egrand.sweetdata.kettle.server.script.generate.TableSyncScriptServiceImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -123,8 +123,8 @@ public class KettleConfiguration {
      * @return
      */
     @Bean
-    public InterfaceSyncScriptServiceImpl interfaceSyncScriptService() {
-        return new InterfaceSyncScriptServiceImpl();
+    public InterfacePageSyncScriptServiceImpl interfaceSyncScriptService() {
+        return new InterfacePageSyncScriptServiceImpl();
     }
 
     /**
