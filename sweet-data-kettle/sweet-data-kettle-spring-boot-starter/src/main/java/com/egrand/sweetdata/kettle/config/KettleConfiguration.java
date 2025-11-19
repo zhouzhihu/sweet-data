@@ -8,6 +8,7 @@ import com.egrand.sweetdata.core.provider.script.ScriptProviderService;
 import com.egrand.sweetdata.kettle.server.KettleInitializerImpl;
 import com.egrand.sweetdata.kettle.server.database.DataBaseProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.database.DataPreviewProviderServiceImpl;
+import com.egrand.sweetdata.kettle.server.script.generate.*;
 import com.egrand.sweetdata.kettle.server.service.executor.ExecuteFactory;
 import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.kettle.server.properties.SweetKettleExecutePoolProperties;
@@ -17,10 +18,6 @@ import com.egrand.sweetdata.kettle.server.properties.SystemVariableProperties;
 import com.egrand.sweetdata.kettle.server.repository.service.KettleRepositoryProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.script.KettleScriptProviderServiceImpl;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptServiceFactory;
-import com.egrand.sweetdata.kettle.server.script.generate.FileSyncScriptServiceImpl;
-import com.egrand.sweetdata.kettle.server.script.generate.InterfacePageSyncScriptServiceImpl;
-import com.egrand.sweetdata.kettle.server.script.generate.TableIncrementSyncScriptServiceImpl;
-import com.egrand.sweetdata.kettle.server.script.generate.TableSyncScriptServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -119,12 +116,21 @@ public class KettleConfiguration {
     }
 
     /**
+     * 接口分页同步脚本服务
+     * @return
+     */
+    @Bean
+    public InterfacePageSyncScriptServiceImpl interfacePageSyncScriptService() {
+        return new InterfacePageSyncScriptServiceImpl();
+    }
+
+    /**
      * 接口同步脚本服务
      * @return
      */
     @Bean
-    public InterfacePageSyncScriptServiceImpl interfaceSyncScriptService() {
-        return new InterfacePageSyncScriptServiceImpl();
+    public InterfaceSyncScriptServiceImpl interfaceSyncScriptService() {
+        return new InterfaceSyncScriptServiceImpl();
     }
 
     /**
