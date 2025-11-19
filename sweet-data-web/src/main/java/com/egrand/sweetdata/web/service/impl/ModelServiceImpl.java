@@ -367,15 +367,24 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
         if (StrUtil.isEmpty(script))
             throw new SweetMessageException("模型脚本为空，执行失败！");
         try {
-            PageResult pageResult;
+            Object result;
             if (StrUtil.isEmpty(runArgs))
-                pageResult = (PageResult) this.sweetApiExecutor.execute(script);
+                result = this.sweetApiExecutor.execute(script);
             else
-                pageResult = (PageResult) this.sweetApiExecutor.execute(modelInterfaceRunDTO.getScript(), JSONUtil.toBean(JSONUtil.parseObj(runArgs), Map.class));
-            if (null == pageResult || null == pageResult.getRecords() || pageResult.getRecords().size() == 0)
-                return new ArrayList<>();
-            List<Map<String, Object>> result = pageResult.getRecords();
-            return new ArrayList<>(result.get(0).keySet());
+                result = this.sweetApiExecutor.execute(modelInterfaceRunDTO.getScript(), JSONUtil.toBean(JSONUtil.parseObj(runArgs), Map.class));
+            if (result instanceof PageResult) {
+                PageResult pageResult = (PageResult) result;
+                if (null == result || null == pageResult.getRecords() || pageResult.getRecords().size() == 0)
+                    return new ArrayList<>();
+                List<Map<String, Object>> records = pageResult.getRecords();
+                return new ArrayList<>(records.get(0).keySet());
+            } else if(result instanceof ArrayList) {
+                ArrayList arrayResult = (ArrayList) result;
+                if (null == arrayResult || arrayResult.size() == 0)
+                    return new ArrayList<>();
+                return new ArrayList<>(((LinkedHashMap)arrayResult.get(0)).keySet());
+            }
+            return new ArrayList<>();
         } catch (Exception e) {
             throw new SweetMessageException(e.getMessage());
         }
@@ -410,12 +419,18 @@ public class ModelServiceImpl extends ServiceImpl<ModelMapper, Model> implements
             Object result = this.sweetApiExecutor.execute(script, runParameters);
             if (result instanceof Integer) {
                 return Result.ok((Integer) result);
-            } else {
+            } else if(result instanceof PageResult) {
                 PageResult pageResult = (PageResult) result;
                 if (null == pageResult || null == pageResult.getRecords() || pageResult.getRecords().size() == 0)
                     return Result.ok();
                 return Result.ok(pageResult.getRecords());
+            } else if (result instanceof ArrayList) {
+                ArrayList arrayResult = (ArrayList) result;
+                if (null == arrayResult || arrayResult.size() == 0)
+                    return Result.ok();
+                return Result.ok(arrayResult);
             }
+            return Result.ok();
         }
         catch (Exception e) {
             throw new SweetMessageException(e.getMessage());
