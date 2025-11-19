@@ -5,6 +5,7 @@ import cn.hutool.json.JSONObject;
 import com.egrand.sweetdata.core.enums.ModelTypeEnum;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
+import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
@@ -53,6 +54,11 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         TransMeta transMeta = new TransMeta();
         // 设置转化的名称
         transMeta.setName(diScriptGenerationDTO.getName());
+        // 设置运行参数
+        for (ParameterDefinition parameterDefinition : diScriptGenerationDTO.getParameterDefinitionList()) {
+            transMeta.addParameterDefinition(parameterDefinition.getKey(),
+                    parameterDefinition.getDefaultValue(), parameterDefinition.getDescription());
+        }
         // 添加转换的数据库连接
         transMeta.addDatabase(sourceDatabaseMeta);
         transMeta.addDatabase(targetDatabaseMeta);
