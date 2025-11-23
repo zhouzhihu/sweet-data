@@ -49,8 +49,16 @@ public class TableSQLDiScriptGenerateServiceImpl implements ModelDiScriptGenerat
         diScriptGenerationDTO.setModelType(model.getModelType());
         // 设置字段列
         List<String> fieldList = new ArrayList<>();
-        modelMetaDataList.forEach(modelMetaData -> fieldList.add(modelMetaData.getColumnName()));
+        List<String> fieldTypeList = new ArrayList<>();
+        List<String> fieldFormatList = new ArrayList<>();
+        modelMetaDataList.forEach(modelMetaData -> {
+            fieldList.add(modelMetaData.getColumnName());
+            fieldTypeList.add(modelMetaData.getColumnType());
+            fieldFormatList.add(modelMetaData.getColumnFormat());
+        });
         diScriptGenerationDTO.setFieldList(fieldList);
+        diScriptGenerationDTO.setFieldTypeList(fieldTypeList);
+        diScriptGenerationDTO.setFieldFormatList(fieldFormatList);
         // 设置匹配字段列
         diScriptGenerationDTO.setMatchFieldList(Arrays.asList(StrUtil.split(modelUpdatePolicy.getCompareField(), ",")));
         // 设置EtlSQL
