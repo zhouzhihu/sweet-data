@@ -28,7 +28,9 @@ import org.pentaho.di.trans.steps.rest.RestMeta;
 import org.pentaho.di.trans.steps.rowgenerator.RowGeneratorMeta;
 import org.pentaho.di.trans.steps.scriptvalues_mod.ScriptValuesMetaMod;
 import org.pentaho.di.trans.steps.scriptvalues_mod.ScriptValuesScript;
+import org.pentaho.di.trans.steps.selectvalues.SelectMetadataChange;
 import org.pentaho.di.trans.steps.selectvalues.SelectValuesMeta;
+import org.pentaho.di.trans.steps.sort.SortRowsMeta;
 import org.pentaho.di.trans.steps.synchronizeaftermerge.SynchronizeAfterMergeMeta;
 import org.pentaho.di.trans.steps.tableinput.TableInputMeta;
 
@@ -182,7 +184,7 @@ public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
         selectValues.setSelectName(fieldList.toArray(new String[fieldList.size()]));
         String selectValuesPluginId = registry.getPluginId(StepPluginType.class, selectValues);
         // 添加SelectValuesMeta到转换中
-        StepMeta selectValuesMetaStep = new StepMeta(selectValuesPluginId, "字段选择", selectValues);
+        StepMeta selectValuesMetaStep = new StepMeta(selectValuesPluginId, "新记录字段选择", selectValues);
         // 给步骤添加在spoon工具中的显示位置
         selectValuesMetaStep.setDraw(true);
         selectValuesMetaStep.setLocation(640, 128);
@@ -190,8 +192,41 @@ public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
         transMeta.addStep(selectValuesMetaStep);
         //******************************************************************
 
+        //******************************************************************
+        // 第六步新记录数据排序
+        SortRowsMeta sortRows = new SortRowsMeta();
+        sortRows.setDirectory("%%java.io.tmpdir%%");
+        sortRows.setPrefix("out");
+        sortRows.setSortSize("1000000");
+        sortRows.setCompressFiles(false);
+        sortRows.setOnlyPassingUniqueRows(false);
+        sortRows.setFieldName(matchFieldList.toArray(new String[0]));
+        boolean[] ascValues = new boolean[matchFieldList.size()];
+        boolean[] caseValues = new boolean[matchFieldList.size()];
+        boolean[] collatorValues = new boolean[matchFieldList.size()];
+        int[] collatorStrengthValues = new int[matchFieldList.size()];
+        boolean[] preSortedValues = new boolean[matchFieldList.size()];
+        Arrays.fill(ascValues, true);
+        Arrays.fill(caseValues, false);
+        Arrays.fill(collatorValues, false);
+        Arrays.fill(collatorStrengthValues, 0);
+        Arrays.fill(preSortedValues, false);
+        sortRows.setAscending(ascValues);
+        sortRows.setCaseSensitive(caseValues);
+        sortRows.setCollatorEnabled(collatorValues);
+        sortRows.setCollatorStrength(collatorStrengthValues);
+        sortRows.setPreSortedField(preSortedValues);
+        String sortRowsPluginId = registry.getPluginId(StepPluginType.class, sortRows);
+        // 添加SortRowsMeta到转换中
+        StepMeta sortRowsMetaStep = new StepMeta(sortRowsPluginId, "新记录数据排序", sortRows);
+        // 给步骤添加在spoon工具中的显示位置
+        sortRowsMetaStep.setDraw(true);
+        sortRowsMetaStep.setLocation(768, 128);
+        transMeta.addStep(sortRowsMetaStep);
+        //******************************************************************
+
         //*****************************************************************
-        // 第六个目标表输入
+        // 第七个目标表输入
         TableInputMeta targetTableInput = new TableInputMeta();
         String targetTableInputPluginId = registry.getPluginId(StepPluginType.class, targetTableInput);
         // 给表输入添加一个DatabaseMeta连接数据库
@@ -201,17 +236,77 @@ public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
         StepMeta targetTableInputMetaStep = new StepMeta(targetTableInputPluginId, "目标表输入", targetTableInput);
         // 给步骤添加在spoon工具中的显示位置
         targetTableInputMetaStep.setDraw(true);
-        targetTableInputMetaStep.setLocation(640, 272);
+        targetTableInputMetaStep.setLocation(512, 256);
         transMeta.addStep(targetTableInputMetaStep);
         //******************************************************************
 
         //******************************************************************
-        // 第七个步骤合并记录
+        // 第八步目标字段格式化
+        SelectValuesMeta targetSelectValues = new SelectValuesMeta();
+        // 构建SelectMetadataChange数组
+        List<SelectMetadataChange> selectMetadataChanges = new ArrayList<>();
+        for (int i = 0; i < fieldList.size(); i++) {
+            SelectMetadataChange change = new SelectMetadataChange(targetSelectValues);
+            change.setName(fieldList.get(i));
+            change.setRename(fieldList.get(i));
+            change.setType(Arrays.asList(DatabaseUtil.fieldTypeCodes).indexOf(fieldTypeList.get(i)));
+            change.setLength(-2);
+            change.setPrecision(-2);
+            change.setConversionMask(fieldFormatList.get(i));
+            change.setDateFormatLenient(false);
+            change.setLenientStringToNumber(false);
+            selectMetadataChanges.add(change);
+        }
+        targetSelectValues.setMeta(selectMetadataChanges.toArray(new SelectMetadataChange[0]));
+        String targetSelectValuesPluginId = registry.getPluginId(StepPluginType.class, targetSelectValues);
+        // 添加SelectValuesMeta到转换中
+        StepMeta targetSelectValuesMetaStep = new StepMeta(targetSelectValuesPluginId, "目标字段格式化", targetSelectValues);
+        // 给步骤添加在spoon工具中的显示位置
+        targetSelectValuesMetaStep.setDraw(true);
+        targetSelectValuesMetaStep.setLocation(640, 256);
+        transMeta.addStep(targetSelectValuesMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第九步目标记录数据排序
+        SortRowsMeta targetSortRows = new SortRowsMeta();
+        targetSortRows.setDirectory("%%java.io.tmpdir%%");
+        targetSortRows.setPrefix("out");
+        targetSortRows.setSortSize("1000000");
+        targetSortRows.setCompressFiles(false);
+        targetSortRows.setOnlyPassingUniqueRows(false);
+        targetSortRows.setFieldName(matchFieldList.toArray(new String[0]));
+        boolean[] targetAscValues = new boolean[matchFieldList.size()];
+        boolean[] targetAscValuesCaseValues = new boolean[matchFieldList.size()];
+        boolean[] targetCollatorValues = new boolean[matchFieldList.size()];
+        int[] targetCollatorStrengthValues = new int[matchFieldList.size()];
+        boolean[] targetPreSortedValues = new boolean[matchFieldList.size()];
+        Arrays.fill(targetAscValues, true);
+        Arrays.fill(targetAscValuesCaseValues, false);
+        Arrays.fill(targetCollatorValues, false);
+        Arrays.fill(targetCollatorStrengthValues, 0);
+        Arrays.fill(targetPreSortedValues, false);
+        targetSortRows.setAscending(targetAscValues);
+        targetSortRows.setCaseSensitive(targetAscValuesCaseValues);
+        targetSortRows.setCollatorEnabled(targetCollatorValues);
+        targetSortRows.setCollatorStrength(targetCollatorStrengthValues);
+        targetSortRows.setPreSortedField(targetPreSortedValues);
+        String targetSortRowsPluginId = registry.getPluginId(StepPluginType.class, targetSortRows);
+        // 添加SortRowsMeta到转换中
+        StepMeta targetSortRowsMetaStep = new StepMeta(targetSortRowsPluginId, "目标数据排序", targetSortRows);
+        // 给步骤添加在spoon工具中的显示位置
+        targetSortRowsMetaStep.setDraw(true);
+        targetSortRowsMetaStep.setLocation(768, 256);
+        transMeta.addStep(targetSortRowsMetaStep);
+        //******************************************************************
+
+        //******************************************************************
+        // 第十个步骤合并记录
         MergeRowsMeta mergeRows = new MergeRowsMeta();
         String mergeRowsPluginId = registry.getPluginId(StepPluginType.class, mergeRows);
         StepIOMetaInterface stepIOMeta = mergeRows.getStepIOMeta();
-        stepIOMeta.getInfoStreams().get(0).setStepMeta(targetTableInputMetaStep);
-        stepIOMeta.getInfoStreams().get(1).setStepMeta(selectValuesMetaStep);
+        stepIOMeta.getInfoStreams().get(0).setStepMeta(targetSortRowsMetaStep);
+        stepIOMeta.getInfoStreams().get(1).setStepMeta(sortRowsMetaStep);
         mergeRows.setFlagField("flagfield");
         mergeRows.setKeyFields(matchFieldList.toArray(new String[matchFieldList.size()]));
         mergeRows.setValueFields(fieldList.toArray(new String[fieldList.size()]));
@@ -220,12 +315,12 @@ public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
         transMeta.addStep(mergeRowsMetaStep);
         // 给步骤添加在spoon工具中的显示位置
         mergeRowsMetaStep.setDraw(true);
-        mergeRowsMetaStep.setLocation(784, 208);
+        mergeRowsMetaStep.setLocation(944, 208);
         transMeta.addStep(mergeRowsMetaStep);
         //******************************************************************
 
         //******************************************************************
-        //第八个步骤同步数据
+        //第十一个步骤同步数据
         SynchronizeAfterMergeMeta synchronizeAfterMerge = new SynchronizeAfterMergeMeta();
         String synchronizeAfterPluginId = registry.getPluginId(StepPluginType.class, synchronizeAfterMerge);
         synchronizeAfterMerge.setCommitSize(10000); //设置事务提交数量
@@ -280,7 +375,7 @@ public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
         transMeta.addStep(synchronizeAfterMetaStep);
         // 给步骤添加在spoon工具中的显示位置
         synchronizeAfterMetaStep.setDraw(true);
-        synchronizeAfterMetaStep.setLocation(960, 208);
+        synchronizeAfterMetaStep.setLocation(1120, 208);
         transMeta.addStep(synchronizeAfterMetaStep);
         //******************************************************************
 
@@ -290,9 +385,13 @@ public class InterfaceSyncScriptServiceImpl implements SyncScriptService {
         transMeta.addTransHop(new TransHopMeta(scriptValuesModMetaStep, restMetaStep));
         transMeta.addTransHop(new TransHopMeta(restMetaStep, jsonInputMetaStep));
         transMeta.addTransHop(new TransHopMeta(jsonInputMetaStep, selectValuesMetaStep));
+        transMeta.addTransHop(new TransHopMeta(selectValuesMetaStep, sortRowsMetaStep));
 
-        transMeta.addTransHop(new TransHopMeta(selectValuesMetaStep, mergeRowsMetaStep));
-        transMeta.addTransHop(new TransHopMeta(targetTableInputMetaStep, mergeRowsMetaStep));
+        transMeta.addTransHop(new TransHopMeta(targetTableInputMetaStep, targetSelectValuesMetaStep));
+        transMeta.addTransHop(new TransHopMeta(targetSelectValuesMetaStep, targetSortRowsMetaStep));
+
+        transMeta.addTransHop(new TransHopMeta(sortRowsMetaStep, mergeRowsMetaStep));
+        transMeta.addTransHop(new TransHopMeta(targetSortRowsMetaStep, mergeRowsMetaStep));
 
         //添加HOP把合并和数据同步的步骤关联
         transMeta.addTransHop(new TransHopMeta(mergeRowsMetaStep, synchronizeAfterMetaStep));
