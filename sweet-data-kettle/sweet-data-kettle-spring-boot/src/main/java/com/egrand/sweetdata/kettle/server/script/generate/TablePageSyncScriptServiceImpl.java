@@ -13,7 +13,7 @@ import org.pentaho.di.repository.AbstractRepository;
 import org.pentaho.di.repository.RepositoryDirectoryInterface;
 import org.pentaho.di.trans.TransMeta;
 
-public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
+public class TablePageSyncScriptServiceImpl implements SyncScriptService {
 
     private String executeByPageTransName = "";
 

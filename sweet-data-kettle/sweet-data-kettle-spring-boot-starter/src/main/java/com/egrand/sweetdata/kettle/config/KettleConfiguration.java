@@ -102,8 +102,8 @@ public class KettleConfiguration {
      * @return
      */
     @Bean
-    public TableIncrementSyncScriptServiceImpl tableIncrementSyncScriptService() {
-        return new TableIncrementSyncScriptServiceImpl();
+    public TablePageSyncScriptServiceImpl tableIncrementSyncScriptService() {
+        return new TablePageSyncScriptServiceImpl();
     }
 
     /**
