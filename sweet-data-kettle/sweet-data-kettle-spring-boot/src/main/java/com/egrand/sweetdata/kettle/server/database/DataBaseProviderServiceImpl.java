@@ -47,68 +47,82 @@ public class DataBaseProviderServiceImpl implements DataBaseProviderService {
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_NUMBER:
                         valueMetaInterface = new ValueMetaNumber();
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision() < 0 ? 0 : basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setConversionMask(basicModelMetaDataDTO.getColumnFormat());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_STRING:
                         valueMetaInterface = new ValueMetaString();
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_DATE:
                         valueMetaInterface = new ValueMetaDate();
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setConversionMask(basicModelMetaDataDTO.getColumnFormat());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_BOOLEAN:
                         valueMetaInterface = new ValueMetaBoolean();
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_INTEGER:
                         valueMetaInterface = new ValueMetaInteger();
                         valueMetaInterface.setName(name);
-
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setConversionMask(basicModelMetaDataDTO.getColumnFormat());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_BIGNUMBER:
                         valueMetaInterface = new ValueMetaBigNumber();
                         valueMetaInterface.setName(name);
-
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision() < 0 ? 0 : basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setConversionMask(basicModelMetaDataDTO.getColumnFormat());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_SERIALIZABLE:
                         valueMetaInterface = new ValueMetaSerializable();
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_BINARY:
                         valueMetaInterface = new ValueMetaBinary();
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_TIMESTAMP:
                         valueMetaInterface = new ValueMetaTimestamp();
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setConversionMask(basicModelMetaDataDTO.getColumnFormat());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     case ValueMetaInterface.TYPE_INET:
                         valueMetaInterface = new ValueMetaInternetAddress();
                         valueMetaInterface.setName(name);
                         valueMetaInterface.setLength(basicModelMetaDataDTO.getColumnLength());
                         valueMetaInterface.setPrecision(basicModelMetaDataDTO.getColumnPrecision());
+                        valueMetaInterface.setComments(basicModelMetaDataDTO.getColumnChineseName());
                         break;
                     default:
                         throw new SweetMessageException("不支持的数据类型：" + basicModelMetaDataDTO.getColumnType());

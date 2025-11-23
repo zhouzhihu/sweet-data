@@ -24,6 +24,11 @@ public class BasicModelMetaDataDTO {
     private String columnType;
 
     /**
+     * 列格式
+     */
+    private String columnFormat;
+
+    /**
      * 列长度
      */
     private Integer columnLength;

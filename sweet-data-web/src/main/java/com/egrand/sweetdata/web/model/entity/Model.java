@@ -83,6 +83,7 @@ public class Model {
             basicModelMetaDataDTO.setColumnName(modelMetaData.getColumnName());
             basicModelMetaDataDTO.setColumnChineseName(modelMetaData.getColumnChineseName());
             basicModelMetaDataDTO.setColumnType(modelMetaData.getColumnType());
+            basicModelMetaDataDTO.setColumnFormat(modelMetaData.getColumnFormat());
             basicModelMetaDataDTO.setColumnLength(modelMetaData.getColumnLength());
             basicModelMetaDataDTO.setColumnPrecision(modelMetaData.getColumnPrecision());
             basicModelMetaDataDTO.setColumnDescription(modelMetaData.getColumnDescription());
