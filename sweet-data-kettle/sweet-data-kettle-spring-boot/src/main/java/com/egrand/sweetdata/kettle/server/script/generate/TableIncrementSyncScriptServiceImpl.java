@@ -78,8 +78,7 @@ public class TableIncrementSyncScriptServiceImpl implements SyncScriptService {
      */
     @Override
     public Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage) {
-        return "increment".equalsIgnoreCase(updateMethod) && (ModelTypeEnum.TABLE.getCode().equalsIgnoreCase(type)
-                || ModelTypeEnum.SQL.getCode().equalsIgnoreCase(type)) && (syncIncrementData && !syncModifyData && !syncDeleteData) && splitPage;
+        return (ModelTypeEnum.TABLE.getCode().equalsIgnoreCase(type) || ModelTypeEnum.SQL.getCode().equalsIgnoreCase(type)) && splitPage;
     }
 
     @Override

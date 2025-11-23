@@ -8,6 +8,7 @@ import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
 import com.egrand.sweetdata.core.provider.script.dto.DiScriptGenerationDTO;
 import com.egrand.sweetdata.core.provider.script.vo.DiScriptVO;
+import com.egrand.sweetdata.core.utils.DatabaseUtil;
 import com.egrand.sweetdata.kettle.server.script.SyncScriptService;
 import com.egrand.sweetdata.kettle.server.utils.JdbcUtils;
 import org.pentaho.di.base.AbstractMeta;
@@ -21,10 +22,14 @@ import org.pentaho.di.trans.TransMeta;
 import org.pentaho.di.trans.step.StepIOMetaInterface;
 import org.pentaho.di.trans.step.StepMeta;
 import org.pentaho.di.trans.steps.mergerows.MergeRowsMeta;
+import org.pentaho.di.trans.steps.selectvalues.SelectMetadataChange;
+import org.pentaho.di.trans.steps.selectvalues.SelectValuesMeta;
+import org.pentaho.di.trans.steps.sort.SortRowsMeta;
 import org.pentaho.di.trans.steps.synchronizeaftermerge.SynchronizeAfterMergeMeta;
 import org.pentaho.di.trans.steps.tableinput.TableInputMeta;
 import org.springframework.beans.factory.annotation.Autowired;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +43,9 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
                                  DatabaseMeta sourceDatabaseMeta,
                                  DatabaseMeta targetDatabaseMeta, DiScriptGenerationDTO diScriptGenerationDTO) throws Exception {
         List<String> matchFieldList = diScriptGenerationDTO.getMatchFieldList();
-        List<String> outputFieldList = diScriptGenerationDTO.getFieldList();
+        List<String> fieldList = diScriptGenerationDTO.getFieldList();
+        List<String> fieldTypeList = diScriptGenerationDTO.getFieldTypeList();
+        List<String> fieldFormatList = diScriptGenerationDTO.getFieldFormatList();
 
         //******************************************************************
         // 数据检查
@@ -76,12 +83,72 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         StepMeta sourceTableInputMetaStep = new StepMeta(sourceTableInputPluginId, "源表输入", sourceTableInput);
         // 给步骤添加在spoon工具中的显示位置
         sourceTableInputMetaStep.setDraw(true);
-        sourceTableInputMetaStep.setLocation(208, 176);
+        sourceTableInputMetaStep.setLocation(208, 144);
         transMeta.addStep(sourceTableInputMetaStep);
         //******************************************************************
 
+        //******************************************************************
+        // 第二个源字段格式化步骤
+        SelectValuesMeta sourceSelectValues = new SelectValuesMeta();
+        // 构建SelectMetadataChange数组
+        List<SelectMetadataChange> selectMetadataChanges = new ArrayList<>();
+        for (int i = 0; i < fieldList.size(); i++) {
+            SelectMetadataChange change = new SelectMetadataChange(sourceSelectValues);
+            change.setName(fieldList.get(i));
+            change.setRename(fieldList.get(i));
+            change.setType(Arrays.asList(DatabaseUtil.fieldTypeCodes).indexOf(fieldTypeList.get(i)));
+            change.setLength(-2);
+            change.setPrecision(-2);
+            change.setConversionMask(fieldFormatList.get(i));
+            change.setDateFormatLenient(false);
+            change.setLenientStringToNumber(false);
+            selectMetadataChanges.add(change);
+        }
+        sourceSelectValues.setMeta(selectMetadataChanges.toArray(new SelectMetadataChange[0]));
+        String sourceSelectValuesPluginId = registry.getPluginId(StepPluginType.class, sourceSelectValues);
+        // 添加SelectValuesMeta到转换中
+        StepMeta sourceSelectValuesMetaStep = new StepMeta(sourceSelectValuesPluginId, "源字段格式化", sourceSelectValues);
+        // 给步骤添加在spoon工具中的显示位置
+        sourceSelectValuesMetaStep.setDraw(true);
+        sourceSelectValuesMetaStep.setLocation(320, 144);
+        transMeta.addStep(sourceSelectValuesMetaStep);
         //*****************************************************************
-        // 第二个表输入步骤(目标表输入)
+
+        //******************************************************************
+        // 第三个源数据排序记录步骤
+        SortRowsMeta sortRows = new SortRowsMeta();
+        sortRows.setDirectory("%%java.io.tmpdir%%");
+        sortRows.setPrefix("out");
+        sortRows.setSortSize("1000000");
+        sortRows.setCompressFiles(false);
+        sortRows.setOnlyPassingUniqueRows(false);
+        sortRows.setFieldName(matchFieldList.toArray(new String[0]));
+        boolean[] ascValues = new boolean[matchFieldList.size()];
+        boolean[] caseValues = new boolean[matchFieldList.size()];
+        boolean[] collatorValues = new boolean[matchFieldList.size()];
+        int[] collatorStrengthValues = new int[matchFieldList.size()];
+        boolean[] preSortedValues = new boolean[matchFieldList.size()];
+        Arrays.fill(ascValues, true);
+        Arrays.fill(caseValues, false);
+        Arrays.fill(collatorValues, false);
+        Arrays.fill(collatorStrengthValues, 0);
+        Arrays.fill(preSortedValues, false);
+        sortRows.setAscending(ascValues);
+        sortRows.setCaseSensitive(caseValues);
+        sortRows.setCollatorEnabled(collatorValues);
+        sortRows.setCollatorStrength(collatorStrengthValues);
+        sortRows.setPreSortedField(preSortedValues);
+        String sortRowsPluginId = registry.getPluginId(StepPluginType.class, sortRows);
+        // 添加SortRowsMeta到转换中
+        StepMeta sortRowsMetaStep = new StepMeta(sortRowsPluginId, "新记录数据排序", sortRows);
+        // 给步骤添加在spoon工具中的显示位置
+        sortRowsMetaStep.setDraw(true);
+        sortRowsMetaStep.setLocation(416, 144);
+        transMeta.addStep(sortRowsMetaStep);
+        //*****************************************************************
+
+        //*****************************************************************
+        // 第四个表输入步骤(目标表输入)
         TableInputMeta targetTableInput = new TableInputMeta();
         String targetTableInputPluginId = registry.getPluginId(StepPluginType.class, targetTableInput);
         // 给表输入添加一个DatabaseMeta连接数据库
@@ -91,8 +158,68 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         StepMeta targetTableInputMetaStep = new StepMeta(targetTableInputPluginId, "目标表输入", targetTableInput);
         // 给步骤添加在spoon工具中的显示位置
         targetTableInputMetaStep.setDraw(true);
-        targetTableInputMetaStep.setLocation(208, 256);
+        targetTableInputMetaStep.setLocation(208, 288);
         transMeta.addStep(targetTableInputMetaStep);
+        //******************************************************************
+
+        //*****************************************************************
+        // 第五个目标字段格式化步骤
+        SelectValuesMeta targetSelectValues = new SelectValuesMeta();
+        // 构建SelectMetadataChange数组
+        List<SelectMetadataChange> targetSelectMetadataChanges = new ArrayList<>();
+        for (int i = 0; i < fieldList.size(); i++) {
+            SelectMetadataChange change = new SelectMetadataChange(targetSelectValues);
+            change.setName(fieldList.get(i));
+            change.setRename(fieldList.get(i));
+            change.setType(Arrays.asList(DatabaseUtil.fieldTypeCodes).indexOf(fieldTypeList.get(i)));
+            change.setLength(-2);
+            change.setPrecision(-2);
+            change.setConversionMask(fieldFormatList.get(i));
+            change.setDateFormatLenient(false);
+            change.setLenientStringToNumber(false);
+            targetSelectMetadataChanges.add(change);
+        }
+        targetSelectValues.setMeta(targetSelectMetadataChanges.toArray(new SelectMetadataChange[0]));
+        String targetSelectValuesPluginId = registry.getPluginId(StepPluginType.class, targetSelectValues);
+        // 添加SelectValuesMeta到转换中
+        StepMeta targetSelectValuesMetaStep = new StepMeta(targetSelectValuesPluginId, "目标字段格式化", targetSelectValues);
+        // 给步骤添加在spoon工具中的显示位置
+        targetSelectValuesMetaStep.setDraw(true);
+        targetSelectValuesMetaStep.setLocation(320, 288);
+        transMeta.addStep(targetSelectValuesMetaStep);
+        //******************************************************************
+
+        //*****************************************************************
+        // 第五个目标数据排序记录步骤
+        SortRowsMeta targetSortRows = new SortRowsMeta();
+        targetSortRows.setDirectory("%%java.io.tmpdir%%");
+        targetSortRows.setPrefix("out");
+        targetSortRows.setSortSize("1000000");
+        targetSortRows.setCompressFiles(false);
+        targetSortRows.setOnlyPassingUniqueRows(false);
+        targetSortRows.setFieldName(matchFieldList.toArray(new String[0]));
+        boolean[] targetAscValues = new boolean[matchFieldList.size()];
+        boolean[] targetAscValuesCaseValues = new boolean[matchFieldList.size()];
+        boolean[] targetCollatorValues = new boolean[matchFieldList.size()];
+        int[] targetCollatorStrengthValues = new int[matchFieldList.size()];
+        boolean[] targetPreSortedValues = new boolean[matchFieldList.size()];
+        Arrays.fill(targetAscValues, true);
+        Arrays.fill(targetAscValuesCaseValues, false);
+        Arrays.fill(targetCollatorValues, false);
+        Arrays.fill(targetCollatorStrengthValues, 0);
+        Arrays.fill(targetPreSortedValues, false);
+        targetSortRows.setAscending(targetAscValues);
+        targetSortRows.setCaseSensitive(targetAscValuesCaseValues);
+        targetSortRows.setCollatorEnabled(targetCollatorValues);
+        targetSortRows.setCollatorStrength(targetCollatorStrengthValues);
+        targetSortRows.setPreSortedField(targetPreSortedValues);
+        String targetSortRowsPluginId = registry.getPluginId(StepPluginType.class, targetSortRows);
+        // 添加SortRowsMeta到转换中
+        StepMeta targetSortRowsMetaStep = new StepMeta(targetSortRowsPluginId, "目标数据排序记录", targetSortRows);
+        // 给步骤添加在spoon工具中的显示位置
+        targetSortRowsMetaStep.setDraw(true);
+        targetSortRowsMetaStep.setLocation(416, 288);
+        transMeta.addStep(targetSortRowsMetaStep);
         //******************************************************************
 
         //******************************************************************
@@ -100,17 +227,17 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         MergeRowsMeta mergeRows = new MergeRowsMeta();
         String mergeRowsPluginId = registry.getPluginId(StepPluginType.class, mergeRows);
         StepIOMetaInterface stepIOMeta = mergeRows.getStepIOMeta();
-        stepIOMeta.getInfoStreams().get(0).setStepMeta(targetTableInputMetaStep);
-        stepIOMeta.getInfoStreams().get(1).setStepMeta(sourceTableInputMetaStep);
+        stepIOMeta.getInfoStreams().get(0).setStepMeta(targetSortRowsMetaStep);
+        stepIOMeta.getInfoStreams().get(1).setStepMeta(sortRowsMetaStep);
         mergeRows.setFlagField("flagfield");
         mergeRows.setKeyFields(matchFieldList.toArray(new String[matchFieldList.size()]));
-        mergeRows.setValueFields(outputFieldList.toArray(new String[outputFieldList.size()]));
+        mergeRows.setValueFields(fieldList.toArray(new String[fieldList.size()]));
         // 添加MergeRowsMeta到转换中
         StepMeta mergeRowsMetaStep = new StepMeta(mergeRowsPluginId, "合并记录", mergeRows);
         transMeta.addStep(mergeRowsMetaStep);
         // 给步骤添加在spoon工具中的显示位置
         mergeRowsMetaStep.setDraw(true);
-        mergeRowsMetaStep.setLocation(368, 224);
+        mergeRowsMetaStep.setLocation(576, 224);
         transMeta.addStep(mergeRowsMetaStep);
         //******************************************************************
 
@@ -140,7 +267,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         synchronizeAfterMerge.setKeyCondition(keyCondition);
         //设置要更新的字段
         List<Boolean> updateOrNotList = new ArrayList<>();
-        String[] fields = outputFieldList.toArray(new String[outputFieldList.size()]);
+        String[] fields = fieldList.toArray(new String[fieldList.size()]);
         for (int i = 0; i < fields.length; i++) {
             boolean isHave = false;
             for (String field : matchFieldList) {
@@ -170,14 +297,20 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
         transMeta.addStep(synchronizeAfterMetaStep);
         // 给步骤添加在spoon工具中的显示位置
         synchronizeAfterMetaStep.setDraw(true);
-        synchronizeAfterMetaStep.setLocation(544, 224);
+        synchronizeAfterMetaStep.setLocation(704, 224);
         transMeta.addStep(synchronizeAfterMetaStep);
         //******************************************************************
 
         //******************************************************************
         //添加HOP把两个输入和合并的步骤关联
-        transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, mergeRowsMetaStep));
-        transMeta.addTransHop(new TransHopMeta(targetTableInputMetaStep, mergeRowsMetaStep));
+        transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, sourceSelectValuesMetaStep));
+        transMeta.addTransHop(new TransHopMeta(sourceSelectValuesMetaStep, sortRowsMetaStep));
+
+        transMeta.addTransHop(new TransHopMeta(targetTableInputMetaStep, targetSelectValuesMetaStep));
+        transMeta.addTransHop(new TransHopMeta(targetSelectValuesMetaStep, targetSortRowsMetaStep));
+
+        transMeta.addTransHop(new TransHopMeta(sortRowsMetaStep, mergeRowsMetaStep));
+        transMeta.addTransHop(new TransHopMeta(targetSortRowsMetaStep, mergeRowsMetaStep));
         //添加HOP把合并和数据同步的步骤关联
         transMeta.addTransHop(new TransHopMeta(mergeRowsMetaStep, synchronizeAfterMetaStep));
         //******************************************************************
@@ -196,8 +329,7 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
      */
     @Override
     public Boolean isMatch(String type, String updateMethod, Boolean syncIncrementData, Boolean syncModifyData, Boolean syncDeleteData, Boolean splitPage) {
-        return "full".equalsIgnoreCase(updateMethod) && (ModelTypeEnum.TABLE.getCode().equalsIgnoreCase(type)
-                || ModelTypeEnum.SQL.getCode().equalsIgnoreCase(type)) && !splitPage;
+        return (ModelTypeEnum.TABLE.getCode().equalsIgnoreCase(type) || ModelTypeEnum.SQL.getCode().equalsIgnoreCase(type)) && !splitPage;
     }
 
     @Override
