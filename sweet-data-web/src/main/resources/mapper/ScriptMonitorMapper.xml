@@ -8,6 +8,7 @@
         <result column="monitor_fail" jdbcType="INTEGER" property="monitorFail"/>
         <result column="monitor_status" jdbcType="DECIMAL" property="monitorStatus"/>
         <result column="run_status" jdbcType="OTHER" property="runStatus"/>
+        <result column="last_success_time" jdbcType="TIMESTAMP" property="lastSuccessTime"/>
         <result column="last_execute_time" jdbcType="TIMESTAMP" property="lastExecuteTime"/>
         <result column="next_execute_time" jdbcType="TIMESTAMP" property="nextExecuteTime"/>
         <result column="add_time" jdbcType="TIMESTAMP" property="addTime"/>
@@ -17,7 +18,7 @@
     </resultMap>
     <sql id="Base_Column_List">
         id
-        , monitor_script_id, monitor_success, monitor_fail, monitor_status, run_status,
+        , monitor_script_id, monitor_success, monitor_fail, monitor_status, run_status, last_success_time,
         last_execute_time, next_execute_time, add_time, add_user, edit_time, edit_user
     </sql>
     <select id="selectAll" parameterType="com.egrand.sweetdata.web.model.entity.ScriptMonitor"

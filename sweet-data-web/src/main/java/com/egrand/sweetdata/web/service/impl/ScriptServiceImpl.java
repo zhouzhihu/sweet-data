@@ -136,7 +136,7 @@ public class ScriptServiceImpl extends ServiceImpl<ScriptMapper, Script> impleme
         runArgMap.put(Constant.SCRIPT_RUN_ARG_BASE_URL, this.getServerUrl());
         ScriptMonitor scriptMonitor = this.getOrCreateModelScriptMonitor(script);
         runArgMap.put(Constant.SCRIPT_RUN_ARG_LAST_EXECUTE_TIME,
-                null != scriptMonitor && null != scriptMonitor.getLastExecuteTime() ?  DateUtil.formatDateTime(scriptMonitor.getLastExecuteTime()) : "");
+                null != scriptMonitor && null != scriptMonitor.getLastSuccessTime() ?  DateUtil.formatDateTime(scriptMonitor.getLastSuccessTime()) : "");
         // 执行参数加入到 job 中
         String scriptParams = script.getScriptParams();
         if (!StringUtils.isEmpty(scriptParams)) {

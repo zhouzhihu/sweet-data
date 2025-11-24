@@ -35,6 +35,7 @@ public class ScriptMonitorServiceImpl extends ServiceImpl<ScriptMonitorMapper, S
         } else {
             if (success) {
                 kScriptMonitor.setMonitorSuccess(kScriptMonitor.getMonitorSuccess()+1);
+                kScriptMonitor.setLastSuccessTime(scriptMonitor.getLastExecuteTime());
             } else {
                 kScriptMonitor.setMonitorFail(kScriptMonitor.getMonitorFail()+1);
             }
