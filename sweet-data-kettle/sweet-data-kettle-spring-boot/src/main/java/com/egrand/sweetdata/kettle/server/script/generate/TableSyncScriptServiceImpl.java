@@ -335,8 +335,8 @@ public class TableSyncScriptServiceImpl implements SyncScriptService {
     @Override
     public JSONObject getScriptExtendedSetting() {
         JSONObject jsonObject = new JSONObject();
-        jsonObject.putOnce(DiScriptVO.SOURCE_OUTPUT_STEP_NAME, "源表输入");
-        jsonObject.putOnce(DiScriptVO.TARGET_OUTPUT_STEP_NAME, "目标表输入");
+        jsonObject.putOnce(DiScriptVO.SOURCE_OUTPUT_STEP_NAME, "新记录数据排序");
+        jsonObject.putOnce(DiScriptVO.TARGET_OUTPUT_STEP_NAME, "目标数据排序记录");
         jsonObject.putOnce(DiScriptVO.INPUT_STEP_NAME, "数据同步");
         return jsonObject;
     }
