@@ -242,6 +242,8 @@ public class DataMetricIndicatorServiceImpl  extends ServiceImpl<DataMetricIndic
                 String validateName = "检验条件" + i;
                 // 校验字段名称
                 String validateFieldName = modelMetaData.getColumnName();
+                // 校验字段类型
+                String validateFieldType = modelMetaData.getColumnType();
 
                 // 加扣分(0:加分;1:扣分)
                 Integer scoreType = dataMetricIndicatorRuleConditionDTO.getScoreType();
@@ -294,7 +296,7 @@ public class DataMetricIndicatorServiceImpl  extends ServiceImpl<DataMetricIndic
                 // 根据类全路径，实例化并调用方法获取校验对象
                 String ruleClassPath = ruleVO.getRuleClassPath();
                 FieldValidationService fieldValidationService = ReflectUtil.newInstance(ruleClassPath);
-                FieldValidation fieldValidation = fieldValidationService.getFieldValidate(validateName, validateFieldName,
+                FieldValidation fieldValidation = fieldValidationService.getFieldValidate(validateName, validateFieldName, validateFieldType,
                         errorCode, errorDescription, paramMap);
                 fieldValidationList.add(fieldValidation);
                 i++;

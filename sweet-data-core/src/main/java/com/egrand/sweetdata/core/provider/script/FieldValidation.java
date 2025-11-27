@@ -18,6 +18,11 @@ public class FieldValidation {
     private String fieldName;
 
     /**
+     * 校验字段类型
+     */
+    private String fieldType;
+
+    /**
      * 错误代码
      */
     private String errorCode;

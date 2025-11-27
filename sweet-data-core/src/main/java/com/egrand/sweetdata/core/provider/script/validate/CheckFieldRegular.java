@@ -10,13 +10,14 @@ import java.util.Map;
 public class CheckFieldRegular implements FieldValidationService {
 
     @Override
-    public FieldValidation getFieldValidate(String name, String fieldName, String errorCode,
+    public FieldValidation getFieldValidate(String name, String fieldName, String fieldType, String errorCode,
                                             String errorDescription, Map<String, Object> params) {
         if (null == params || !params.containsKey("regularExpression"))
             return null;
         FieldValidation fieldValidation = new FieldValidation();
         fieldValidation.setName(name);
         fieldValidation.setFieldName(fieldName);
+        fieldValidation.setFieldType(fieldType);
         fieldValidation.setErrorCode(errorCode);
         fieldValidation.setErrorDescription(errorDescription);
         fieldValidation.setRegularExpression((String) params.get("regularExpression"));

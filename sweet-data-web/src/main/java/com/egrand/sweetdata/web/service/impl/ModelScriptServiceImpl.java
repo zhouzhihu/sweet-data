@@ -248,6 +248,8 @@ public class ModelScriptServiceImpl implements ModelScriptService {
                         + "_" + ruleVO.getRuleName();
                 // 校验字段名称
                 String validateFieldName = modelMetaData.getColumnName();
+                // 校验字段类型
+                String validateFieldType = modelMetaData.getColumnType();
                 // 校验错误编码
                 String validateErrorCode = modelMetaDataRuleSaveDTO.getErrorCode();
                 // 校验错误描述
@@ -276,7 +278,7 @@ public class ModelScriptServiceImpl implements ModelScriptService {
                 // 根据类全路径，实例化并调用方法获取校验对象
                 String ruleClassPath = ruleVO.getRuleClassPath();
                 FieldValidationService fieldValidationService = ReflectUtil.newInstance(ruleClassPath);
-                FieldValidation fieldValidation = fieldValidationService.getFieldValidate(validateName, validateFieldName,
+                FieldValidation fieldValidation = fieldValidationService.getFieldValidate(validateName, validateFieldName, validateFieldType,
                         validateErrorCode, validateErrorDescription, paramMap);
                 fieldValidationList.add(fieldValidation);
             }
