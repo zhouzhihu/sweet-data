@@ -60,4 +60,12 @@ public interface DataMetricIndicatorService extends IService<DataMetricIndicator
      * @return 生成校验脚本实体
      */
     DiScriptVO indicatorScript(EgdUser egdUser, Long id);
+
+    /**
+     * 自动生成校验脚本
+     * @param egdUser 当前用户
+     * @param id 模型ID
+     * @return 是否成功
+     */
+    Boolean runIndicatorScript(EgdUser egdUser, Long id);
 }

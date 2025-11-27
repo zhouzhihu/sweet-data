@@ -2,6 +2,7 @@ package com.egrand.sweetdata.web.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
@@ -12,6 +13,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.egrand.sweetdata.core.exception.SweetMessageException;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
+import com.egrand.sweetdata.core.provider.execute.IExecuteFactory;
 import com.egrand.sweetdata.core.provider.script.FieldValidation;
 import com.egrand.sweetdata.core.provider.script.FieldValidationService;
 import com.egrand.sweetdata.core.provider.script.ParameterDefinition;
@@ -75,6 +77,9 @@ public class DataMetricIndicatorServiceImpl  extends ServiceImpl<DataMetricIndic
 
     @Autowired
     private ScriptService scriptService;
+
+    @Autowired
+    private IExecuteFactory executeFactory;
 
     @Override
     public DataMetricIndicator save(EgdUser egdUser, DataMetricIndicatorSaveDTO dataMetricIndicatorSaveDTO) {
@@ -360,5 +365,18 @@ public class DataMetricIndicatorServiceImpl  extends ServiceImpl<DataMetricIndic
         } catch (Exception e) {
             throw new SweetMessageException(e.getMessage());
         }
+    }
+
+    @Override
+    public Boolean runIndicatorScript(EgdUser egdUser, Long id) {
+        Script script = this.scriptService.getModelScript(egdUser, id, Script.MODEL_SCRIPT_TYPE_INDICATOR);
+        if (null == script)
+            throw new SweetMessageException("未找到执行的脚本任务，执行错误！");
+        Map<String, String> runArgMap = new HashMap<>();
+        Date curDate = new Date();
+        runArgMap.put(Constant.SCRIPT_RUN_ARG_CUR_EXECUTE_TIME, DateUtil.formatDateTime(curDate));
+        runArgMap.putAll(this.scriptService.getModelRunArg(egdUser, script));
+        this.executeFactory.execute(script, runArgMap, curDate, null);
+        return true;
     }
 }

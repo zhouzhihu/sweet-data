@@ -83,4 +83,17 @@ public class DataMetricIndicatorController {
     public Result<DiScriptVO> generateIndicatorScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
         return Result.ok(this.dataMetricIndicatorService.indicatorScript(egdUser, id));
     }
+
+    @ApiOperation(value = "根据指标ID运行校验脚本", notes = "根据指标ID运行校验脚本")
+    @ApiImplicitParams({@ApiImplicitParam(
+            name = "id",
+            required = true,
+            value = "实体ID",
+            paramType = "path")
+    })
+    @ResponseBody
+    @PostMapping("/{id}/run")
+    public Result<Boolean> runIndicatorScript(@EgdCurUser EgdUser egdUser, @PathVariable Long id) {
+        return Result.ok(this.dataMetricIndicatorService.runIndicatorScript(egdUser, id));
+    }
 }
