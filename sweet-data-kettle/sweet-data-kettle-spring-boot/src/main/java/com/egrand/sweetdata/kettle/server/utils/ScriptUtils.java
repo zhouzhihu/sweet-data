@@ -1181,7 +1181,7 @@ public class ScriptUtils {
             StepMeta sourceTableInputMetaStep = new StepMeta(sourceTableInputPluginId, "校验表表输入" + i, sourceTableInput);
             // 给步骤添加在spoon工具中的显示位置
             sourceTableInputMetaStep.setDraw(true);
-            sourceTableInputMetaStep.setLocation(384, 272 + (i-1)*128);
+            sourceTableInputMetaStep.setLocation(304, 272 + (i-1)*128);
             transMeta.addStep(sourceTableInputMetaStep);
             transMeta.addTransHop(new TransHopMeta(getVariableMetaStep, sourceTableInputMetaStep));
             //******************************************************************
@@ -1208,7 +1208,7 @@ public class ScriptUtils {
             StepMeta validatorMetaStep = new StepMeta(validatorPluginId, "数据检验" + i, validator);
             // 给步骤添加在spoon工具中的显示位置
             validatorMetaStep.setDraw(true);
-            validatorMetaStep.setLocation(912, 272 + (i-1)*128);
+            validatorMetaStep.setLocation(432, 272 + (i-1)*128);
             transMeta.addStep(validatorMetaStep);
             validatorMetaStepList.add(validatorMetaStep);
             //******************************************************************
@@ -1222,10 +1222,10 @@ public class ScriptUtils {
         DummyTransMeta dummyTrans = new DummyTransMeta();
         String dummyTransPluginId = registry.getPluginId(StepPluginType.class, dummyTrans);
         // 添加InsertUpdateMeta到转换中
-        StepMeta dummyTransMetaStep = new StepMeta(dummyTransPluginId, "正确数据插入/更新", dummyTrans);
+        StepMeta dummyTransMetaStep = new StepMeta(dummyTransPluginId, "空操作", dummyTrans);
         // 给步骤添加在spoon工具中的显示位置
         dummyTransMetaStep.setDraw(true);
-        dummyTransMetaStep.setLocation(1088, 272);
+        dummyTransMetaStep.setLocation(608, 272);
         transMeta.addStep(dummyTransMetaStep);
         //******************************************************************
 
@@ -1239,7 +1239,7 @@ public class ScriptUtils {
         StepMeta systemDataMetaStep = new StepMeta(systemDataPluginId, "获取当前时间", systemData);
         // 给步骤添加在spoon工具中的显示位置
         systemDataMetaStep.setDraw(true);
-        systemDataMetaStep.setLocation(1088, 400);
+        systemDataMetaStep.setLocation(608, 400);
         transMeta.addStep(systemDataMetaStep);
         //******************************************************************
 
@@ -1255,7 +1255,7 @@ public class ScriptUtils {
         StepMeta fieldSplitterMetaStep = new StepMeta(fieldSplitterPluginId, "拆分错误编码字段", fieldSplitter);
         // 给步骤添加在spoon工具中的显示位置
         fieldSplitterMetaStep.setDraw(true);
-        fieldSplitterMetaStep.setLocation(1188, 400);
+        fieldSplitterMetaStep.setLocation(720, 400);
         transMeta.addStep(fieldSplitterMetaStep);
         //******************************************************************
 
@@ -1287,7 +1287,7 @@ public class ScriptUtils {
         StepMeta scriptValuesModMetaStep = new StepMeta(scriptValuesModPluginId, "错误信息格式化", scriptValuesMod);
         // 给步骤添加在spoon工具中的显示位置
         scriptValuesModMetaStep.setDraw(true);
-        scriptValuesModMetaStep.setLocation(1288, 400);
+        scriptValuesModMetaStep.setLocation(816, 400);
         transMeta.addStep(scriptValuesModMetaStep);
         //******************************************************************
 
@@ -1331,7 +1331,7 @@ public class ScriptUtils {
         StepMeta validateFailedInsertUpdateMetaStep = new StepMeta(validateFailedInsertUpdatePluginId, "错误数据插入/更新", validateFailedInsertUpdate);
         // 给步骤添加在spoon工具中的显示位置
         validateFailedInsertUpdateMetaStep.setDraw(true);
-        validateFailedInsertUpdateMetaStep.setLocation(1388, 400);
+        validateFailedInsertUpdateMetaStep.setLocation(912, 400);
         transMeta.addStep(validateFailedInsertUpdateMetaStep);
         //******************************************************************
 
