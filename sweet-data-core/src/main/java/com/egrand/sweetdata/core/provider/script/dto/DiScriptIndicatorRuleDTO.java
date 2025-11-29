@@ -3,6 +3,8 @@ package com.egrand.sweetdata.core.provider.script.dto;
 import com.egrand.sweetdata.core.provider.database.dto.DatasourceDTO;
 import com.egrand.sweetdata.core.provider.script.FieldValidation;
 import lombok.Data;
+
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -29,7 +31,7 @@ public class DiScriptIndicatorRuleDTO {
     /**
      * 字段校验规则列表
      */
-    private List<FieldValidation> fieldValidationList;
+    private LinkedList<List<FieldValidation>> fieldValidationList;
 
     /**
      * 数据连接

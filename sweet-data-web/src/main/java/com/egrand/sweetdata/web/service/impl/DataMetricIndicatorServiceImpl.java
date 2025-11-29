@@ -239,9 +239,30 @@ public class DataMetricIndicatorServiceImpl  extends ServiceImpl<DataMetricIndic
             }
             if (null == modelMetaData)
                 throw new SweetMessageException("配置列[" + dataMetricRule.getColumnId() + "]不存在!");
-            List<FieldValidation> fieldValidationList = new ArrayList<>();
+            LinkedList<List<FieldValidation>> fieldValidationLinkedList = new LinkedList<>();
+
+            //******************************************************************
+            List<FieldValidation> fieldCheckValidationList = new ArrayList<>();
+            // 构建字段类型
+            Map<String, Object> checkFieldTypeParamMap = new HashMap<>();
+            checkFieldTypeParamMap.put("dataType", modelMetaData.getColumnType());
+            FieldValidationService checkFieldTypeValidationService = ReflectUtil.newInstance("com.egrand.sweetdata.core.provider.script.validate.CheckFieldType");
+            fieldCheckValidationList.add(checkFieldTypeValidationService.getFieldValidate("值类型校验", modelMetaData.getColumnName(), modelMetaData.getColumnType(),
+                    "", "", checkFieldTypeParamMap));
+            // 构建值校验规则
+            if (StrUtil.isNotEmpty(dataMetricRule.getColumnDict())) {
+                Map<String, Object> checkFieldAllowedValuesParamMap = new HashMap<>();
+                checkFieldAllowedValuesParamMap.put("allowedValues", String.join(",", JSONUtil.toList(dataMetricRule.getColumnDict(), String.class).toArray(new String[0])));
+                FieldValidationService checkFieldAllowedValuesValidationService = ReflectUtil.newInstance("com.egrand.sweetdata.core.provider.script.validate.CheckFieldAllowedValues");
+                fieldCheckValidationList.add(checkFieldAllowedValuesValidationService.getFieldValidate("允许值校验", modelMetaData.getColumnName(), modelMetaData.getColumnType(),
+                        "", "", checkFieldAllowedValuesParamMap));
+            }
+            fieldValidationLinkedList.add(fieldCheckValidationList);
+            //******************************************************************
+
             List<DataMetricIndicatorRuleConditionDTO> dataMetricIndicatorRuleConditionDTOList = ruleDTO.getIndicatorRuleConditionList();
             int i = 1;
+            List<FieldValidation> fieldValidationList = new ArrayList<>();
             for (DataMetricIndicatorRuleConditionDTO dataMetricIndicatorRuleConditionDTO : dataMetricIndicatorRuleConditionDTOList) {
                 // 校验名称
                 String validateName = "检验条件" + i;
@@ -249,7 +270,6 @@ public class DataMetricIndicatorServiceImpl  extends ServiceImpl<DataMetricIndic
                 String validateFieldName = modelMetaData.getColumnName();
                 // 校验字段类型
                 String validateFieldType = modelMetaData.getColumnType();
-
                 // 加扣分(0:加分;1:扣分)
                 Integer scoreType = dataMetricIndicatorRuleConditionDTO.getScoreType();
                 // 分值
@@ -273,11 +293,13 @@ public class DataMetricIndicatorServiceImpl  extends ServiceImpl<DataMetricIndic
                     errorDescription = disposalGuide;
                 }
 
-                // 查询规则信息
+                //******************************************************************
+                // 构建字段校验规则实体
+                // 1--查询规则信息
                 RuleVO ruleVO = ruleService.getById(egdUser, dataMetricIndicatorRuleConditionDTO.getCheckRuleId());
                 if (null == ruleVO)
                     throw new SweetMessageException("配置规则[" + dataMetricIndicatorRuleConditionDTO.getCheckRuleId() + "]不存在!");
-                // 参数信息
+                // 2--参数信息
                 Map<String, Object> paramMap = new HashMap<>();
                 List<RuleParameterUpdateDTO> ruleParameterUpdateDTOList = ruleVO.getRuleParameterUpdateDTOList();
                 String checkRuleParam = dataMetricIndicatorRuleConditionDTO.getCheckRuleParam();
@@ -298,15 +320,17 @@ public class DataMetricIndicatorServiceImpl  extends ServiceImpl<DataMetricIndic
                         }
                     });
                 }
-                // 根据类全路径，实例化并调用方法获取校验对象
+                // 3--根据类全路径，实例化并调用方法获取校验对象
                 String ruleClassPath = ruleVO.getRuleClassPath();
                 FieldValidationService fieldValidationService = ReflectUtil.newInstance(ruleClassPath);
                 FieldValidation fieldValidation = fieldValidationService.getFieldValidate(validateName, validateFieldName, validateFieldType,
                         errorCode, errorDescription, paramMap);
                 fieldValidationList.add(fieldValidation);
+                //******************************************************************
                 i++;
             }
-            diScriptIndicatorRuleDTO.setFieldValidationList(fieldValidationList);
+            fieldValidationLinkedList.add(fieldValidationList);
+            diScriptIndicatorRuleDTO.setFieldValidationList(fieldValidationLinkedList);
             //******************************************************************
 
             //******************************************************************

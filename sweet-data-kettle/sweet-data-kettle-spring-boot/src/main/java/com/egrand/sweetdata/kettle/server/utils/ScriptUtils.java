@@ -50,6 +50,7 @@ import org.pentaho.di.trans.steps.validator.ValidatorMeta;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -1157,14 +1158,14 @@ public class ScriptUtils {
         StepMeta getVariableMetaStep = new StepMeta(getVariablePluginId, "获取变量", getVariable);
         // 给步骤添加在spoon工具中的显示位置
         getVariableMetaStep.setDraw(true);
-        getVariableMetaStep.setLocation(176, 272);
+        getVariableMetaStep.setLocation(176, 192);
         transMeta.addStep(getVariableMetaStep);
         //******************************************************************
 
         //******************************************************************
         // 第二个源表输入步骤
         int i = 1;
-        List<StepMeta> validatorMetaStepList = new ArrayList<>();
+        List<StepMeta> lastValidatorMetaStepList = new ArrayList<>();
         for (DiScriptIndicatorRuleDTO ruleDTO : diScriptIndicatorRuleDTOList) {
             DatabaseMeta databaseMeta = new DatabaseMeta(dataBaseProviderService.getDataBaseXml(ruleDTO.getRuleDatasource()));
             transMeta.addDatabase(databaseMeta);
@@ -1181,56 +1182,90 @@ public class ScriptUtils {
             StepMeta sourceTableInputMetaStep = new StepMeta(sourceTableInputPluginId, "校验表表输入" + i, sourceTableInput);
             // 给步骤添加在spoon工具中的显示位置
             sourceTableInputMetaStep.setDraw(true);
-            sourceTableInputMetaStep.setLocation(304, 272 + (i-1)*128);
+            sourceTableInputMetaStep.setLocation(304, 192 + (i-1)*208);
             transMeta.addStep(sourceTableInputMetaStep);
             transMeta.addTransHop(new TransHopMeta(getVariableMetaStep, sourceTableInputMetaStep));
             //******************************************************************
 
             //******************************************************************
-            // 数据表校验字段设置
-            ValidatorMeta validator = new ValidatorMeta();
-            // 基础配置
-            validator.setValidatingAll(true);
-            validator.setConcatenatingErrors(true);
-            validator.setConcatenationSeparator("|");
-            // 字段校验
-            List<Validation> validationList = new ArrayList<>();
-            List<FieldValidation> fieldValidationList = ruleDTO.getFieldValidationList();
-            fieldValidationList.forEach(fieldValidation -> {
-                Validation validation = new Validation();
-                BeanUtil.copyProperties(fieldValidation, validation, new CopyOptions().setIgnoreNullValue(true));
-                validationList.add(validation);
-            });
-            validator.setValidations(validationList);
-
-            String validatorPluginId = registry.getPluginId(StepPluginType.class, validator);
-            // 添加ValidatorMeta到转换中
-            StepMeta validatorMetaStep = new StepMeta(validatorPluginId, "数据检验" + i, validator);
+            // 空操作
+            DummyTransMeta dummyTrans = new DummyTransMeta();
+            String dummyTransPluginId = registry.getPluginId(StepPluginType.class, dummyTrans);
+            // 添加InsertUpdateMeta到转换中
+            StepMeta dummyTransMetaStep = new StepMeta(dummyTransPluginId, "空操作" + i, dummyTrans);
             // 给步骤添加在spoon工具中的显示位置
-            validatorMetaStep.setDraw(true);
-            validatorMetaStep.setLocation(432, 272 + (i-1)*128);
-            transMeta.addStep(validatorMetaStep);
-            validatorMetaStepList.add(validatorMetaStep);
+            dummyTransMetaStep.setDraw(true);
+            dummyTransMetaStep.setLocation(416, 96 + (i-1)*208);
+            transMeta.addStep(dummyTransMetaStep);
             //******************************************************************
-            transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, validatorMetaStep));
+
+            //******************************************************************
+            // 数据表校验字段设置
+            LinkedList<List<FieldValidation>> fieldValidationLinkedList = ruleDTO.getFieldValidationList();
+            StepMeta preValidatorMetaStep = null;
+            for (int j = 0; j < fieldValidationLinkedList.size(); j++) {
+                List<FieldValidation> fieldValidationList = fieldValidationLinkedList.get(j);
+                ValidatorMeta validator = new ValidatorMeta();
+                // 基础配置
+                validator.setValidatingAll(true);
+                validator.setConcatenatingErrors(true);
+                validator.setConcatenationSeparator("|");
+                // 字段校验
+                List<Validation> validationList = new ArrayList<>();
+                fieldValidationList.forEach(fieldValidation -> {
+                    Validation validation = new Validation();
+                    BeanUtil.copyProperties(fieldValidation, validation, new CopyOptions().setIgnoreNullValue(true));
+                    validationList.add(validation);
+                });
+                validator.setValidations(validationList);
+
+                String validatorPluginId = registry.getPluginId(StepPluginType.class, validator);
+                // 添加ValidatorMeta到转换中
+                StepMeta validatorMetaStep = new StepMeta(validatorPluginId, "数据检验" + i + "-" + j, validator);
+                // 给步骤添加在spoon工具中的显示位置
+                validatorMetaStep.setDraw(true);
+                validatorMetaStep.setLocation(416 + j*128, 192 + (i-1)*208);
+                transMeta.addStep(validatorMetaStep);
+                if (j == 0) {
+                    // 源表输入步骤连接第一个校验节点
+                    transMeta.addTransHop(new TransHopMeta(sourceTableInputMetaStep, validatorMetaStep));
+
+                    // 当前节点连接到空操作
+                    StepErrorMeta stepError = new StepErrorMeta(null, validatorMetaStep, dummyTransMetaStep,
+                            "errorCount", "errorMsg", "errorField", "errorCode");
+                    stepError.setEnabled(true);
+                    validatorMetaStep.setStepErrorMeta(stepError);
+                    dummyTransMetaStep.setStepErrorMeta(stepError);
+                    transMeta.addTransHop(new TransHopMeta(validatorMetaStep, dummyTransMetaStep));
+                } else if (j == fieldValidationLinkedList.size() - 1) {
+                    // 上一个节点连接最后一个校验节点
+                    transMeta.addTransHop(new TransHopMeta(preValidatorMetaStep, validatorMetaStep));
+
+                    // 最后一个校验节点连接到空操作
+                    transMeta.addTransHop(new TransHopMeta(validatorMetaStep, dummyTransMetaStep));
+                    // 记录最后一个校验节点，用于后续连接
+                    lastValidatorMetaStepList.add(validatorMetaStep);
+                } else {
+                    // 上一个节点连接当前校验节点
+                    transMeta.addTransHop(new TransHopMeta(preValidatorMetaStep, validatorMetaStep));
+
+                    // 当前节点连接到空操作
+                    StepErrorMeta stepError = new StepErrorMeta(null, validatorMetaStep, dummyTransMetaStep,
+                            "errorCount", "errorMsg", "errorField", "errorCode");
+                    stepError.setEnabled(true);
+                    validatorMetaStep.setStepErrorMeta(stepError);
+                    dummyTransMetaStep.setStepErrorMeta(stepError);
+                    transMeta.addTransHop(new TransHopMeta(validatorMetaStep, dummyTransMetaStep));
+                }
+                preValidatorMetaStep = validatorMetaStep;
+            }
+            //******************************************************************
             i++;
         }
         //******************************************************************
 
         //******************************************************************
-        // 第四个空操作
-        DummyTransMeta dummyTrans = new DummyTransMeta();
-        String dummyTransPluginId = registry.getPluginId(StepPluginType.class, dummyTrans);
-        // 添加InsertUpdateMeta到转换中
-        StepMeta dummyTransMetaStep = new StepMeta(dummyTransPluginId, "空操作", dummyTrans);
-        // 给步骤添加在spoon工具中的显示位置
-        dummyTransMetaStep.setDraw(true);
-        dummyTransMetaStep.setLocation(608, 272);
-        transMeta.addStep(dummyTransMetaStep);
-        //******************************************************************
-
-        //******************************************************************
-        // 第五个获取当前时间
+        // 第四个获取当前时间
         SystemDataMeta systemData = new SystemDataMeta();
         systemData.setFieldName(new String[] {"update_time"});
         systemData.setFieldType(new SystemDataTypes[]{SystemDataTypes.TYPE_SYSTEM_INFO_SYSTEM_DATE});
@@ -1239,7 +1274,7 @@ public class ScriptUtils {
         StepMeta systemDataMetaStep = new StepMeta(systemDataPluginId, "获取当前时间", systemData);
         // 给步骤添加在spoon工具中的显示位置
         systemDataMetaStep.setDraw(true);
-        systemDataMetaStep.setLocation(608, 400);
+        systemDataMetaStep.setLocation(656, 288);
         transMeta.addStep(systemDataMetaStep);
         //******************************************************************
 
@@ -1255,7 +1290,7 @@ public class ScriptUtils {
         StepMeta fieldSplitterMetaStep = new StepMeta(fieldSplitterPluginId, "拆分错误编码字段", fieldSplitter);
         // 给步骤添加在spoon工具中的显示位置
         fieldSplitterMetaStep.setDraw(true);
-        fieldSplitterMetaStep.setLocation(720, 400);
+        fieldSplitterMetaStep.setLocation(768, 288);
         transMeta.addStep(fieldSplitterMetaStep);
         //******************************************************************
 
@@ -1287,7 +1322,7 @@ public class ScriptUtils {
         StepMeta scriptValuesModMetaStep = new StepMeta(scriptValuesModPluginId, "错误信息格式化", scriptValuesMod);
         // 给步骤添加在spoon工具中的显示位置
         scriptValuesModMetaStep.setDraw(true);
-        scriptValuesModMetaStep.setLocation(816, 400);
+        scriptValuesModMetaStep.setLocation(864, 288);
         transMeta.addStep(scriptValuesModMetaStep);
         //******************************************************************
 
@@ -1331,13 +1366,13 @@ public class ScriptUtils {
         StepMeta validateFailedInsertUpdateMetaStep = new StepMeta(validateFailedInsertUpdatePluginId, "错误数据插入/更新", validateFailedInsertUpdate);
         // 给步骤添加在spoon工具中的显示位置
         validateFailedInsertUpdateMetaStep.setDraw(true);
-        validateFailedInsertUpdateMetaStep.setLocation(912, 400);
+        validateFailedInsertUpdateMetaStep.setLocation(960, 288);
         transMeta.addStep(validateFailedInsertUpdateMetaStep);
         //******************************************************************
 
         //******************************************************************
         //添加错误处理
-        for (StepMeta validatorMetaStep : validatorMetaStepList) {
+        for (StepMeta validatorMetaStep : lastValidatorMetaStepList) {
             StepErrorMeta stepError = new StepErrorMeta(null, validatorMetaStep, systemDataMetaStep,
                     "errorCount", "errorMsg", "errorField", "errorCode");
             stepError.setEnabled(true);
@@ -1348,8 +1383,7 @@ public class ScriptUtils {
 
         //******************************************************************
         //添加HOP
-        for (StepMeta validatorMetaStep : validatorMetaStepList) {
-            transMeta.addTransHop(new TransHopMeta(validatorMetaStep, dummyTransMetaStep));
+        for (StepMeta validatorMetaStep : lastValidatorMetaStepList) {
             transMeta.addTransHop(new TransHopMeta(validatorMetaStep, systemDataMetaStep));
         }
         transMeta.addTransHop(new TransHopMeta(systemDataMetaStep, fieldSplitterMetaStep));

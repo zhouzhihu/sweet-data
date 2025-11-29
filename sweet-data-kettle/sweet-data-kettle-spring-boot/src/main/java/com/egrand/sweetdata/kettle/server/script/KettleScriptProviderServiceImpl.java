@@ -30,6 +30,8 @@ import org.pentaho.di.trans.step.StepMeta;
 import org.pentaho.di.trans.steps.insertupdate.InsertUpdateMeta;
 import org.pentaho.di.trans.steps.tableinput.TableInputMeta;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -380,7 +382,7 @@ public class KettleScriptProviderServiceImpl implements ScriptProviderService {
             if (StrUtil.isEmpty(totalSql)) {
                 throw new SweetMessageException("获取规则表计算总量SQL为空，不能生成指标脚本！");
             }
-            List<FieldValidation> fieldValidationList = ruleDTO.getFieldValidationList();
+            LinkedList<List<FieldValidation>> fieldValidationList = ruleDTO.getFieldValidationList();
             if (null == fieldValidationList || fieldValidationList.size() == 0) {
                 throw new SweetMessageException("需要规则的字段未指定规则，不能生成指标脚本！");
             }
